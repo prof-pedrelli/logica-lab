@@ -1,0 +1,36 @@
+/* Logica Lab – header e footer condivisi.
+   Uso: nel <body> si mette data-root (percorso relativo alla radice del sito)
+   e, nelle pagine delle app, data-app con l'id dell'app.
+       <body data-root="../../" data-app="star-battle-errori">
+   Poi si caricano apps.js e header.js. Il resto lo fa questo script. */
+(function () {
+  const body = document.body;
+  const root = body.dataset.root || './';
+  const appId = body.dataset.app;
+  const apps = (window.LogicaLab && LogicaLab.apps) || [];
+  const current = apps.find(a => a.id === appId);
+
+  const header = document.createElement('header');
+  header.className = 'll-header';
+  header.innerHTML =
+    '<div class="ll-header__inner">' +
+      '<a class="ll-brand" href="' + root + 'index.html">' +
+        '<span class="ll-brand__logo" aria-hidden="true">◆</span>Logica Lab' +
+      '</a>' +
+      (current ? '<span class="ll-header__app">' + current.title + '</span>' : '') +
+      '<nav class="ll-header__nav">' +
+        (current ? '<a href="' + root + 'index.html">Tutte le app</a>' : '') +
+        '<button type="button" class="btn ll-settings-btn" id="ll-open-settings">⚙ Impostazioni</button>' +
+      '</nav>' +
+    '</div>';
+  body.insertBefore(header, body.firstChild);
+
+  header.querySelector('#ll-open-settings').addEventListener('click', function () {
+    if (window.LogicaLab && LogicaLab.settings) LogicaLab.settings.open(appId);
+  });
+
+  const footer = document.createElement('footer');
+  footer.className = 'll-footer';
+  footer.textContent = 'Logica Lab · esercizi di ragionamento logico';
+  body.appendChild(footer);
+})();

@@ -1,0 +1,115 @@
+/* Stili specifici dell'app "Star Battle: trova gli errori".
+   Tutto il resto (bottoni, schede, feedback) viene da shared/css/base.css. */
+
+/* Colonna di gioco: la griglia e i comandi hanno la stessa larghezza */
+.game-col { width: min(100%, 460px); margin: 0 auto; }
+
+.topbar { display: flex; align-items: center; gap: .5rem; }
+.topbar select { min-width: 0; flex: 0 1 auto; }
+
+/* Tre fasce: regole | gioco | messaggi e aiuti */
+.play-layout--3 { grid-template-columns: 240px minmax(300px, 460px) minmax(220px, 1fr); }
+.side-panel { position: sticky; top: 1rem; }
+.side-panel .tabs { margin-bottom: 0; }
+.side-panel .tab { flex: 1; padding: .5rem .4rem; font-size: .95rem; }
+.side-panel__new { width: 100%; }
+.side-empty { color: var(--text-soft); font-size: .9rem; margin: 0; }
+.side-panel .feedback { box-shadow: none; }
+@media (max-width: 1000px) {
+  .play-layout--3 { grid-template-columns: 1fr; }
+  .side-panel { position: static; }
+}
+
+/* Effetto quando appare un nuovo schema: dissolvenza con lieve rotazione,
+   poi le stelle compaiono una alla volta (--i = posizione della stella). */
+.board.is-opening { animation: boardIn 800ms ease-out both; }
+.board.is-opening .star {
+  animation: starPop 400ms cubic-bezier(.2, 1.4, .4, 1) both;
+  animation-delay: calc(800ms + var(--i, 0) * 160ms);
+}
+@keyframes boardIn {
+  from { opacity: 0; transform: rotate(-4deg) scale(.92); filter: blur(8px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+@keyframes starPop {
+  from { opacity: 0; transform: scale(.2) rotate(-90deg); }
+  to   { opacity: 1; transform: none; }
+}
+
+.btn-row { display: grid; gap: .5rem; }
+.btn-row--3 { grid-template-columns: repeat(3, 1fr); }
+.btn-row--2 { grid-template-columns: 1fr 1fr; }
+.btn-row .btn { padding-left: .4rem; padding-right: .4rem; }
+.link-row { text-align: center; }
+.game-col .timer { text-align: center; }
+
+.board-wrap { display: flex; justify-content: center; }
+
+.board {
+  --n: 6;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  border: 3px solid var(--text);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-size: clamp(1.2rem, 6vw, 2rem);
+  color: var(--text);
+  border: 1px solid rgba(31, 36, 48, .25);
+  background: var(--region-color, #fff);
+  cursor: default;
+}
+.cell.has-star { cursor: pointer; }
+
+/* Bordi spessi tra regioni diverse */
+.cell.b-top    { border-top:    3px solid var(--text); }
+.cell.b-right  { border-right:  3px solid var(--text); }
+.cell.b-bottom { border-bottom: 3px solid var(--text); }
+.cell.b-left   { border-left:   3px solid var(--text); }
+
+/* Lettera della regione (aiuta anche chi non distingue bene i colori) */
+.cell .tag-letter {
+  position: absolute;
+  top: 2px; left: 4px;
+  font-size: .55em;
+  font-weight: 700;
+  opacity: .55;
+}
+
+/* Segnalazione dell'utente */
+.cell.marked { box-shadow: inset 0 0 0 4px var(--mark); background-image: linear-gradient(var(--mark-soft), var(--mark-soft)); }
+.cell.marked .star { color: var(--mark); }
+
+/* Stelle evidenziate dopo la spiegazione */
+.cell.is-wrong { box-shadow: inset 0 0 0 4px var(--hint); }
+
+.star { line-height: 1; }
+
+.progress-note { color: var(--text-soft); font-size: .9rem; margin: 0; flex: 1; }
+
+/* Lettere nascoste (impostazione locale) */
+.board.hide-letters .tag-letter { display: none; }
+
+/* Stella suggerita dall'aiuto 3 */
+.cell.is-hinted { box-shadow: inset 0 0 0 4px var(--hint); }
+
+/* Colori delle regioni (pastello, fino a 8 regioni) */
+.r0 { --region-color: #ffd6d6; }
+.r1 { --region-color: #d6e8ff; }
+.r2 { --region-color: #d9f5d6; }
+.r3 { --region-color: #fff1c2; }
+.r4 { --region-color: #e8d9ff; }
+.r5 { --region-color: #ffe0c2; }
+.r6 { --region-color: #c9f2ef; }
+.r7 { --region-color: #f0d9e8; }

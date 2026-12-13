@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Logica Lab – base.css
+   Stile condiviso da tutte le app: variabili, reset, header, bottoni,
+   schede, riquadri di feedback. Ogni app aggiunge solo il proprio style.css.
+   ========================================================================== */
+
+:root {
+  /* Colori */
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --text: #1f2430;
+  --text-soft: #5a6275;
+  --line: #d9dde8;
+  --brand: #3b5bdb;
+  --brand-dark: #2c46b0;
+  --brand-soft: #e7ecff;
+  --ok: #2b8a3e;
+  --ok-soft: #e3f6e8;
+  --hint: #b26a00;
+  --hint-soft: #fff3dc;
+  --mark: #d6336c;          /* segnalazioni dell'utente (non "errore" aggressivo) */
+  --mark-soft: #ffe3ee;
+
+  /* Forma e spazi */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 8px rgba(31, 36, 48, .08);
+  --gap: 1rem;
+
+  /* Testo */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  font-size: calc(100% * var(--font-scale, 1));   /* impostato da "Dimensione del testo" */
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.25rem; }
+p  { margin: 0 0 .75rem; }
+
+a { color: var(--brand); }
+a:hover { color: var(--brand-dark); }
+
+/* ---------- Layout ---------- */
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+  flex: 1;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.25rem;
+}
+
+.stack > * + * { margin-top: var(--gap); }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+/* ---------- Header e footer condivisi (generati da shared/js/header.js) ---------- */
+.ll-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.ll-header__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: .6rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+.ll-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.ll-brand__logo {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 8px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 1.1rem;
+}
+.ll-header__app { color: var(--text-soft); }
+.ll-header__app::before { content: "›"; margin-right: .6rem; color: var(--line); }
+.ll-header__nav { margin-left: auto; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.ll-settings-btn { padding: .3rem .8rem; min-height: 40px; }
+.ll-footer {
+  text-align: center;
+  color: var(--text-soft);
+  font-size: .85rem;
+  padding: 1rem;
+}
+
+/* ---------- Bottoni ---------- */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: .55rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  min-height: 44px;           /* comodo anche su touch */
+}
+.btn:hover { background: var(--brand-soft); }
+.btn:focus-visible,
+.cell:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.btn--primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn--primary:hover { background: var(--brand-dark); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+select.btn { padding-right: .5rem; }
+
+/* Varianti dei pulsanti, uguali in tutte le app:
+   ghost = utilità discrete, outline = azione principale alternativa, link = azione da proteggere */
+.btn--ghost { background: transparent; border-color: transparent; color: var(--text-soft); }
+.btn--ghost:hover { background: var(--brand-soft); color: var(--text); }
+.btn--outline { background: var(--surface); border: 2px solid var(--brand); color: var(--brand-dark); }
+.btn--outline:hover { background: var(--brand-soft); }
+.btn--link {
+  font: inherit; font-size: .9rem;
+  background: none; border: 0; padding: .5rem;
+  color: var(--text-soft); text-decoration: underline; cursor: pointer; min-height: 44px;
+}
+.btn--link:hover { color: var(--text); }
+.btn--link:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- Feedback (nessun rosso allarmante: tono calmo) ---------- */
+.feedback {
+  border-radius: var(--radius-sm);
+  padding: .75rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.feedback[hidden] { display: none; }
+.feedback--ok   { background: var(--ok-soft);   border-color: #b7e4c2; }
+.feedback--hint { background: var(--hint-soft); border-color: #f3d9a4; }
+.feedback--info { background: var(--brand-soft); border-color: #c5d0ff; }
+
+/* ---------- Regole / dettagli ---------- */
+details.rules summary { cursor: pointer; font-weight: 600; }
+details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
+
+/* ---------- Griglia app (hub) ---------- */
+.app-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.app-card { text-decoration: none; color: inherit; display: block; }
+.app-card:hover { border-color: var(--brand); }
+.app-card__icon { font-size: 2rem; }
+.app-card--soon { opacity: .6; pointer-events: none; }
+.tag {
+  display: inline-block;
+  font-size: .75rem;
+  padding: .1rem .5rem;
+  border-radius: 99px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+:root[data-reduce-motion="true"] * { transition: none !important; animation: none !important; }
+
+/* ---------- Area di gioco: regole a sinistra, schema a destra ---------- */
+.play-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+.rules-panel h2 { font-size: 1.1rem; }
+.rules-panel ul { margin: 0 0 .75rem; padding-left: 1.1rem; }
+.rules-panel li + li { margin-top: .35rem; }
+@media (max-width: 760px) {
+  .play-layout { grid-template-columns: 1fr; }   /* su schermi stretti le regole vanno sopra */
+}
+
+/* ---------- Finestre di dialogo ---------- */
+.ll-dialog {
+  width: min(520px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 10px 40px rgba(31, 36, 48, .25);
+}
+.ll-dialog--wide { width: min(860px, calc(100vw - 2rem)); }
+.ll-dialog::backdrop { background: rgba(31, 36, 48, .45); }
+.ll-dialog__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.ll-dialog__head h2 { margin: 0; }
+.ll-dialog__body { padding: 1rem; overflow: auto; max-height: calc(100vh - 8rem); }
+
+/* ---------- Schede (tab) e campi dei moduli ---------- */
+.tabs { display: flex; gap: .25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.tab {
+  font: inherit; font-weight: 600;
+  padding: .5rem .9rem;
+  background: none; border: 0; border-bottom: 3px solid transparent;
+  color: var(--text-soft); cursor: pointer; min-height: 44px;
+}
+.tab[aria-selected="true"] { color: var(--brand-dark); border-bottom-color: var(--brand); }
+.tab:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+
+.field label { font-weight: 600; display: block; margin-bottom: .25rem; }
+.field--check { display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; align-items: center; }
+.field--check label { margin: 0; }
+.field--check input { width: 1.3rem; height: 1.3rem; }
+.field--check .field__help { grid-column: 2; }
+.field__help { margin: .25rem 0 0; font-size: .85rem; color: var(--text-soft); }
+.text-input {
+  font: inherit; width: 100%;
+  padding: .5rem .7rem; min-height: 44px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text);
+}
+.timer { font-variant-numeric: tabular-nums; color: var(--text-soft); }
+/* Pannello "La mia sessione" (shared/js/session.js) */
+.ses-meta { margin: 0; color: var(--text-soft); font-size: .9rem; }
+.ses-note { margin: 0; color: var(--text-soft); font-size: .85rem; }
+.ses-list { margin: 0; padding-left: 1.1rem; }
+.ses-list li + li { margin-top: .5rem; }
+.cert-preview { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }

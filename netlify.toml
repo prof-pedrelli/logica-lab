@@ -1,0 +1,9 @@
+# Sito statico: nessun build, si pubblica la cartella principale così com'è.
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "same-origin"

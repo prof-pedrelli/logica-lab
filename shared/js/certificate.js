@@ -1,0 +1,188 @@
+/* Logica Lab – certificato di allenamento, visualizzabile ed esportabile in PNG o PDF.
+   Uso:  LogicaLab.certificate.open();                // attestato della sessione in corso
+         LogicaLab.certificate.open({ ending: true }); // ... con il pulsante «Concludi la sessione»
+   Legge i dati da LogicaLab.session (shared/js/session.js).
+   Il certificato premia l'impegno (schemi esaminati), non la perfezione.
+   Nessuna libreria esterna: il disegno è su <canvas>, il PDF è scritto a mano. */
+window.LogicaLab = window.LogicaLab || {};
+
+LogicaLab.certificate = (function () {
+  const W = 1754, H = 1240;          // A4 orizzontale a ~150 dpi
+
+  function dateText(ts) {
+    return new Date(ts).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  /* Le righe centrali: più specifiche se la sessione ha riguardato una sola app. */
+  function bodyLines(sum) {
+    if (!sum || sum.total === 0) return ['ha iniziato il suo allenamento di logica'];
+    const n = sum.total;
+    const schemi = n === 1 ? '1 schema esaminato' : n + ' schemi esaminati';
+    const out = [];
+    if (sum.single) {
+      const levels = Object.keys(sum.single.levels);
+      out.push('ha lavorato su «' + sum.single.title + '»');
+      out.push('con ' + schemi + (levels.length === 1 ? ', livello ' + levels[0]
+        : ' (' + levels.map(k => k + ' ' + sum.single.levels[k]).join(', ') + ')'));
+    } else {
+      out.push('ha svolto un allenamento di logica con ' + sum.apps.length + ' attività diverse');
+      sum.apps.slice(0, 3).forEach((a, i) => {
+        if (i === 2 && sum.apps.length > 3) out.push('e altre ' + (sum.apps.length - 2) + ' attività');
+        else out.push('«' + a.title + '»: ' + a.tried + (a.tried === 1 ? ' schema' : ' schemi'));
+      });
+    }
+    if (sum.activeMs >= 5 * 60000) {
+      out.push('per ' + LogicaLab.session.approxText(sum.activeMs));   // tempo approssimato, in parole
+    }
+    return out;
+  }
+
+  /* Disegna una riga centrata, riducendo il corpo del testo se è troppo larga. */
+  function centered(ctx, text, y, size, weight, color, maxWidth) {
+    let s = size;
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    do {
+      ctx.font = weight + ' ' + s + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+      s -= 2;
+    } while (ctx.measureText(text).width > maxWidth && s > 16);
+    ctx.fillText(text, W / 2, y);
+  }
+
+  function draw(canvas, data) {
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // cornice
+    ctx.strokeStyle = '#3b5bdb'; ctx.lineWidth = 14;
+    ctx.strokeRect(50, 50, W - 100, H - 100);
+    ctx.strokeStyle = '#c5d0ff'; ctx.lineWidth = 4;
+    ctx.strokeRect(80, 80, W - 160, H - 160);
+
+    centered(ctx, '◆  LOGICA LAB  ◆', 250, 46, '700', '#3b5bdb', 1200);
+    centered(ctx, 'Certificato di allenamento', 380, 100, '700', '#1f2430', 1400);
+    centered(ctx, 'si attesta che', 490, 44, '400', '#5a6275', 1200);
+
+    const name = (data.name || '').trim() || '………………………………';
+    centered(ctx, name, 640, 110, '700', '#2c46b0', 1300);
+    ctx.strokeStyle = '#d9dde8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(400, 680); ctx.lineTo(W - 400, 680); ctx.stroke();
+
+    const sum = data.summary;
+    bodyLines(sum).forEach((line, i) => centered(ctx, line, 780 + i * 62, 46, '400', '#1f2430', 1350));
+
+    centered(ctx, '★  ★  ★', 1085, 50, '400', '#b26a00', 600);
+    centered(ctx, (sum ? 'Sessione del ' + dateText(sum.startedAt) : dateText(Date.now())), 1140, 36, '400', '#5a6275', 900);
+  }
+
+  /* ---------- PDF minimale: una pagina A4 orizzontale con l'immagine JPEG ---------- */
+  function canvasToPdfBlob(canvas) {
+    const b64 = canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+    const bin = atob(b64);
+    const jpeg = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) jpeg[i] = bin.charCodeAt(i);
+
+    const pw = 841.89, ph = 595.28;          // punti PDF (A4 orizzontale)
+    const enc = new TextEncoder();
+    const parts = [];
+    const offsets = [];
+    let len = 0;
+    function push(x) {
+      const u = typeof x === 'string' ? enc.encode(x) : x;
+      parts.push(u); len += u.length;
+    }
+
+    push('%PDF-1.4\n');
+    offsets[1] = len; push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offsets[2] = len; push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    offsets[3] = len; push('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] ' +
+      '/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    offsets[4] = len;
+    push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height +
+      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n');
+    push(jpeg);
+    push('\nendstream\nendobj\n');
+    const content = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+    offsets[5] = len;
+    push('5 0 obj\n<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream\nendobj\n');
+
+    const xref = len;
+    let table = 'xref\n0 6\n0000000000 65535 f \n';
+    for (let i = 1; i <= 5; i++) table += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    push(table);
+    push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  function download(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  /* ---------- Finestra con anteprima ed esportazione ---------- */
+  function open(data) {
+    const opts = data || {};
+    const S = LogicaLab.session;
+    const info = { name: S.getName(), summary: S.summary() };
+
+    const wrap = document.createElement('div');
+    wrap.className = 'stack';
+
+    const field = document.createElement('div');
+    field.className = 'field';
+    const label = document.createElement('label');
+    label.htmlFor = 'cert-name';
+    label.textContent = 'Nome da scrivere sul certificato';
+    const input = document.createElement('input');
+    input.type = 'text'; input.id = 'cert-name'; input.className = 'text-input';
+    input.maxLength = 40; input.value = info.name || '';
+    field.append(label, input);
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'cert-preview';
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'Anteprima del certificato');
+
+    const row = document.createElement('div');
+    row.className = 'row';
+    const bPng = document.createElement('button');
+    bPng.type = 'button'; bPng.className = 'btn btn--primary'; bPng.textContent = 'Scarica PNG';
+    const bPdf = document.createElement('button');
+    bPdf.type = 'button'; bPdf.className = 'btn btn--primary'; bPdf.textContent = 'Scarica PDF';
+    row.append(bPng, bPdf);
+
+    wrap.append(field, canvas, row);
+
+    let dlg;
+    if (opts.ending) {
+      // Chiusura della sessione: dopo questo passaggio nome e riepilogo si azzerano.
+      const endNote = document.createElement('p');
+      endNote.className = 'field__help';
+      endNote.textContent = 'Scarica l\'attestato prima di concludere: poi la sessione si azzera e il prossimo che usa il computer parte da zero.';
+      const bEnd = document.createElement('button');
+      bEnd.type = 'button'; bEnd.className = 'btn'; bEnd.textContent = 'Concludi la sessione';
+      bEnd.addEventListener('click', () => { S.end(); dlg.close(); });
+      wrap.append(endNote, bEnd);
+    }
+
+    function redraw() { info.name = input.value; info.summary = S.summary(); draw(canvas, info); }
+    input.addEventListener('input', () => { S.setName(input.value); redraw(); });
+    bPng.addEventListener('click', () => canvas.toBlob(b => download(b, 'certificato-logica-lab.png'), 'image/png'));
+    bPdf.addEventListener('click', () => download(canvasToPdfBlob(canvas), 'certificato-logica-lab.pdf'));
+
+    dlg = LogicaLab.ui.dialog('Il tuo certificato', wrap, { wide: true });
+    redraw();
+  }
+
+  return { open, draw, canvasToPdfBlob };
+})();

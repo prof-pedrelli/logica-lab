@@ -1,0 +1,494 @@
+/* Star Battle: trova gli errori – logica dell'interfaccia.
+   La generazione degli schemi sta in puzzles.js, i progressi in shared/js/progress.js. */
+(function () {
+  'use strict';
+
+  const APP_ID = 'star-battle-errori';
+  const APP_TITLE = 'Star Battle: trova gli errori';
+
+  // Livelli con nomi non giudicanti, tutti sbloccati fin dall'inizio.
+  const LEVELS = [
+    { id: 'esploratore',  name: 'Esploratore',  n: 5 },
+    { id: 'avventuriero', name: 'Avventuriero', n: 6 },
+    { id: 'esperto',      name: 'Esperto',      n: 8 }
+  ];
+  const P_VALID = { rara: 0.12, media: 0.25, frequente: 0.4 };   // quanti schemi sono già corretti
+  const PAUSE_EVERY = 5;                                          // messaggio gentile ogni 5 schemi
+
+  // Impostazioni locali (scheda "Solo per questa app" del pannello Impostazioni)
+  LogicaLab.settings.registerLocal(APP_ID, [
+    { id: 'showLetters', label: 'Mostra le lettere sulle regioni', type: 'checkbox', default: true },
+    { id: 'correctFreq', label: 'Quanto spesso lo schema è già corretto', type: 'select', default: 'media',
+      options: [['rara', 'Raramente'], ['media', 'A volte'], ['frequente', 'Spesso']] },
+    { id: 'openEffect', label: 'Effetto quando appare un nuovo schema', type: 'select', default: 'si',
+      options: [['si', 'Dissolvenza e stelle una alla volta'], ['no', 'Nessun effetto']] },
+    { id: 'sounds', label: 'Suoni leggeri durante l\'effetto', type: 'checkbox', default: false }
+  ]);
+
+  const $ = sel => document.querySelector(sel);
+  const boardEl = $('#board');
+  const feedbackEl = $('#feedback');
+  const levelEl = $('#level');
+  const timerEl = $('#timer');
+  const emptyEl = $('#side-empty');
+  const gameEl = $('.game-col');
+  const tabMsg = $('#tab-msg'), tabSes = $('#tab-ses');
+  const paneMsg = $('#pane-msg'), paneSes = $('#pane-ses');
+
+  let puzzle = null;
+  let result = null;          // esito di StarBattle.evaluate
+  let marked = new Set();     // chiavi "r,c" segnate dall'utente
+  let history = [];           // ordine delle segnalazioni, per «Annulla»
+  let finished = false;       // schema già concluso (risolto o rivelato)
+  let recorded = false;       // progressi già registrati per questo schema
+  let hintStep = 0;
+  let elapsed = 0;            // secondi passati su questo schema
+  let sessionDone = 0;        // schemi conclusi in questa visita
+
+  /* ---------- Interfaccia ---------- */
+
+  /* Schede della fascia di destra: «Messaggi e aiuti» / «La mia sessione» */
+  function showTab(which) {
+    const msg = which === 'msg';
+    tabMsg.setAttribute('aria-selected', msg);
+    tabSes.setAttribute('aria-selected', !msg);
+    paneMsg.hidden = !msg;
+    paneSes.hidden = msg;
+  }
+
+  function setFeedback(kind, html) {
+    feedbackEl.className = 'feedback feedback--' + kind;
+    feedbackEl.innerHTML = html;
+    feedbackEl.hidden = false;
+    emptyEl.hidden = true;
+    showTab('msg');           // i messaggi si vedono sempre, anche se era aperta la sessione
+  }
+  function clearFeedback() { feedbackEl.hidden = true; feedbackEl.innerHTML = ''; emptyEl.hidden = false; }
+
+  /* Il riepilogo sotto la griglia riguarda la sessione in corso, non tutto il dispositivo
+     (su un computer condiviso i totali di tutti si mescolerebbero). */
+  function updateProgress() {
+    const s = LogicaLab.session.summary();
+    $('#progress').textContent = !s || s.total === 0
+      ? 'Quando concludi uno schema, qui vedrai quanti ne hai risolti.'
+      : 'In questa sessione: ' + s.solved + (s.solved === 1 ? ' risolto' : ' risolti') + ' su ' + s.total +
+        (s.total === 1 ? ' esaminato.' : ' esaminati.');
+  }
+
+  function fmtTime(s) {
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  /* Il tempo è nascosto di default: si vede solo se lo attivi nelle Impostazioni.
+     Si confronta solo con il tuo record. */
+  function updateTimer() {
+    const show = LogicaLab.settings.getGlobal('showTimer');
+    timerEl.hidden = !show;
+    if (!show) return;
+    const best = (LogicaLab.progress.get(APP_ID).best || {})[levelEl.value];
+    timerEl.textContent = '⏱ ' + fmtTime(elapsed) + (best != null ? ' · il tuo record: ' + fmtTime(best) : '');
+  }
+
+  /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
+  function saveState() {
+    LogicaLab.progress.saveGame(APP_ID, {
+      level: levelEl.value, puzzle: puzzle, marked: [...marked], history: history,
+      finished: finished, recorded: recorded, hintStep: hintStep, elapsed: elapsed
+    });
+  }
+
+  function render() {
+    const n = puzzle.n;
+    boardEl.style.setProperty('--n', n);
+    boardEl.classList.toggle('hide-letters', !LogicaLab.settings.getLocal(APP_ID, 'showLetters'));
+    boardEl.innerHTML = '';
+    const starSet = new Set(puzzle.stars.map(s => s.join(',')));
+    const firstOfRegion = {};
+
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const reg = puzzle.regions[r * n + c];
+        const key = r + ',' + c;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cell r' + reg;
+        btn.dataset.key = key;
+        btn.setAttribute('role', 'gridcell');
+
+        // bordi spessi dove cambia la regione
+        if (r === 0 || puzzle.regions[(r - 1) * n + c] !== reg) btn.classList.add('b-top');
+        if (c === n - 1 || puzzle.regions[r * n + c + 1] !== reg) btn.classList.add('b-right');
+        if (r === n - 1 || puzzle.regions[(r + 1) * n + c] !== reg) btn.classList.add('b-bottom');
+        if (c === 0 || puzzle.regions[r * n + c - 1] !== reg) btn.classList.add('b-left');
+
+        // lettera nella prima cella (in ordine di lettura) di ogni regione
+        if (!(reg in firstOfRegion)) {
+          firstOfRegion[reg] = true;
+          const letter = document.createElement('span');
+          letter.className = 'tag-letter';
+          letter.textContent = String.fromCharCode(65 + reg);
+          letter.setAttribute('aria-hidden', 'true');
+          btn.appendChild(letter);
+        }
+
+        const regionName = StarBattle.regionName(reg);
+        if (starSet.has(key)) {
+          btn.classList.add('has-star');
+          btn.setAttribute('aria-pressed', marked.has(key) ? 'true' : 'false');
+          if (marked.has(key)) btn.classList.add('marked');
+          const star = document.createElement('span');
+          star.className = 'star';
+          star.textContent = '★';
+          star.setAttribute('aria-hidden', 'true');
+          btn.appendChild(star);
+          btn.setAttribute('aria-label', 'Riga ' + (r + 1) + ', colonna ' + (c + 1) + ', regione ' + regionName + ', stella');
+          btn.addEventListener('click', () => toggleMark(key));
+        } else {
+          btn.tabIndex = -1;
+          btn.setAttribute('aria-label', 'Riga ' + (r + 1) + ', colonna ' + (c + 1) + ', regione ' + regionName + ', vuota');
+        }
+        boardEl.appendChild(btn);
+      }
+    }
+  }
+
+  function setMark(key, on) {
+    const btn = boardEl.querySelector('[data-key="' + key + '"]');
+    if (on) marked.add(key); else marked.delete(key);
+    if (btn) { btn.classList.toggle('marked', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  }
+
+  function toggleMark(key) {
+    if (finished) return;
+    setMark(key, !marked.has(key));
+    history.push(key);
+    saveState();
+  }
+
+  /* Annulla l'ultima segnalazione (nessuna conseguenza). */
+  function undo() {
+    if (finished || history.length === 0) return;
+    const key = history.pop();
+    setMark(key, !marked.has(key));
+    saveState();
+  }
+
+  /* Ricomincia lo stesso schema da capo. */
+  function restart() {
+    marked.clear(); history = []; hintStep = 0; elapsed = 0;
+    finished = false;
+    clearFeedback();
+    render();
+    updateTimer();
+    saveState();
+  }
+
+  function highlightWrong() {
+    boardEl.querySelectorAll('.cell').forEach(el => {
+      el.classList.toggle('is-wrong', result.wrong.has(el.dataset.key));
+    });
+  }
+
+  function reasonsHtml() {
+    return '<ul>' + result.reasons.map(r => '<li>' + r.text + '</li>').join('') + '</ul>';
+  }
+
+  /* ---------- Conclusione di uno schema ---------- */
+
+  /* Restituisce true se è il tuo nuovo tempo migliore. */
+  function finish(solved) {
+    finished = true;
+    let newBest = false;
+    if (!recorded) {
+      recorded = true;
+      const r = LogicaLab.progress.record(APP_ID, solved, elapsed, levelEl.value);
+      newBest = r.newBest;
+      sessionDone++;
+      const lvl = LEVELS.find(l => l.id === levelEl.value);
+      LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: lvl ? lvl.name : levelEl.value, solved: solved });
+    }
+    updateProgress();
+    updateTimer();
+    saveState();
+    return newBest;
+  }
+
+  /* Dopo qualche schema, un messaggio gentile: fermarsi va benissimo. */
+  function pauseNote() {
+    if (sessionDone > 0 && sessionDone % PAUSE_EVERY === 0) {
+      return '<p>Hai fatto ' + sessionDone + ' schemi: è un ottimo allenamento. Se ti va, puoi fermarti qui: ' +
+             'quando torni ritrovi tutto com\'era.</p>';
+    }
+    return '';
+  }
+
+  function recordNote(newBest) {
+    return newBest && LogicaLab.settings.getGlobal('showTimer')
+      ? '<p>È il tuo tempo migliore finora.</p>' : '';
+  }
+
+  /* ---------- Effetto di apertura di un nuovo schema ---------- */
+
+  const OPEN_BOARD_MS = 800, OPEN_STEP_MS = 160, OPEN_POP_MS = 400;   // devono coincidere con style.css
+  const NOTES = [523, 587, 659, 784, 880];    // scala pentatonica: suoni morbidi, mai stonati
+  let revealing = false, openTimer = null, audioCtx = null;
+
+  /* L'effetto si spegne da solo se hai scelto "riduci animazioni" o "nessun effetto". */
+  function effectsOn() {
+    return LogicaLab.settings.getLocal(APP_ID, 'openEffect') !== 'no'
+      && !LogicaLab.settings.getGlobal('reduceMotion')
+      && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /* Un suono breve e morbido (volume basso), solo se attivato nelle impostazioni. */
+  function tick(delayMs, i) {
+    if (!LogicaLab.settings.getLocal(APP_ID, 'sounds')) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime + delayMs / 1000;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = NOTES[i % NOTES.length];
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.04, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.3);
+    } catch (e) { /* senza audio si va avanti lo stesso */ }
+  }
+
+  /* Durante l'effetto griglia e pulsanti di gioco sono bloccati (inert). */
+  function setInert(on) {
+    gameEl.querySelectorAll('#board-wrap, .btn-row, .link-row').forEach(el => { el.inert = on; });
+  }
+
+  function endOpening() {
+    clearTimeout(openTimer);
+    revealing = false;
+    boardEl.classList.remove('is-opening');
+    void boardEl.offsetWidth;          // così l'animazione può ripartire al prossimo schema
+    setInert(false);
+  }
+
+  function playOpenEffect(withSound) {
+    if (!effectsOn()) return;
+    const stars = boardEl.querySelectorAll('.star');
+    revealing = true;
+    setInert(true);
+    boardEl.classList.add('is-opening');
+    setFeedback('info', 'Preparo il nuovo schema…');
+    stars.forEach((s, i) => {
+      s.style.setProperty('--i', i);
+      if (withSound) tick(OPEN_BOARD_MS + i * OPEN_STEP_MS, i);
+    });
+    openTimer = setTimeout(() => { endOpening(); clearFeedback(); },
+                           OPEN_BOARD_MS + stars.length * OPEN_STEP_MS + OPEN_POP_MS);
+  }
+
+  /* ---------- Azioni ---------- */
+
+  function newPuzzle(byUser) {
+    endOpening();
+    const level = LEVELS.find(l => l.id === levelEl.value) || LEVELS[0];
+    const freq = LogicaLab.settings.getLocal(APP_ID, 'correctFreq');
+    puzzle = StarBattle.generate(level.n, P_VALID[freq]);
+    result = StarBattle.evaluate(puzzle);
+    marked = new Set();
+    history = [];
+    finished = false;
+    recorded = false;
+    hintStep = 0;
+    elapsed = 0;
+    clearFeedback();
+    render();
+    updateTimer();
+    saveState();
+    playOpenEffect(!!byUser);      // il suono parte solo dopo un clic dell'utente
+  }
+
+  /* Riprende lo schema lasciato a metà (se c'è). Restituisce true se l'ha ripreso. */
+  function restore() {
+    const s = LogicaLab.progress.loadGame(APP_ID);
+    if (!s || !s.puzzle || !LEVELS.some(l => l.id === s.level)) return false;
+    levelEl.value = s.level;
+    puzzle = s.puzzle;
+    result = StarBattle.evaluate(puzzle);
+    marked = new Set(s.marked || []);
+    history = s.history || [];
+    finished = !!s.finished;
+    recorded = !!s.recorded;
+    hintStep = s.hintStep || 0;
+    elapsed = s.elapsed || 0;
+    render();
+    if (finished && !result.valid) highlightWrong();
+    updateTimer();
+    return true;
+  }
+
+  function checkMarks() {
+    if (finished) return;
+    if (result.valid) {
+      if (marked.size === 0) { setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Nessun errore».'); return; }
+      setFeedback('hint', 'Non ancora: in questo schema le stelle rispettano tutte le regole. Proviamo a ricontrollare riga per riga.');
+      return;
+    }
+    if (marked.size === 0) {
+      setFeedback('hint', 'Non hai ancora segnato nessuna stella. Tocca quelle che secondo te violano una regola.');
+      return;
+    }
+    const sameSize = marked.size === result.wrong.size;
+    const allIn = [...marked].every(k => result.wrong.has(k));
+    if (sameSize && allIn) {
+      highlightWrong();
+      const nb = finish(true);
+      setFeedback('ok', '<strong>Ottimo lavoro!</strong> Hai trovato tutte le stelle da rivedere.' + reasonsHtml() + recordNote(nb) + pauseNote());
+    } else if (allIn) {
+      setFeedback('hint', 'Le stelle che hai segnato vanno davvero riviste, ma ne manca ancora qualcuna. Prova a pensare: con quale altra stella forma il conflitto?');
+    } else {
+      setFeedback('hint', 'Qualche stella segnata rispetta in realtà le regole. Proviamo un altro modo: controlla righe, colonne, regioni e contatti. Se vuoi, usa «Aiuto».');
+    }
+  }
+
+  function claimNoErrors() {
+    if (finished) return;
+    if (result.valid) {
+      const nb = finish(true);
+      setFeedback('ok', '<strong>Esatto!</strong> Questo schema è corretto: una stella per riga, colonna e regione, e nessun contatto.' + recordNote(nb) + pauseNote());
+    } else {
+      setFeedback('hint', 'Non ancora: in questo schema c\'è almeno un conflitto. Riprova a controllare con calma, oppure chiedi un aiuto.');
+    }
+  }
+
+  /* Tre livelli di aiuto, ognuno più esplicito del precedente.
+     Nessuna penalità: chiedere aiuto è una strategia normale. */
+  const TECHNIQUE = {
+    riga: 'conta le stelle di ogni riga, una per una.',
+    colonna: 'conta le stelle di ogni colonna, una per una.',
+    regione: 'conta le stelle dentro ogni regione colorata.',
+    contatto: 'guarda le otto celle attorno a ogni stella: non ci devono essere altre stelle.'
+  };
+
+  function giveHint() {
+    if (finished) return;
+    hintStep = Math.min(hintStep + 1, 3);
+    saveState();
+
+    if (result.valid) {
+      const texts = [
+        'Aiuto 1: prova a controllare una regola alla volta.',
+        'Aiuto 2: conta le stelle di ogni riga, poi di ogni colonna, poi di ogni regione. Infine guarda attorno a ogni stella.',
+        'Aiuto 3: in questo schema nessuna regola viene violata. Puoi premere «Nessun errore».'
+      ];
+      setFeedback('info', texts[hintStep - 1]);
+      return;
+    }
+
+    const first = result.reasons[0];
+    if (hintStep === 1) {
+      setFeedback('info', 'Aiuto 1: prova a guardare con attenzione ' + first.where + '.');
+    } else if (hintStep === 2) {
+      setFeedback('info', 'Aiuto 2: qui funziona questa tecnica: ' + TECHNIQUE[first.type]);
+    } else {
+      const key = [...result.wrong][0];
+      const [r, c] = key.split(',').map(Number);
+      boardEl.querySelectorAll('.is-hinted').forEach(el => el.classList.remove('is-hinted'));
+      const cell = boardEl.querySelector('[data-key="' + key + '"]');
+      if (cell) cell.classList.add('is-hinted');
+      setFeedback('info', 'Aiuto 3: la stella in riga ' + (r + 1) + ', colonna ' + (c + 1) + ' è coinvolta in un conflitto (cerchiata in arancione). ' + first.text);
+    }
+  }
+
+  /* Chiede conferma prima di mostrare la soluzione, per evitare clic involontari. */
+  function askReveal() {
+    if (finished) return;
+    const box = document.createElement('div');
+    box.className = 'stack';
+    box.innerHTML = '<p>Vuoi vedere la soluzione? Lo schema verrà considerato concluso e non potrai più segnare stelle. ' +
+                    'Se preferisci, puoi chiedere un aiuto e continuare a provare.</p>';
+    const row = document.createElement('div');
+    row.className = 'row';
+    const yes = document.createElement('button');
+    yes.type = 'button'; yes.className = 'btn'; yes.textContent = 'Sì, mostra la soluzione';
+    const no = document.createElement('button');
+    no.type = 'button'; no.className = 'btn btn--primary'; no.textContent = 'Continuo a provare';
+    row.append(no, yes);
+    box.appendChild(row);
+    const d = LogicaLab.ui.dialog('Mostra la soluzione', box);
+    no.addEventListener('click', () => d.close());
+    yes.addEventListener('click', () => { d.close(); reveal(); });
+  }
+
+  function reveal() {
+    if (finished) return;
+    finish(false);
+    if (result.valid) {
+      setFeedback('info', 'Questo schema era corretto: nessuna regola viene violata.');
+    } else {
+      highlightWrong();
+      setFeedback('info', '<strong>Ecco gli errori</strong> (stelle cerchiate in arancione):' + reasonsHtml() + '<p>Se vuoi, prova con un nuovo schema.</p>');
+    }
+  }
+
+  /* ---------- Avvio ---------- */
+
+  LEVELS.forEach(l => {
+    const opt = document.createElement('option');
+    opt.value = l.id;
+    opt.textContent = l.name + ' (' + l.n + ' × ' + l.n + ')';
+    levelEl.appendChild(opt);
+  });
+
+  /* Regole generali del gioco (il pulsante nel pannello a sinistra) */
+  function showGeneralRules() {
+    const box = document.createElement('div');
+    box.innerHTML =
+      '<p>Lo Star Battle si gioca su una griglia divisa in regioni colorate. Bisogna mettere delle stelle così:</p>' +
+      '<ul>' +
+        '<li>in ogni <strong>riga</strong> c\'è esattamente una stella;</li>' +
+        '<li>in ogni <strong>colonna</strong> c\'è esattamente una stella;</li>' +
+        '<li>in ogni <strong>regione colorata</strong> c\'è esattamente una stella;</li>' +
+        '<li>due stelle non possono <strong>toccarsi</strong>, nemmeno in diagonale.</li>' +
+      '</ul>' +
+      '<p>In questo allenamento le stelle sono già al loro posto: tocca a te scoprire se qualcuna viola una regola.</p>';
+    LogicaLab.ui.dialog('Regole dello Star Battle', box);
+  }
+
+  $('#btn-new').addEventListener('click', newPuzzle);
+  levelEl.addEventListener('change', newPuzzle);
+  $('#btn-undo').addEventListener('click', undo);
+  $('#btn-restart').addEventListener('click', restart);
+  $('#btn-check').addEventListener('click', checkMarks);
+  $('#btn-none').addEventListener('click', claimNoErrors);
+  $('#btn-hint').addEventListener('click', giveHint);
+  $('#btn-reveal').addEventListener('click', askReveal);
+  $('#btn-rules').addEventListener('click', showGeneralRules);
+  $('#btn-cert').addEventListener('click', () => LogicaLab.certificate.open());
+
+  // Fascia di destra: schede e pannello della sessione
+  tabMsg.addEventListener('click', () => showTab('msg'));
+  tabSes.addEventListener('click', () => showTab('ses'));
+  LogicaLab.session.mountPanel(paneSes);
+  document.addEventListener('logicalab:session', updateProgress);
+
+  // Quando cambiano le impostazioni, l'app si aggiorna subito.
+  document.addEventListener('logicalab:settings', e => {
+    if (e.detail.id === 'showTimer') updateTimer();
+    if (e.detail.id === 'showLetters' && puzzle) {
+      render();
+      if (finished && !result.valid) highlightWrong();
+    }
+  });
+
+  // Il tempo scorre solo quando la pagina è visibile e lo schema non è concluso.
+  setInterval(() => {
+    if (finished || revealing || document.hidden || !puzzle) return;
+    elapsed++;
+    updateTimer();
+    if (elapsed % 10 === 0) saveState();
+  }, 1000);
+
+  updateProgress();
+  if (!restore()) newPuzzle();
+})();
