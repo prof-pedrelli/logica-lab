@@ -15,11 +15,13 @@ logica-lab/
 │       ├── header.js           header e footer condivisi
 │       └── progress.js         progressi in localStorage (tentati / risolti)
 └── apps/
-    └── star-battle-errori/     una cartella per app
-        ├── index.html
-        ├── style.css           solo gli stili specifici dell'app
-        ├── puzzles.js          logica pura (generazione, controllo)
-        └── app.js              interfaccia
+    ├── star-battle-errori/     una cartella per app
+    │   ├── index.html
+    │   ├── style.css           solo gli stili specifici dell'app
+    │   ├── puzzles.js          logica pura (generazione, controllo)
+    │   └── app.js              interfaccia
+    └── star-battle-ultime-stelle/   stessa struttura; in più puzzles.test.js
+                                (test della logica: `node puzzles.test.js`)
 ```
 
 ## Come aggiungere una nuova app
