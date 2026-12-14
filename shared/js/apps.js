@@ -13,6 +13,14 @@ LogicaLab.apps = [
     status: 'ready'
   },
   {
+    id: 'star-battle-ultime-stelle',
+    title: 'Star Battle: le ultime stelle',
+    description: 'Lo schema è quasi finito: trova dove vanno le ultime 1, 2 o 3 stelle.',
+    icon: '🌟',
+    path: 'apps/star-battle-ultime-stelle/',
+    status: 'ready'
+  },
+  {
     id: 'sudoku',
     title: 'Sudoku',
     description: 'In arrivo.',

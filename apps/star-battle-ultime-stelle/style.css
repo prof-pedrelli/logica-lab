@@ -1,0 +1,134 @@
+/* Stili specifici dell'app "Star Battle: le ultime stelle".
+   Tutto il resto (bottoni, schede, feedback, layout a tre fasce) viene da shared/css/base.css.
+   Layout, schema e colori delle regioni sono gli stessi di "trova gli errori":
+   le due app devono sembrare parte dello stesso set. */
+
+/* Colonna di gioco: la griglia e i comandi hanno la stessa larghezza */
+.game-col { width: min(100%, 460px); margin: 0 auto; }
+
+.topbar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.topbar select { min-width: 0; flex: 0 1 auto; }
+.topbar #btn-mode { margin-left: auto; }
+.topbar #btn-mode[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--text); }
+
+/* Tre fasce: regole | gioco | messaggi e aiuti */
+.play-layout--3 { grid-template-columns: 240px minmax(300px, 460px) minmax(220px, 1fr); }
+.side-panel { position: sticky; top: 1rem; }
+.side-panel .tabs { margin-bottom: 0; }
+.side-panel .tab { flex: 1; padding: .5rem .4rem; font-size: .95rem; }
+.side-panel__new { width: 100%; }
+.side-empty { color: var(--text-soft); font-size: .9rem; margin: 0; }
+.side-panel .feedback { box-shadow: none; }
+@media (max-width: 1000px) {
+  .play-layout--3 { grid-template-columns: 1fr; }
+  .side-panel { position: static; }
+}
+
+.status-line { margin: 0; text-align: center; font-weight: 600; color: var(--text-soft); min-height: 1.5em; }
+
+/* Effetto quando appare un nuovo schema: dissolvenza con lieve rotazione,
+   poi le stelle compaiono una alla volta (--i = posizione della stella). */
+.board.is-opening { animation: boardIn 800ms ease-out both; }
+.board.is-opening .star {
+  animation: starPop 400ms cubic-bezier(.2, 1.4, .4, 1) both;
+  animation-delay: calc(800ms + var(--i, 0) * 160ms);
+}
+@keyframes boardIn {
+  from { opacity: 0; transform: rotate(-4deg) scale(.92); filter: blur(8px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+@keyframes starPop {
+  from { opacity: 0; transform: scale(.2) rotate(-90deg); }
+  to   { opacity: 1; transform: none; }
+}
+
+.btn-row { display: grid; gap: .5rem; }
+.btn-row--3 { grid-template-columns: repeat(3, 1fr); }
+.btn-row .btn { padding-left: .4rem; padding-right: .4rem; }
+.link-row { text-align: center; }
+.game-col .timer { text-align: center; }
+
+.board-wrap { display: flex; justify-content: center; }
+
+.board {
+  --n: 6;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-rows: repeat(var(--n), 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  border: 3px solid var(--text);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-size: clamp(1.2rem, 6vw, 2rem);
+  color: var(--text);
+  border: 1px solid rgba(31, 36, 48, .25);
+  background: var(--region-color, #fff);
+  cursor: pointer;
+  min-width: 0; min-height: 0;
+}
+.cell.is-given { cursor: default; }
+.cell.is-final { cursor: default; }
+
+/* Bordi spessi tra regioni diverse */
+.cell.b-top    { border-top:    3px solid var(--text); }
+.cell.b-right  { border-right:  3px solid var(--text); }
+.cell.b-bottom { border-bottom: 3px solid var(--text); }
+.cell.b-left   { border-left:   3px solid var(--text); }
+
+/* Lettera della regione (aiuta anche chi non distingue bene i colori) */
+.cell .tag-letter {
+  position: absolute;
+  top: 2px; left: 4px;
+  font-size: .55em;
+  font-weight: 700;
+  opacity: .55;
+}
+.board.hide-letters .tag-letter { display: none; }
+
+.star { line-height: 1; }
+/* stella già messa: scura e piena. Stella tua: azzurra e cerchiata (la forma, non solo il colore) */
+.cell.is-given .star { color: var(--text); }
+.cell.is-mine .star { color: var(--brand-dark); }
+.cell.is-mine::after {
+  content: ""; position: absolute; inset: 14%;
+  border: 2px solid var(--brand-dark); border-radius: 50%; pointer-events: none;
+}
+.dot { font-size: .8em; color: var(--text-soft); line-height: 1; }
+
+/* Da rivedere: stesso arancione della prima app (non rosso), più il segno «!» */
+.cell.is-wrong { box-shadow: inset 0 0 0 4px var(--hint); }
+.cell.is-wrong::before {
+  content: "!"; position: absolute; top: 1px; right: 4px;
+  font-size: .5em; font-weight: 800; color: var(--hint);
+}
+/* Aiuto 1 e 2: la riga, colonna o regione da guardare */
+.cell.is-hint-unit { box-shadow: inset 0 0 0 3px var(--brand); }
+/* Aiuto 3: la cella della mossa */
+.cell.is-hinted { box-shadow: inset 0 0 0 4px var(--hint); }
+.cell.is-hinted::before {
+  content: "→"; position: absolute; top: 1px; right: 4px;
+  font-size: .5em; font-weight: 800; color: var(--hint);
+}
+
+.progress-note { color: var(--text-soft); font-size: .9rem; margin: 0; flex: 1; }
+
+/* Colori delle regioni (pastello, fino a 8 regioni) */
+.r0 { --region-color: #ffd6d6; }
+.r1 { --region-color: #d6e8ff; }
+.r2 { --region-color: #d9f5d6; }
+.r3 { --region-color: #fff1c2; }
+.r4 { --region-color: #e8d9ff; }
+.r5 { --region-color: #ffe0c2; }
+.r6 { --region-color: #c9f2ef; }
+.r7 { --region-color: #f0d9e8; }
