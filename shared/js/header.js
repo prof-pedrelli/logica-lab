@@ -43,6 +43,16 @@
 
   const footer = document.createElement('footer');
   footer.className = 'll-footer';
-  footer.textContent = 'Logica Lab · esercizi di ragionamento logico';
+  footer.append('Logica Lab · esercizi di ragionamento logico');
+  if (window.LogicaLab && LogicaLab.version) {
+    // link «Versione …»: apre la scheda con le informazioni sulla versione (version.js)
+    const ver = document.createElement('button');
+    ver.type = 'button';
+    ver.className = 'btn--link ll-version-btn';
+    ver.textContent = LogicaLab.version.testoBreve(appId);
+    ver.setAttribute('aria-haspopup', 'dialog');
+    ver.addEventListener('click', function () { LogicaLab.version.open(appId); });
+    footer.append(' · ', ver);
+  }
   body.appendChild(footer);
 })();

@@ -304,3 +304,17 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 /* Titoletti dei gruppi nel pannello Impostazioni */
 .settings-section { font-size: 1rem; margin: 1.5rem 0 0; color: var(--brand-dark); }
 .settings-section:first-child { margin-top: 0; }
+
+/* ---------- Scheda «Informazioni sulla versione» (shared/js/version.js) ---------- */
+.ll-version-btn { padding: 0 .25rem; min-height: 0; font-size: inherit; }
+.ver-block { padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.ver-block:last-child { border-bottom: 0; }
+.ver-block h3 { margin: 0 0 .25rem; }
+.ver-heading { margin: 1rem 0 0; font-size: 1.1rem; }
+.ver-meta { margin: 0 0 .5rem; color: var(--text-soft); font-size: .9rem; }
+.ver-label { margin: 0 0 .25rem; font-weight: 600; }
+.ver-list { margin: 0 0 .5rem; padding-left: 1.2rem; }
+.ver-list li + li { margin-top: .25rem; }
+.ver-storia { margin-top: .5rem; }
+.ver-storia summary { cursor: pointer; font-weight: 600; }
+.ver-sub { margin: .75rem 0 .25rem; font-size: .95rem; }

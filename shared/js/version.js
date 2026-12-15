@@ -1,0 +1,132 @@
+/* LogicaLab – versioni della suite e delle singole app, e scheda «Informazioni sulla versione».
+
+   COME SI AGGIORNA (a ogni rilascio, un solo file):
+   1. Cambia `versione` e `data` della suite e/o dell'app che hai modificato.
+   2. Metti in `novita` 2–4 frasi semplici (le leggono ragazzi e insegnanti, niente gergo).
+   3. Sposta la vecchia voce in `storia` (la più recente per prima).
+   Numeri: la prima cifra cambia per un rinnovamento grande, la seconda per una nuova funzione,
+   la terza per una correzione. La data è nel formato AAAA-MM-GG.
+   Una nuova app: aggiungi una voce in `apps` con lo stesso id del registro (apps.js).
+   Le app «in arrivo» (come il Sudoku) non hanno ancora la scheda. */
+window.LogicaLab = window.LogicaLab || {};
+
+LogicaLab.version = (function () {
+  const DATI = {
+    suite: {
+      nome: 'Logica Lab',
+      versione: '1.1.0',
+      data: '2026-12-15',
+      novita: [
+        'Temi di colore a scelta: chiaro, scuro, alto contrasto e carta.',
+        'Colori pensati per chi ha difficoltà a distinguere verde e rosso.',
+        'Caratteri molto leggibili, anche per la dislessia; testo più grande e più spazio tra righe e lettere.',
+        'Nuova scheda con le informazioni sulla versione.'
+      ],
+      storia: [
+        { versione: '1.0.0', data: '2026-12-13', novita: [
+          'Due app di Star Battle: trova gli errori e le ultime stelle.',
+          'Aiuti graduali e impostazioni per tutte le app e per la singola app.'
+        ] }
+      ]
+    },
+    apps: {
+      'star-battle-errori': {
+        versione: '1.1.0',
+        data: '2026-12-15',
+        novita: [
+          'Colori delle regioni diversi per ogni tema, sempre riconoscibili anche dalle lettere e dai bordi.',
+          'Colori, carattere e spaziatura del testo a scelta dalle impostazioni.'
+        ],
+        storia: [
+          { versione: '1.0.0', data: '2026-12-13', novita: ['Osserva uno schema già completo e individua le stelle che violano le regole.'] }
+        ]
+      },
+      'star-battle-ultime-stelle': {
+        versione: '1.1.0',
+        data: '2026-12-15',
+        novita: [
+          'Colori delle regioni diversi per ogni tema, sempre riconoscibili anche dalle lettere e dai bordi.',
+          'Colori, carattere e spaziatura del testo a scelta dalle impostazioni.'
+        ],
+        storia: [
+          { versione: '1.0.0', data: '2026-12-13', novita: ['Lo schema è quasi finito: trova dove vanno le ultime 1, 2 o 3 stelle.'] }
+        ]
+      }
+    }
+  };
+
+  const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  /* «2026-12-15» → «15 dicembre 2026» (senza fusi orari, così non sbaglia mai giorno) */
+  function dataLeggibile(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? (+m[3]) + ' ' + MESI[+m[2] - 1] + ' ' + m[1] : '';
+  }
+
+  function suite() { return DATI.suite; }
+  function app(id) { return DATI.apps[id] || null; }
+
+  /* Testo breve per il footer: «Versione app 1.1.0 · suite 1.1.0» (o solo la suite nella home). */
+  function testoBreve(appId) {
+    const a = appId && app(appId);
+    return a ? 'Versione app ' + a.versione + ' · suite ' + DATI.suite.versione : 'Versione ' + DATI.suite.versione;
+  }
+
+  /* ---------- scheda ---------- */
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function lista(frasi) {
+    const ul = el('ul', 'ver-list');
+    (frasi || []).forEach(f => ul.appendChild(el('li', '', f)));
+    return ul;
+  }
+  function storia(voci) {
+    if (!voci || !voci.length) return null;
+    const d = el('details', 'ver-storia');
+    d.appendChild(el('summary', '', 'Versioni precedenti'));
+    voci.forEach(v => {
+      d.appendChild(el('h4', 'ver-sub', 'Versione ' + v.versione + ' · ' + dataLeggibile(v.data)));
+      d.appendChild(lista(v.novita));
+    });
+    return d;
+  }
+  /* Un blocco: titolo, «Versione X · data», novità, storia. */
+  function blocco(titolo, info, soloTitolo) {
+    const s = el('section', 'ver-block');
+    s.appendChild(el('h3', '', titolo));
+    s.appendChild(el('p', 'ver-meta', 'Versione ' + info.versione + ' · aggiornata il ' + dataLeggibile(info.data)));
+    if (info.novita && info.novita.length) {
+      s.appendChild(el('p', 'ver-label', 'Cosa c’è di nuovo'));
+      s.appendChild(lista(info.novita));
+    }
+    const st = soloTitolo ? null : storia(info.storia);
+    if (st) s.appendChild(st);
+    return s;
+  }
+
+  /* Apre la scheda. Dentro un'app: prima l'app, poi la suite. Nella home: la suite e l'elenco delle app. */
+  function open(appId) {
+    const wrap = el('div', 'stack');
+    const registro = (LogicaLab.apps || []);
+    const corrente = appId && app(appId);
+    const titoloApp = id => { const r = registro.find(x => x.id === id); return r ? r.title : id; };
+
+    if (corrente) {
+      wrap.appendChild(blocco(titoloApp(appId), corrente));
+      wrap.appendChild(blocco('La suite ' + DATI.suite.nome, DATI.suite));
+    } else {
+      wrap.appendChild(blocco('La suite ' + DATI.suite.nome, DATI.suite));
+      const h = el('h3', 'ver-heading', 'Le app');
+      wrap.appendChild(h);
+      registro.filter(r => r.status !== 'soon' && app(r.id)).forEach(r => {
+        wrap.appendChild(blocco((r.icon ? r.icon + ' ' : '') + r.title, app(r.id)));
+      });
+    }
+    LogicaLab.ui.dialog('Informazioni sulla versione', wrap);
+  }
+
+  return { suite, app, testoBreve, dataLeggibile, open, DATI };
+})();
