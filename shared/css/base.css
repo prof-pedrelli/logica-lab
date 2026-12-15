@@ -5,21 +5,37 @@
    ========================================================================== */
 
 :root {
-  /* Colori */
+  /* Colori (valori del tema «chiaro»; gli altri temi sono in themes.css).
+     Tutti i componenti usano SOLO queste variabili: niente colori scritti a mano. */
   --bg: #f6f7fb;
   --surface: #ffffff;
+  --surface-2: #eef1f8;      /* riquadri secondari, righe alterne, chip */
   --text: #1f2430;
-  --text-soft: #5a6275;
-  --line: #d9dde8;
+  --text-soft: #4f576b;
+  --line: #d9dde8;           /* filetti decorativi */
+  --control-line: #7a8296;   /* bordo di pulsanti e campi (contrasto ≥ 3:1) */
   --brand: #3b5bdb;
   --brand-dark: #2c46b0;
   --brand-soft: #e7ecff;
-  --ok: #2b8a3e;
+  --brand-line: #c5d0ff;
+  --on-brand: #ffffff;       /* testo sopra --brand */
+  --ok: #267a38;             /* «giusto» */
   --ok-soft: #e3f6e8;
-  --hint: #b26a00;
+  --ok-line: #b7e4c2;
+  --ok-text: #1e5e2b;
+  --hint: #9a5b00;           /* «attenzione», aiuto */
   --hint-soft: #fff3dc;
-  --mark: #d6336c;          /* segnalazioni dell'utente (non "errore" aggressivo) */
+  --hint-line: #f3d9a4;
+  --hint-text: #7a4800;
+  --mark: #c2255c;           /* segnalazioni dell'utente (non "errore" aggressivo) */
   --mark-soft: #ffe3ee;
+  --mark-line: #f0a9c4;
+  --mark-text: #8a1c45;
+  --focus: #3b5bdb;          /* anello di focus da tastiera */
+  --overlay: rgba(31, 36, 48, .45);
+  --cell-line: rgba(31, 36, 48, .25);   /* linea sottile tra le celle */
+  --r0: #ffd6d6; --r1: #d6e8ff; --r2: #d9f5d6; --r3: #fff1c2;   /* regioni degli schemi */
+  --r4: #e8d9ff; --r5: #ffe0c2; --r6: #c9f2ef; --r7: #f0d9e8;
 
   /* Forma e spazi */
   --radius: 12px;
@@ -27,8 +43,13 @@
   --shadow: 0 2px 8px rgba(31, 36, 48, .08);
   --gap: 1rem;
 
-  /* Testo */
+  /* Testo (cambiano con Impostazioni → carattere e spaziatura) */
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lh: 1.5;
+  --ls: normal;
+  --ws: normal;
+
+  color-scheme: light;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -42,7 +63,9 @@ body {
   margin: 0;
   font-family: var(--font);
   font-size: 1.05rem;
-  line-height: 1.5;
+  line-height: var(--lh);
+  letter-spacing: var(--ls);
+  word-spacing: var(--ws);
   color: var(--text);
   background: var(--bg);
   min-height: 100vh;
@@ -108,11 +131,11 @@ a:hover { color: var(--brand-dark); }
   height: 1.9rem;
   border-radius: 8px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   font-size: 1.1rem;
 }
 .ll-header__app { color: var(--text-soft); }
-.ll-header__app::before { content: "›"; margin-right: .6rem; color: var(--line); }
+.ll-header__app::before { content: "›"; margin-right: .6rem; color: var(--text-soft); }
 .ll-header__nav { margin-left: auto; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .ll-settings-btn { padding: .3rem .8rem; min-height: 40px; }
 .ll-footer {
@@ -128,17 +151,17 @@ a:hover { color: var(--brand-dark); }
   font-weight: 600;
   padding: .55rem 1rem;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
   min-height: 44px;           /* comodo anche su touch */
 }
 .btn:hover { background: var(--brand-soft); }
-.btn:focus-visible,
-.cell:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-.btn--primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-.btn--primary:hover { background: var(--brand-dark); }
+/* Anello di focus uguale per tutto ciò che si raggiunge da tastiera */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.btn--primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.btn--primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 
 select.btn { padding-right: .5rem; }
@@ -155,7 +178,6 @@ select.btn { padding-right: .5rem; }
   color: var(--text-soft); text-decoration: underline; cursor: pointer; min-height: 44px;
 }
 .btn--link:hover { color: var(--text); }
-.btn--link:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
 /* ---------- Feedback (nessun rosso allarmante: tono calmo) ---------- */
 .feedback {
@@ -165,9 +187,9 @@ select.btn { padding-right: .5rem; }
   background: var(--surface);
 }
 .feedback[hidden] { display: none; }
-.feedback--ok   { background: var(--ok-soft);   border-color: #b7e4c2; }
-.feedback--hint { background: var(--hint-soft); border-color: #f3d9a4; }
-.feedback--info { background: var(--brand-soft); border-color: #c5d0ff; }
+.feedback--ok   { background: var(--ok-soft);   border-color: var(--ok-line); }
+.feedback--hint { background: var(--hint-soft); border-color: var(--hint-line); }
+.feedback--info { background: var(--brand-soft); border-color: var(--brand-line); }
 
 /* ---------- Regole / dettagli ---------- */
 details.rules summary { cursor: pointer; font-weight: 600; }
@@ -182,7 +204,7 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 .app-card { text-decoration: none; color: inherit; display: block; }
 .app-card:hover { border-color: var(--brand); }
 .app-card__icon { font-size: 2rem; }
-.app-card--soon { opacity: .6; pointer-events: none; }
+.app-card--soon { opacity: .75; pointer-events: none; }
 .tag {
   display: inline-block;
   font-size: .75rem;
@@ -228,10 +250,10 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 10px 40px rgba(31, 36, 48, .25);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .3);
 }
 .ll-dialog--wide { width: min(860px, calc(100vw - 2rem)); }
-.ll-dialog::backdrop { background: rgba(31, 36, 48, .45); }
+.ll-dialog::backdrop { background: var(--overlay); }
 .ll-dialog__head {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   padding: .75rem 1rem;
@@ -249,7 +271,7 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
   color: var(--text-soft); cursor: pointer; min-height: 44px;
 }
 .tab[aria-selected="true"] { color: var(--brand-dark); border-bottom-color: var(--brand); }
-.tab:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.tab:focus-visible { outline-offset: -3px; }
 
 .field label { font-weight: 600; display: block; margin-bottom: .25rem; }
 .field--check { display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; align-items: center; }
@@ -260,7 +282,7 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 .text-input {
   font: inherit; width: 100%;
   padding: .5rem .7rem; min-height: 44px;
-  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  border: 1px solid var(--control-line); border-radius: var(--radius-sm);
   background: var(--surface); color: var(--text);
 }
 .timer { font-variant-numeric: tabular-nums; color: var(--text-soft); }
@@ -270,3 +292,15 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 .ses-list { margin: 0; padding-left: 1.1rem; }
 .ses-list li + li { margin-top: .5rem; }
 .cert-preview { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+
+/* ---------- «Vai al contenuto» (per chi naviga da tastiera o con lettore di schermo) ---------- */
+.skip-link {
+  position: absolute; left: .5rem; top: -4rem; z-index: 10;
+  padding: .6rem 1rem; border-radius: var(--radius-sm);
+  background: var(--brand); color: var(--on-brand); font-weight: 700;
+}
+.skip-link:focus { top: .5rem; color: var(--on-brand); }
+
+/* Titoletti dei gruppi nel pannello Impostazioni */
+.settings-section { font-size: 1rem; margin: 1.5rem 0 0; color: var(--brand-dark); }
+.settings-section:first-child { margin-top: 0; }
