@@ -20,10 +20,22 @@
       (current ? '<span class="ll-header__app">' + current.title + '</span>' : '') +
       '<nav class="ll-header__nav">' +
         (current ? '<a href="' + root + 'index.html">Tutte le app</a>' : '') +
-        '<button type="button" class="btn ll-settings-btn" id="ll-open-settings">⚙ Impostazioni</button>' +
+        '<button type="button" class="btn ll-settings-btn" id="ll-open-settings" aria-haspopup="dialog">⚙ Impostazioni</button>' +
       '</nav>' +
     '</div>';
   body.insertBefore(header, body.firstChild);
+
+  // «Vai al contenuto»: primo elemento raggiungibile con Tab
+  const main = document.querySelector('main');
+  if (main) {
+    main.id = main.id || 'contenuto';
+    main.tabIndex = -1;
+    const skip = document.createElement('a');
+    skip.className = 'skip-link';
+    skip.href = '#' + main.id;
+    skip.textContent = 'Vai al contenuto';
+    body.insertBefore(skip, body.firstChild);
+  }
 
   header.querySelector('#ll-open-settings').addEventListener('click', function () {
     if (window.LogicaLab && LogicaLab.settings) LogicaLab.settings.open(appId);
@@ -31,6 +43,16 @@
 
   const footer = document.createElement('footer');
   footer.className = 'll-footer';
-  footer.textContent = 'Logica Lab · esercizi di ragionamento logico';
+  footer.append('Logica Lab · esercizi di ragionamento logico');
+  if (window.LogicaLab && LogicaLab.version) {
+    // link «Versione …»: apre la scheda con le informazioni sulla versione (version.js)
+    const ver = document.createElement('button');
+    ver.type = 'button';
+    ver.className = 'btn--link ll-version-btn';
+    ver.textContent = LogicaLab.version.testoBreve(appId);
+    ver.setAttribute('aria-haspopup', 'dialog');
+    ver.addEventListener('click', function () { LogicaLab.version.open(appId); });
+    footer.append(' · ', ver);
+  }
   body.appendChild(footer);
 })();

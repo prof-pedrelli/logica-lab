@@ -10,8 +10,12 @@ logica-lab/
 ├── netlify.toml                publish = "."  (nessun build)
 ├── shared/                     pezzi comuni a tutte le app
 │   ├── css/base.css            variabili, bottoni, schede, feedback, header
+│   ├── css/themes.css          temi (chiaro, scuro, alto contrasto, carta), colori per il daltonismo, caratteri, spaziatura
+│   ├── css/contrasto.test.js   controlla i contrasti WCAG di tutti i temi: `node shared/css/contrasto.test.js`
+│   ├── fonts/                  Atkinson Hyperlegible e OpenDyslexic (licenza OFL) incorporati, funzionano offline
 │   └── js/
 │       ├── apps.js             registro delle app (una voce per app)
+│       ├── version.js          versioni della suite e delle app + scheda «Informazioni sulla versione» (test: `node shared/js/version.test.js`)
 │       ├── header.js           header e footer condivisi
 │       └── progress.js         progressi in localStorage (tentati / risolti)
 └── apps/
@@ -33,7 +37,7 @@ logica-lab/
 
 ## Convenzioni del set (per far sembrare le app una famiglia)
 
-- Ogni pagina app: `base.css` + `style.css`, poi `apps.js`, `progress.js`, `header.js`, poi gli script propri.
+- Ogni pagina app: nel `<head>` `base.css`, `themes.css`, `settings.js` (nel head, così il tema scelto è già applicato al primo disegno) e `style.css`; in fondo `apps.js`, `progress.js`, `version.js`, `header.js`, poi gli script propri.
 - Struttura della pagina: scheda con titolo e regole → controlli → area di gioco → pulsanti → riquadro di feedback → nota sui progressi.
 - Pulsanti ricorrenti: «Nuovo …», «Controlla …», «Un aiuto», «Mostra la soluzione».
 - Feedback con tono calmo: classi `feedback--ok` / `--hint` / `--info`; niente rosso, niente timer, niente vite.
@@ -51,3 +55,22 @@ python3 -m http.server 8000
 ## Pubblicazione su Netlify
 
 Collega il repository GitHub a Netlify: build command vuoto, publish directory `.` (già nel `netlify.toml`).
+
+## Aspetto e accessibilità
+
+Nel pannello **Impostazioni → Per tutte le app** ognuno sceglie (valido per tutte le app, salvato solo su quel dispositivo):
+**colori della pagina** (Automatico, Chiaro, Scuro, Alto contrasto nero e giallo, Carta color crema), **colori di «giusto» e «da controllare»** (standard o per il daltonismo), **carattere** (standard, Atkinson Hyperlegible, OpenDyslexic), **dimensione del testo** (fino a «Enorme»), **spazio tra righe e lettere**, **riduci le animazioni**, e **Ripristina le impostazioni di base**.
+
+Come funziona: `settings.js` scrive su `<html>` gli attributi `data-tema`, `data-stati`, `data-font`, `data-spazi`; `themes.css` ridefinisce solo le variabili. **Regola per chi scrive CSS: nessun colore scritto a mano nei componenti**, solo variabili (`--surface`, `--text`, `--ok-soft`, `--ok-text`, …; elenco e significato in testa a `themes.css`).
+Le **8 regioni degli schemi** sono i token `--r0 … --r7` (una tavolozza per ogni tema): le app usano `.rN { --region-color: var(--rN); }`. Le regioni restano riconoscibili anche senza colore, grazie ai bordi spessi e alla lettera.
+Bordi di pulsanti e campi: `--control-line` (contrasto ≥ 3:1); filetti decorativi: `--line`; linea sottile tra le celle: `--cell-line`.
+Se aggiungi o cambi un colore dei temi, lancia `node shared/css/contrasto.test.js`: verifica 4,5:1 per il testo e 3:1 per bordi, focus e stelle in ogni tema (regioni comprese).
+
+Altre scelte di inclusione: anello di focus uniforme, «Vai al contenuto» per la tastiera, lettera delle regioni più leggibile. Lo stesso sistema è usato in EduFin (repo `edufin`): quando cambi un temi.css, tienili allineati.
+
+## Versioni e scheda «Informazioni sulla versione»
+
+In fondo a ogni pagina c'è il link «Versione …»: apre una finestra con la versione della suite e dell'app (data di aggiornamento, cosa c'è di nuovo, versioni precedenti). Nell'hub mostra la suite e tutte le app pubblicate.
+**A ogni rilascio si aggiorna un solo file, `shared/js/version.js`** (le istruzioni sono in testa al file): nuovo numero e data, 2–4 frasi semplici in `novita`, la vecchia voce spostata in `storia`.
+Numeri: la prima cifra cambia per un rinnovamento grande, la seconda per una nuova funzione, la terza per una correzione.
+Una nuova app: oltre alla voce in `apps.js`, aggiungi la sua scheda in `version.js`. `node shared/js/version.test.js` controlla che registro e schede coincidano e che numeri e date siano validi.

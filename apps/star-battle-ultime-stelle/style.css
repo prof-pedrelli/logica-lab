@@ -72,8 +72,8 @@
   font: inherit;
   font-size: clamp(1.2rem, 6vw, 2rem);
   color: var(--text);
-  border: 1px solid rgba(31, 36, 48, .25);
-  background: var(--region-color, #fff);
+  border: 1px solid var(--cell-line);
+  background: var(--region-color, var(--surface));
   cursor: pointer;
   min-width: 0; min-height: 0;
 }
@@ -92,7 +92,7 @@
   top: 2px; left: 4px;
   font-size: .55em;
   font-weight: 700;
-  opacity: .55;
+  opacity: .85;
 }
 .board.hide-letters .tag-letter { display: none; }
 
@@ -123,12 +123,12 @@
 
 .progress-note { color: var(--text-soft); font-size: .9rem; margin: 0; flex: 1; }
 
-/* Colori delle regioni (pastello, fino a 8 regioni) */
-.r0 { --region-color: #ffd6d6; }
-.r1 { --region-color: #d6e8ff; }
-.r2 { --region-color: #d9f5d6; }
-.r3 { --region-color: #fff1c2; }
-.r4 { --region-color: #e8d9ff; }
-.r5 { --region-color: #ffe0c2; }
-.r6 { --region-color: #c9f2ef; }
-.r7 { --region-color: #f0d9e8; }
+/* Colori delle regioni (fino a 8; i valori sono nei temi, in shared/css/themes.css) */
+.r0 { --region-color: var(--r0); }
+.r1 { --region-color: var(--r1); }
+.r2 { --region-color: var(--r2); }
+.r3 { --region-color: var(--r3); }
+.r4 { --region-color: var(--r4); }
+.r5 { --region-color: var(--r5); }
+.r6 { --region-color: var(--r6); }
+.r7 { --region-color: var(--r7); }
