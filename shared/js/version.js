@@ -14,13 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.3.0',
+      versione: '1.4.0',
       data: '2026-12-17',
       novita: [
-        'Coordinate intorno allo schema, a scelta nelle impostazioni di ogni app: stile scacchi (a1 in basso a sinistra) oppure stile foglio di calcolo (A1 in alto a sinistra).',
-        'Con le coordinate attive anche gli aiuti e le spiegazioni nominano le celle così, per esempio «C3» invece di «riga 3, colonna 3».'
+        'Nuova app: Hashi (2 ponti), trova gli errori. Tra due isole ci può essere anche un ponte doppio, e i livelli sono quattro.'
       ],
       storia: [
+        { versione: '1.3.0', data: '2026-12-17', novita: [
+          'Coordinate intorno allo schema, a scelta nelle impostazioni di ogni app: stile scacchi (a1 in basso a sinistra) oppure stile foglio di calcolo (A1 in alto a sinistra).',
+          'Con le coordinate attive anche gli aiuti e le spiegazioni nominano le celle così, per esempio «C3» invece di «riga 3, colonna 3».'
+        ] },
         { versione: '1.2.0', data: '2026-12-17', novita: [
           'Nuova app: Hashi, trova gli errori.'
         ] },
@@ -62,6 +65,15 @@ LogicaLab.version = (function () {
             'Più sali di livello, più errori ci possono essere; dentro ogni livello gli schemi diventano più impegnativi passo dopo passo.'
           ] }
         ]
+      },
+      'hashi-errori-2-ponti': {
+        versione: '1.0.0',
+        data: '2026-12-17',
+        novita: [
+          'Osserva uno schema Hashi già disegnato, dove tra due isole c\'è un ponte singolo o doppio, e individua cosa non rispetta le regole.',
+          'Quattro livelli, da Esploratore a Maestro: più sali, più errori ci possono essere, e dentro ogni livello gli schemi diventano più impegnativi passo dopo passo.'
+        ],
+        storia: []
       },
       'star-battle-ultime-stelle': {
         versione: '1.2.0',
