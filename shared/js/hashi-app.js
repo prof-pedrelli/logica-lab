@@ -205,7 +205,7 @@ LogicaLab.hashiApp = (function () {
                             'aria-label': bridgeLabel(b) }, 'bridge', gB);
         g.style.setProperty('--i', bi);
         el('path', { d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 }, 'glow', g);
-        const offs = b.m > 2 ? [-0.17, 0, 0.17] : b.m > 1 ? [-0.1, 0.1] : [0];
+        const offs = b.m > 2 ? [-0.21, 0, 0.21] : b.m > 1 ? [-0.1, 0.1] : [0];
         offs.forEach(o => {
           const ox = -uy * o, oy = ux * o;
           el('path', { d: 'M' + num(x1 + ox) + ' ' + num(y1 + oy) + ' L' + num(x2 + ox) + ' ' + num(y2 + oy), pathLength: 1 }, 'line', g);

@@ -10,6 +10,7 @@ logica-lab/
 ├── netlify.toml                publish = "."  (nessun build)
 ├── shared/                     pezzi comuni a tutte le app
 │   ├── css/base.css            variabili, bottoni, schede, feedback, header
+│   ├── css/hashi.css           stili comuni delle app Hashi (schema in SVG, isole, ponti)
 │   ├── css/themes.css          temi (chiaro, scuro, alto contrasto, carta), colori per il daltonismo, caratteri, spaziatura
 │   ├── css/contrasto.test.js   controlla i contrasti WCAG di tutti i temi: `node shared/css/contrasto.test.js`
 │   ├── fonts/                  Atkinson Hyperlegible e OpenDyslexic (licenza OFL) incorporati, funzionano offline
@@ -19,6 +20,7 @@ logica-lab/
 │       ├── header.js           header e footer condivisi
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
+│       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
 │       └── progress.js         progressi in localStorage (tentati / risolti)
 └── apps/
     ├── star-battle-errori/     una cartella per app
@@ -28,8 +30,10 @@ logica-lab/
     │   └── app.js              interfaccia
     ├── star-battle-ultime-stelle/   stessa struttura; in più puzzles.test.js
     │                           (test della logica: `node puzzles.test.js`)
-    └── hashi-errori/           Hashi (un solo ponte), trova gli errori: stessa struttura e stessi test
-                                (`node apps/hashi-errori/puzzles.test.js`); lo schema è disegnato in SVG
+    ├── hashi-errori/           Hashi (un solo ponte), trova gli errori: stessa struttura e stessi test
+    │                           (`node apps/hashi-errori/puzzles.test.js`); lo schema è disegnato in SVG
+    └── hashi-errori-2-ponti/   Hashi (fino a 2 ponti tra le isole), trova gli errori, 4 livelli
+                                (`node apps/hashi-errori-2-ponti/puzzles.test.js`)
 ```
 
 ## Come aggiungere una nuova app
@@ -39,6 +43,12 @@ logica-lab/
 3. Aggiungi una voce in `shared/js/apps.js`.
 4. Usa `LogicaLab.progress.record(id, risolto)` per i progressi.
 5. Se lo schema è una griglia, supporta le coordinate (vedi sotto): carica `coords.js`, aggiungi `LogicaLab.coords.field` alle impostazioni locali, chiama `LogicaLab.coords.mount(...)` a fine disegno e fai nominare le celle nei testi con `LogicaLab.coords.names(...)`.
+
+## App Hashi: come sono fatte
+
+Le due app Hashi condividono motore (`shared/js/hashi.js`), interfaccia (`shared/js/hashi-app.js`) e stili (`shared/css/hashi.css`).
+Ogni app ha solo: `index.html`, `puzzles.js` (livelli e passi, più la chiamata `LogicaLab.hashi.create({ maxBridges, … })`) e un `app.js` di una riga che avvia l'interfaccia.
+Per una nuova variante basta copiare una delle due cartelle e cambiare `maxBridges`, i livelli e i testi della pagina.
 
 ## Convenzioni del set (per far sembrare le app una famiglia)
 

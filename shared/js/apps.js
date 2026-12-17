@@ -29,6 +29,14 @@ LogicaLab.apps = [
     status: 'ready'
   },
   {
+    id: 'hashi-errori-2-ponti',
+    title: 'Hashi (2 ponti): trova gli errori',
+    description: 'Come l\'altro Hashi, ma tra due isole ci può essere anche un ponte doppio: individua cosa non rispetta le regole.',
+    icon: '🏝️',
+    path: 'apps/hashi-errori-2-ponti/',
+    status: 'ready'
+  },
+  {
     id: 'sudoku',
     title: 'Sudoku',
     description: 'In arrivo.',
