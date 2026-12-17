@@ -4,6 +4,11 @@
    Un "puzzle" è: { n, regions: [n*n numeri], stars: [[r,c], ...], valid: bool }
    Indici: r = riga (0..n-1), c = colonna (0..n-1), cella = r*n + c. */
 window.StarBattle = (function () {
+  /* Nomi di righe, colonne e celle (shared/js/coords.js): senza coordinate «riga 3, colonna 8»,
+     con le coordinate «C3» o «c3». L'app li imposta con setNames() quando cambia schema o impostazione. */
+  let NAMES = null;
+  function setNames(nm) { NAMES = nm; }
+  function N(n) { return NAMES || LogicaLab.coords.names('none', n); }
   function rnd(n) { return Math.floor(Math.random() * n); }
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) {
@@ -74,11 +79,11 @@ window.StarBattle = (function () {
 
     for (let r = 0; r < n; r++) if (rowCount[r] > 1) {
       stars.filter(s => s[0] === r).forEach(s => wrong.add(s.join(',')));
-      reasons.push({ type: 'riga', index: r, where: 'la riga ' + (r + 1), text: 'La riga ' + (r + 1) + ' contiene ' + rowCount[r] + ' stelle: ne deve avere una sola.' });
+      reasons.push({ type: 'riga', index: r, where: 'la ' + N(n).rowText(r), text: 'La ' + N(n).rowText(r) + ' contiene ' + rowCount[r] + ' stelle: ne deve avere una sola.' });
     }
     for (let c = 0; c < n; c++) if (colCount[c] > 1) {
       stars.filter(s => s[1] === c).forEach(s => wrong.add(s.join(',')));
-      reasons.push({ type: 'colonna', index: c, where: 'la colonna ' + (c + 1), text: 'La colonna ' + (c + 1) + ' contiene ' + colCount[c] + ' stelle: ne deve avere una sola.' });
+      reasons.push({ type: 'colonna', index: c, where: 'la ' + N(n).colText(c), text: 'La ' + N(n).colText(c) + ' contiene ' + colCount[c] + ' stelle: ne deve avere una sola.' });
     }
     for (let g = 0; g < n; g++) if (regCount[g] > 1) {
       stars.filter(s => regions[s[0] * n + s[1]] === g).forEach(s => wrong.add(s.join(',')));
@@ -88,8 +93,8 @@ window.StarBattle = (function () {
       const a = stars[i], b = stars[j];
       if (Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1) {
         wrong.add(a.join(',')); wrong.add(b.join(','));
-        reasons.push({ type: 'contatto', index: a[0], where: 'le stelle vicine alla riga ' + (a[0] + 1), text: 'Le stelle in riga ' + (a[0] + 1) + ', colonna ' + (a[1] + 1) +
-          ' e in riga ' + (b[0] + 1) + ', colonna ' + (b[1] + 1) + ' si toccano.' });
+        reasons.push({ type: 'contatto', index: a[0], where: 'le stelle vicine alla ' + N(n).rowText(a[0]),
+          text: 'Le stelle in ' + N(n).cellText(a[0], a[1]) + ' e in ' + N(n).cellText(b[0], b[1]) + ' si toccano.' });
       }
     }
     return { wrong, reasons, valid: wrong.size === 0 };
@@ -123,5 +128,5 @@ window.StarBattle = (function () {
     return puzzle;
   }
 
-  return { generate, evaluate, regionName };
+  return { generate, evaluate, regionName, setNames };
 })();

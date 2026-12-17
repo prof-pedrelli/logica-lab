@@ -124,7 +124,14 @@
   }
 
   /* ---------- Testi ---------- */
-  function cellText(isl) { return 'riga ' + (isl.r + 1) + ', colonna ' + (isl.c + 1); }
+  /* Nomi delle celle (shared/js/coords.js): senza coordinate «riga 3, colonna 8», con le coordinate «C3» o «c3».
+     L'app li imposta con setNames(); senza setNames (per esempio nei test) restano i testi di sempre. */
+  const COORDS = (typeof LogicaLab !== 'undefined' && LogicaLab.coords) ||
+                 (typeof require === 'function' ? require('../../shared/js/coords.js') : null);
+  let NAMES = null;
+  function setNames(nm) { NAMES = nm; }
+  function N() { return NAMES || COORDS.names('none', 9); }
+  function cellText(isl) { return N().cellText(isl.r, isl.c); }
   function pontiText(d) { return d === 0 ? 'non parte nessun ponte' : d === 1 ? 'parte 1 ponte' : 'partono ' + d + ' ponti'; }
 
   /* Zona dello schema (per il primo aiuto): «in alto a sinistra», «il centro»... */
@@ -189,7 +196,7 @@
           const pt = segPoint(P1, P2, P3, P4);
           problems.push({
             id: 'incrocio:b' + i + ',b' + j, type: 'incrocio', elements: ['b' + i, 'b' + j],
-            text: 'Due ponti si incrociano vicino a ' + 'riga ' + (Math.round(pt[1]) + 1) + ', colonna ' + (Math.round(pt[0]) + 1) +
+            text: 'Due ponti si incrociano vicino a ' + N().cellText(Math.round(pt[1]), Math.round(pt[0])) +
                   ': i ponti non possono attraversarsi.',
             zone: zoneText(n, pt[0] + 0.5, pt[1] + 0.5)
           });
@@ -639,6 +646,6 @@
   }
 
   return {
-    LEVELS, LEVEL_ORDER, PROBLEM_OF_KIND, mulberry32, generate, evaluate, check, hint, pick, zoneText
+    LEVELS, LEVEL_ORDER, PROBLEM_OF_KIND, mulberry32, generate, evaluate, check, hint, pick, zoneText, setNames
   };
 });

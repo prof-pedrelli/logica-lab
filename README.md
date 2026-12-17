@@ -17,6 +17,7 @@ logica-lab/
 │       ├── apps.js             registro delle app (una voce per app)
 │       ├── version.js          versioni della suite e delle app + scheda «Informazioni sulla versione» (test: `node shared/js/version.test.js`)
 │       ├── header.js           header e footer condivisi
+│       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
 │       └── progress.js         progressi in localStorage (tentati / risolti)
 └── apps/
     ├── star-battle-errori/     una cartella per app
@@ -36,6 +37,7 @@ logica-lab/
 2. Nel nuovo `index.html` cambia `data-app` (deve coincidere con l'`id` nel registro) e il titolo.
 3. Aggiungi una voce in `shared/js/apps.js`.
 4. Usa `LogicaLab.progress.record(id, risolto)` per i progressi.
+5. Se lo schema è una griglia, supporta le coordinate (vedi sotto): carica `coords.js`, aggiungi `LogicaLab.coords.field` alle impostazioni locali, chiama `LogicaLab.coords.mount(...)` a fine disegno e fai nominare le celle nei testi con `LogicaLab.coords.names(...)`.
 
 ## Convenzioni del set (per far sembrare le app una famiglia)
 
@@ -44,6 +46,7 @@ logica-lab/
 - Pulsanti ricorrenti: «Nuovo …», «Controlla …», «Un aiuto», «Mostra la soluzione».
 - Feedback con tono calmo: classi `feedback--ok` / `--hint` / `--info`; niente rosso, niente timer, niente vite.
 - Aiuto graduale prima della soluzione completa.
+- Coordinate: impostazione locale «Coordinate» (nessuna / stile scacchi `a1` in basso a sinistra / stile foglio di calcolo `A1` in alto a sinistra), di default nessuna. Le etichette stanno fuori dallo schema, per non confondersi con le lettere delle regioni e dei gruppi. Con «nessuna» i testi restano «riga 3, colonna 8». Ogni modulo della logica riceve i nomi con `setNames(LogicaLab.coords.names(stile, n))` prima di generare, ripristinare o valutare, e riparte quando l'impostazione cambia.
 - Accessibilità: aria-label sulle celle, colore mai da solo (lettere sulle regioni), bersagli touch ≥ 44 px.
 
 ## Prova in locale

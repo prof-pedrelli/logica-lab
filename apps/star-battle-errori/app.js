@@ -18,6 +18,7 @@
   // Impostazioni locali (scheda "Solo per questa app" del pannello Impostazioni)
   LogicaLab.settings.registerLocal(APP_ID, [
     { id: 'showLetters', label: 'Mostra le lettere sulle regioni', type: 'checkbox', default: true },
+    LogicaLab.coords.field,
     { id: 'correctFreq', label: 'Quanto spesso lo schema è già corretto', type: 'select', default: 'media',
       options: [['rara', 'Raramente'], ['media', 'A volte'], ['frequente', 'Spesso']] },
     { id: 'openEffect', label: 'Effetto quando appare un nuovo schema', type: 'select', default: 'si',
@@ -44,6 +45,13 @@
   let hintStep = 0;
   let elapsed = 0;            // secondi passati su questo schema
   let sessionDone = 0;        // schemi conclusi in questa visita
+
+  /* ---------- Coordinate (shared/js/coords.js) ---------- */
+
+  /* Imposta i nomi di righe, colonne e celle usati nei testi, secondo l'impostazione «Coordinate». */
+  function applyNames() {
+    if (puzzle) StarBattle.setNames(LogicaLab.coords.names(LogicaLab.coords.styleOf(APP_ID), puzzle.n));
+  }
 
   /* ---------- Interfaccia ---------- */
 
@@ -103,6 +111,7 @@
     boardEl.classList.toggle('hide-letters', !LogicaLab.settings.getLocal(APP_ID, 'showLetters'));
     boardEl.innerHTML = '';
     const starSet = new Set(puzzle.stars.map(s => s.join(',')));
+    const names = LogicaLab.coords.names(LogicaLab.coords.styleOf(APP_ID), n);
     const firstOfRegion = {};
 
     for (let r = 0; r < n; r++) {
@@ -141,15 +150,16 @@
           star.textContent = '★';
           star.setAttribute('aria-hidden', 'true');
           btn.appendChild(star);
-          btn.setAttribute('aria-label', 'Riga ' + (r + 1) + ', colonna ' + (c + 1) + ', regione ' + regionName + ', stella');
+          btn.setAttribute('aria-label', names.cellLabel(r, c) + ', regione ' + regionName + ', stella');
           btn.addEventListener('click', () => toggleMark(key));
         } else {
           btn.tabIndex = -1;
-          btn.setAttribute('aria-label', 'Riga ' + (r + 1) + ', colonna ' + (c + 1) + ', regione ' + regionName + ', vuota');
+          btn.setAttribute('aria-label', names.cellLabel(r, c) + ', regione ' + regionName + ', vuota');
         }
         boardEl.appendChild(btn);
       }
     }
+    LogicaLab.coords.mount(boardEl, n, LogicaLab.coords.styleOf(APP_ID));
   }
 
   function setMark(key, on) {
@@ -294,6 +304,7 @@
     const level = LEVELS.find(l => l.id === levelEl.value) || LEVELS[0];
     const freq = LogicaLab.settings.getLocal(APP_ID, 'correctFreq');
     puzzle = StarBattle.generate(level.n, P_VALID[freq]);
+    applyNames();
     result = StarBattle.evaluate(puzzle);
     marked = new Set();
     history = [];
@@ -314,6 +325,7 @@
     if (!s || !s.puzzle || !LEVELS.some(l => l.id === s.level)) return false;
     levelEl.value = s.level;
     puzzle = s.puzzle;
+    applyNames();
     result = StarBattle.evaluate(puzzle);
     marked = new Set(s.marked || []);
     history = s.history || [];
@@ -396,7 +408,7 @@
       boardEl.querySelectorAll('.is-hinted').forEach(el => el.classList.remove('is-hinted'));
       const cell = boardEl.querySelector('[data-key="' + key + '"]');
       if (cell) cell.classList.add('is-hinted');
-      setFeedback('info', 'Aiuto 3: la stella in riga ' + (r + 1) + ', colonna ' + (c + 1) + ' è coinvolta in un conflitto (cerchiata in arancione). ' + first.text);
+      setFeedback('info', 'Aiuto 3: la stella in ' + LogicaLab.coords.names(LogicaLab.coords.styleOf(APP_ID), puzzle.n).cellText(r, c) + ' è coinvolta in un conflitto (cerchiata in arancione). ' + first.text);
     }
   }
 
@@ -475,7 +487,8 @@
   // Quando cambiano le impostazioni, l'app si aggiorna subito.
   document.addEventListener('logicalab:settings', e => {
     if (e.detail.id === 'showTimer') updateTimer();
-    if (e.detail.id === 'showLetters' && puzzle) {
+    if ((e.detail.id === 'showLetters' || e.detail.id === 'coords') && puzzle) {
+      if (e.detail.id === 'coords') { applyNames(); result = StarBattle.evaluate(puzzle); }   // i testi cambiano nome alle celle
       render();
       if (finished && !result.valid) highlightWrong();
     }

@@ -16,6 +16,15 @@
   'use strict';
 
   const LETTERS = 'ABCDEFGH';
+
+  /* Nomi di righe, colonne e celle (shared/js/coords.js): senza coordinate «riga 3, colonna 8»,
+     con le coordinate «C3» o «c3». L'app li imposta con setNames() quando cambia schema o impostazione;
+     senza setNames (per esempio nei test) restano i testi di sempre. */
+  const COORDS = (typeof LogicaLab !== 'undefined' && LogicaLab.coords) ||
+                 (typeof require === 'function' ? require('../../shared/js/coords.js') : null);
+  let NAMES = null;
+  function setNames(nm) { NAMES = nm; }
+  function N() { return NAMES || COORDS.names('none', 8); }
   // Come nella prima app: il colore non è mai l'unico indizio (lettera + nome del colore).
   const COLOR_NAMES = ['rosa', 'azzurro', 'verde', 'giallo', 'viola', 'arancione', 'turchese', 'lilla'];
   function regionName(g) { return LETTERS[g] + ' (' + COLOR_NAMES[g] + ')'; }
@@ -197,8 +206,8 @@
   }
 
   function unitName(u) {
-    if (u.kind === 'row') return 'la riga ' + (u.index + 1);
-    if (u.kind === 'col') return 'la colonna ' + (u.index + 1);
+    if (u.kind === 'row') return 'la ' + N().rowText(u.index);
+    if (u.kind === 'col') return 'la ' + N().colText(u.index);
     return 'la regione ' + regionName(u.index);
   }
 
@@ -334,7 +343,7 @@
     const solution = new Set(p.solution);
     const stars = p.given.concat(playerStars);
     const n = p.n;
-    const cellName = (i) => `riga ${((i / n) | 0) + 1}, colonna ${(i % n) + 1}`;
+    const cellName = (i) => N().cellText((i / n) | 0, i % n);
     const pick = (texts, o) => Object.assign({ level, text: texts[level - 1], cells: [], target: null }, o);
 
     // 1) conflitti
@@ -396,6 +405,6 @@
 
   return {
     LETTERS, mulberry32, generate, check, hint, findConflicts, openUnits, unitsOf,
-    regionName, unitName, solveBySingles, countSolutions, candidates,
+    regionName, unitName, solveBySingles, countSolutions, candidates, setNames,
   };
 });

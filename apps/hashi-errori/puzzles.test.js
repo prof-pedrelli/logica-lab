@@ -154,5 +154,34 @@ ok(H.LEVELS.esploratore.errors < H.LEVELS.avventuriero.errors && H.LEVELS.avvent
   console.log(`tocco: ${controllati} punti su ${corti} ponti corti, tutti riconosciuti`);
 }
 
+// Coordinate: i testi nominano l'isola con la coordinata giusta, in ogni stile (e senza coordinate restano quelli di sempre)
+{
+  const C = require('../../shared/js/coords.js');
+  let checked = 0;
+  for (const style of ['none', 'scacchi', 'foglio']) {
+    for (const levelId of H.LEVEL_ORDER) {
+      H.LEVELS[levelId].steps.forEach((st, stepIdx) => {
+        for (let seed = 1; seed <= 12; seed++) {
+          const p = H.generate(levelId, stepIdx, seed, false);
+          H.setNames(C.names(style, p.n));
+          H.evaluate(p).problems.forEach((pr) => {
+            if (pr.type !== 'conteggio') return;
+            const isl = p.islands[Number(pr.id.split(':i')[1])];
+            const m = /^L'isola in (.+) ha il numero/.exec(pr.text);
+            ok(m, `${style}: testo inatteso «${pr.text}»`);
+            if (!m) return;
+            checked++;
+            if (style === 'none') ok(m[1] === `riga ${isl.r + 1}, colonna ${isl.c + 1}`, `none: testo cambiato «${m[1]}»`);
+            else { const q = C.parse(style, p.n, m[1]); ok(q && q.r === isl.r && q.c === isl.c, `${style} ${levelId} passo ${stepIdx + 1} seed ${seed}: «${m[1]}» non è (${isl.r},${isl.c})`); }
+          });
+        }
+      });
+    }
+  }
+  H.setNames(null);
+  ok(checked > 200, `pochi testi controllati per le coordinate (${checked})`);
+  console.log(`coordinate: ${checked} testi con il nome dell'isola controllati in 3 stili`);
+}
+
 if (fails) { console.log(`\n${fails} controlli falliti`); process.exit(1); }
 console.log('\nTutti i controlli sono passati.');

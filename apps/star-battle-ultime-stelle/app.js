@@ -23,6 +23,7 @@
       options: [['5', 'Piccolo (5 × 5)'], ['6', 'Medio (6 × 6)'], ['7', 'Grande (7 × 7)'], ['8', 'Molto grande (8 × 8)']],
       help: 'Vale dal prossimo schema.' },
     { id: 'showLetters', label: 'Mostra le lettere sulle regioni', type: 'checkbox', default: true },
+    LogicaLab.coords.field,
     { id: 'autoCheck', label: 'Mostra subito i conflitti', type: 'checkbox', default: false,
       help: 'Di solito conviene controllare quando vuoi tu, con «Controlla lo schema».' },
     { id: 'openEffect', label: 'Effetto quando appare un nuovo schema', type: 'select', default: 'si',
@@ -119,11 +120,19 @@
     });
   }
 
+  /* ---------- Coordinate (shared/js/coords.js) ---------- */
+
+  /* Imposta i nomi di righe, colonne e celle usati nei testi, secondo l'impostazione «Coordinate». */
+  function applyNames() {
+    if (puzzle) StarBattle.setNames(LogicaLab.coords.names(LogicaLab.coords.styleOf(APP_ID), puzzle.n));
+  }
+
   /* ---------- Disegno dello schema ---------- */
 
   function render() {
     const n = puzzle.n;
     const given = new Set(puzzle.given);
+    const names = LogicaLab.coords.names(LogicaLab.coords.styleOf(APP_ID), n);
     const auto = LogicaLab.settings.getLocal(APP_ID, 'autoCheck') && !finished
       ? new Set(StarBattle.findConflicts(puzzle, puzzle.given.concat(playerStars())).flatMap(c => c.cells))
       : new Set();
@@ -185,12 +194,13 @@
         if (view.unit.has(i)) btn.classList.add('is-hint-unit');
         if (view.target === i || view.revealed.has(i)) btn.classList.add('is-hinted');
 
-        btn.setAttribute('aria-label', 'Riga ' + (r + 1) + ', colonna ' + (c + 1) + ', regione ' +
+        btn.setAttribute('aria-label', names.cellLabel(r, c) + ', regione ' +
           StarBattle.regionName(reg) + ', ' + state + (wrong ? ', da rivedere' : '') +
           (view.target === i ? ', cella suggerita' : ''));
         boardEl.appendChild(btn);
       }
     }
+    LogicaLab.coords.mount(boardEl, n, LogicaLab.coords.styleOf(APP_ID));
     updateStatus();
   }
 
@@ -367,6 +377,7 @@
     const level = levelOf(levelEl.value);
     const n = Number(LogicaLab.settings.getLocal(APP_ID, 'size')) || 6;
     puzzle = StarBattle.generate(n, level.k, typeof seed === 'number' ? seed : 1 + Math.floor(Math.random() * 99999));
+    applyNames();
     marks = new Array(n * n).fill(0);
     history = [];
     finished = false;
@@ -389,6 +400,7 @@
     if (p.k !== levelOf(s.level).k || !Array.isArray(s.marks) || s.marks.length !== p.n * p.n) return false;
     levelEl.value = s.level;
     puzzle = p;
+    applyNames();
     marks = s.marks;
     history = s.history || [];
     finished = !!s.finished;
@@ -539,7 +551,8 @@
   // Quando cambiano le impostazioni, l'app si aggiorna subito.
   document.addEventListener('logicalab:settings', e => {
     if (e.detail.id === 'showTimer') updateTimer();
-    if ((e.detail.id === 'showLetters' || e.detail.id === 'autoCheck') && puzzle) render();
+    if (e.detail.id === 'coords') applyNames();           // i testi cambiano nome alle celle
+    if ((e.detail.id === 'showLetters' || e.detail.id === 'autoCheck' || e.detail.id === 'coords') && puzzle) render();
   });
 
   // Il tempo scorre solo quando la pagina è visibile e lo schema non è concluso.

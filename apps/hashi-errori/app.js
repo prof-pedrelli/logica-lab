@@ -21,6 +21,7 @@
 
   // Impostazioni locali (scheda "Solo per questa app" del pannello Impostazioni)
   LogicaLab.settings.registerLocal(APP_ID, [
+    LogicaLab.coords.field,
     { id: 'passo', label: 'Difficoltà dentro il livello', type: 'select', default: 'auto',
       options: [['auto', 'Cresce da sola, passo dopo passo'], ['1', 'Sempre il passo 1 (il più facile)'],
                 ['2', 'Sempre il passo 2'], ['3', 'Sempre il passo 3'], ['4', 'Sempre il passo 4 (il più difficile)']],
@@ -58,6 +59,14 @@
   let items = [];             // elementi toccabili, in ordine per la tastiera
 
   const levelOf = id => LEVELS.find(l => l.id === id) || LEVELS[0];
+
+  /* ---------- Coordinate (shared/js/coords.js) ---------- */
+
+  const styleNow = () => LogicaLab.coords.styleOf(APP_ID);
+  /* Imposta i nomi delle celle usati nei testi, secondo l'impostazione «Coordinate». */
+  function applyNames() {
+    if (puzzle) Hashi.setNames(LogicaLab.coords.names(styleNow(), puzzle.n));
+  }
 
   /* ---------- Interfaccia ---------- */
 
@@ -136,7 +145,7 @@
   }
 
   const num = v => Math.round(v * 1000) / 1000;
-  const pos = isl => 'riga ' + (isl.r + 1) + ', colonna ' + (isl.c + 1);
+  const pos = isl => LogicaLab.coords.names(styleNow(), puzzle.n).cellText(isl.r, isl.c);
 
   function dirWord(A, Z) {
     if (Z.r === A.r) return Z.c > A.c ? 'a destra' : 'a sinistra';
@@ -211,6 +220,7 @@
       islandEls.push(g);
     });
     items = islandEls.concat(items);
+    LogicaLab.coords.mount(boardEl, n, styleNow());
 
     // un solo punto di sosta per la tastiera (poi le frecce), così non ci sono decine di tappe con Tab
     items.forEach(it => it.setAttribute('tabindex', '-1'));
@@ -426,6 +436,7 @@
       catch (e) { /* un altro seme */ }
     }
     if (!puzzle) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Nuovo schema».'); return; }
+    applyNames();
     result = Hashi.evaluate(puzzle);
     marks = new Set();
     history = [];
@@ -447,6 +458,7 @@
     if (!s || !s.puzzle || s.puzzle.v !== 1 || !s.puzzle.islands || !LEVELS.some(l => l.id === s.level) || s.puzzle.level !== s.level) return false;
     levelEl.value = s.level;
     puzzle = s.puzzle;
+    applyNames();
     result = Hashi.evaluate(puzzle);
     marks = new Set(s.marks || []);
     history = s.history || [];
@@ -633,6 +645,12 @@
   // Quando cambiano le impostazioni, l'app si aggiorna subito.
   document.addEventListener('logicalab:settings', e => {
     if (e.detail.id === 'showTimer') updateTimer();
+    if (e.detail.id === 'coords' && puzzle) {                  // i testi cambiano nome alle celle
+      applyNames();
+      result = Hashi.evaluate(puzzle);
+      render();
+      if (finished && !result.valid) highlightWrong();
+    }
   });
 
   // Il tempo scorre solo quando la pagina è visibile e lo schema non è concluso.

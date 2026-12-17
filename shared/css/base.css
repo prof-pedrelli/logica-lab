@@ -318,3 +318,38 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 .ver-storia { margin-top: .5rem; }
 .ver-storia summary { cursor: pointer; font-weight: 600; }
 .ver-sub { margin: .75rem 0 .25rem; font-size: .95rem; }
+
+/* ---------- Coordinate intorno allo schema (shared/js/coords.js) ----------
+   Le etichette stanno FUORI dallo schema, così non si confondono con le lettere delle regioni
+   (dentro le celle). Colori solo da variabili; il contrasto di --text-soft su --bg e --surface-2
+   è già controllato da contrasto.test.js. */
+.coords-frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: .3rem;
+  row-gap: .25rem;
+  width: 100%;
+  align-items: start;
+}
+.coords-frame > .board { grid-area: board; }
+.coords-frame[data-coords="foglio"]  { grid-template-areas: ". cols" "rows board"; }
+.coords-frame[data-coords="scacchi"] { grid-template-areas: "rows board" ". cols"; }
+.coords-cols, .coords-rows {
+  display: grid;
+  color: var(--text-soft);
+  font-weight: 600;
+  font-size: clamp(.7rem, 2.6vw, .9rem);
+  line-height: 1;
+  user-select: none;
+}
+/* i margini di 3px pareggiano il bordo dello schema, così le etichette cadono al centro delle celle */
+.coords-cols { grid-area: cols; grid-template-columns: repeat(var(--n), 1fr); margin: 0 3px; }
+.coords-rows { grid-area: rows; grid-template-rows: repeat(var(--n), 1fr); margin: 3px 0; align-self: stretch; }
+.coords-cols span, .coords-rows span { display: grid; place-items: center; min-width: 0; }
+.coords-rows span { min-width: 1.15rem; }
+/* stile foglio di calcolo: fasce grigie con filetti, come le intestazioni di Fogli */
+.coords-frame[data-coords="foglio"] .coords-cols,
+.coords-frame[data-coords="foglio"] .coords-rows { gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.coords-frame[data-coords="foglio"] .coords-cols span,
+.coords-frame[data-coords="foglio"] .coords-rows span { background: var(--surface-2); padding: .2rem 0; }
+.coords-frame[data-coords="foglio"] .coords-rows span { padding: 0 .2rem; }
