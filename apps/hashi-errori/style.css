@@ -1,0 +1,105 @@
+/* Stili specifici dell'app "Hashi: trova gli errori".
+   Tutto il resto (bottoni, schede, feedback, layout a tre fasce) viene da shared/css/base.css.
+   Layout, pulsanti e colori sono gli stessi delle app Star Battle: devono sembrare parte dello stesso set.
+   Regola della suite: nessun colore scritto a mano, solo variabili dei temi (shared/css/themes.css). */
+
+/* Colonna di gioco: la griglia e i comandi hanno la stessa larghezza */
+.game-col { width: min(100%, 460px); margin: 0 auto; }
+
+.topbar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.topbar select { min-width: 0; flex: 0 1 auto; }
+.topbar #btn-split { margin-left: auto; }
+.topbar #btn-split[hidden] { display: none; }
+.topbar #btn-split[aria-pressed="true"] { background: var(--mark-soft); border-color: var(--mark); color: var(--mark-text); }
+.topbar #btn-split.is-hinted { box-shadow: 0 0 0 3px var(--hint); }
+
+/* Tre fasce: regole | gioco | messaggi e aiuti */
+.play-layout--3 { grid-template-columns: 240px minmax(300px, 460px) minmax(220px, 1fr); }
+.side-panel { position: sticky; top: 1rem; }
+.side-panel .tabs { margin-bottom: 0; }
+.side-panel .tab { flex: 1; padding: .5rem .4rem; font-size: .95rem; }
+.side-panel__new { width: 100%; }
+.side-empty { color: var(--text-soft); font-size: .9rem; margin: 0; }
+.side-panel .feedback { box-shadow: none; }
+@media (max-width: 1000px) {
+  .play-layout--3 { grid-template-columns: 1fr; }
+  .side-panel { position: static; }
+}
+
+.status-line { margin: 0; text-align: center; font-weight: 600; color: var(--text-soft); min-height: 1.5em; }
+
+.btn-row { display: grid; gap: .5rem; }
+.btn-row--3 { grid-template-columns: repeat(3, 1fr); }
+.btn-row--2 { grid-template-columns: 1fr 1fr; }
+.btn-row .btn { padding-left: .4rem; padding-right: .4rem; }
+.link-row { text-align: center; }
+.game-col .timer { text-align: center; }
+.progress-note { color: var(--text-soft); font-size: .9rem; margin: 0; flex: 1; }
+
+.board-wrap { display: flex; justify-content: center; }
+
+.board {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 3px solid var(--text);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.hashi-svg { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+
+/* ---------- Disegno dello schema (SVG: 1 unità = 1 cella) ---------- */
+.hashi-svg .dot { fill: var(--cell-line); }
+.hashi-svg g[role="button"] { cursor: pointer; outline: none; }
+
+/* Isole */
+.island .hit { fill: transparent; pointer-events: all; }
+.island .disc { fill: var(--surface); stroke: var(--text); stroke-width: .07; }
+.island .num {
+  fill: var(--text); font-family: var(--font); font-weight: 700; font-size: .46px;
+  text-anchor: middle; pointer-events: none;
+}
+.island .ring { fill: none; stroke: transparent; stroke-width: .07; pointer-events: none; }
+.island:focus-visible .ring { stroke: var(--focus); stroke-width: .09; }
+.island .warn, .bridge .warn { display: none; font-family: var(--font); font-weight: 700; text-anchor: middle; pointer-events: none; }
+.island.is-wrong .warn { display: block; font-size: .34px; fill: var(--hint-text); }
+.island.marked .disc { fill: var(--mark-soft); stroke: var(--mark); stroke-width: .14; }
+.island.is-wrong .disc { fill: var(--hint-soft); stroke: var(--hint); stroke-width: .14; }
+.island.is-hinted .ring { stroke: var(--hint); stroke-width: .1; }
+.island .letter { display: none; font-family: var(--font); font-weight: 700; font-size: .26px; fill: var(--text); text-anchor: middle; pointer-events: none; }
+
+/* Gruppi di isole (quando si spiega l'errore «isole non collegate»): colore + lettera */
+.island.grp0 .disc { fill: var(--r1); }
+.island.grp1 .disc { fill: var(--r0); }
+.island.grp2 .disc { fill: var(--r3); }
+.island[class*="grp"] .letter { display: block; }
+
+/* Ponti */
+.bridge .hit { fill: none; stroke: transparent; stroke-width: 1.15; pointer-events: stroke; }
+.bridge .glow { fill: none; stroke: transparent; stroke-width: .5; stroke-linecap: round; pointer-events: none; }
+.bridge .line { fill: none; stroke: var(--text); stroke-width: .09; stroke-linecap: butt; pointer-events: none; }
+.bridge:focus-visible .glow { stroke: var(--focus); }
+.bridge.marked .glow { stroke: var(--mark-soft); }
+.bridge.marked .line { stroke: var(--mark); stroke-width: .14; }
+.bridge.is-wrong .glow { stroke: var(--hint-soft); }
+.bridge.is-wrong .line { stroke: var(--hint); stroke-width: .14; }
+.bridge.is-wrong .warn { display: block; font-size: .34px; fill: var(--hint-text); }
+.bridge.is-hinted .glow { stroke: var(--hint-soft); }
+.bridge.is-hinted .line { stroke: var(--hint); stroke-width: .14; }
+
+/* Effetto quando appare un nuovo schema: dissolvenza con lieve rotazione,
+   poi i ponti compaiono uno alla volta (--i = posizione del ponte). */
+.board.is-opening { animation: boardIn 800ms ease-out both; }
+.board.is-opening .bridge .line {
+  stroke-dasharray: 1;
+  animation: lineDraw 400ms ease-out both;
+  animation-delay: calc(800ms + var(--i, 0) * 90ms);
+}
+@keyframes boardIn {
+  from { opacity: 0; transform: rotate(-4deg) scale(.92); filter: blur(8px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+@keyframes lineDraw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}

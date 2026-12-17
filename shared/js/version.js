@@ -14,15 +14,18 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.1.0',
-      data: '2026-12-15',
+      versione: '1.2.0',
+      data: '2026-12-17',
       novita: [
-        'Temi di colore a scelta: chiaro, scuro, alto contrasto e carta.',
-        'Colori pensati per chi ha difficoltà a distinguere verde e rosso.',
-        'Caratteri molto leggibili, anche per la dislessia; testo più grande e più spazio tra righe e lettere.',
-        'Nuova scheda con le informazioni sulla versione.'
+        'Nuova app: Hashi, trova gli errori.'
       ],
       storia: [
+        { versione: '1.1.0', data: '2026-12-15', novita: [
+          'Temi di colore a scelta: chiaro, scuro, alto contrasto e carta.',
+          'Colori pensati per chi ha difficoltà a distinguere verde e rosso.',
+          'Caratteri molto leggibili, anche per la dislessia; testo più grande e più spazio tra righe e lettere.',
+          'Nuova scheda con le informazioni sulla versione.'
+        ] },
         { versione: '1.0.0', data: '2026-12-13', novita: [
           'Due app di Star Battle: trova gli errori e le ultime stelle.',
           'Aiuti graduali e impostazioni per tutte le app e per la singola app.'
@@ -40,6 +43,15 @@ LogicaLab.version = (function () {
         storia: [
           { versione: '1.0.0', data: '2026-12-13', novita: ['Osserva uno schema già completo e individua le stelle che violano le regole.'] }
         ]
+      },
+      'hashi-errori': {
+        versione: '1.0.0',
+        data: '2026-12-17',
+        novita: [
+          'Osserva uno schema Hashi già disegnato, con un solo ponte tra le isole, e individua cosa non rispetta le regole.',
+          'Più sali di livello, più errori ci possono essere; dentro ogni livello gli schemi diventano più impegnativi passo dopo passo.'
+        ],
+        storia: []
       },
       'star-battle-ultime-stelle': {
         versione: '1.1.0',

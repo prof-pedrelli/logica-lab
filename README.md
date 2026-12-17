@@ -24,8 +24,10 @@ logica-lab/
     │   ├── style.css           solo gli stili specifici dell'app
     │   ├── puzzles.js          logica pura (generazione, controllo)
     │   └── app.js              interfaccia
-    └── star-battle-ultime-stelle/   stessa struttura; in più puzzles.test.js
-                                (test della logica: `node puzzles.test.js`)
+    ├── star-battle-ultime-stelle/   stessa struttura; in più puzzles.test.js
+    │                           (test della logica: `node puzzles.test.js`)
+    └── hashi-errori/           Hashi (un solo ponte), trova gli errori: stessa struttura e stessi test
+                                (`node apps/hashi-errori/puzzles.test.js`); lo schema è disegnato in SVG
 ```
 
 ## Come aggiungere una nuova app
