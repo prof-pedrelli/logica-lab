@@ -184,8 +184,6 @@
       const g = el('g', { 'data-key': 'b' + bi, role: 'button', tabindex: -1, 'aria-pressed': 'false',
                           'aria-label': bridgeLabel(b) }, 'bridge', gB);
       g.style.setProperty('--i', bi);
-      // zona di tocco larga, sotto il disegno (le estremità sono coperte dalle isole)
-      el('path', { d: 'M' + num(x1 + ux * 0.55) + ' ' + num(y1 + uy * 0.55) + ' L' + num(x2 - ux * 0.55) + ' ' + num(y2 - uy * 0.55) }, 'hit', g);
       el('path', { d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 }, 'glow', g);
       const offs = b.m > 1 ? [-0.1, 0.1] : [0];
       offs.forEach(o => {
@@ -202,7 +200,6 @@
       const cx = isl.c + 0.5, cy = isl.r + 0.5;
       const g = el('g', { 'data-key': 'i' + i, role: 'button', tabindex: -1, 'aria-pressed': 'false',
                           'aria-label': islandLabel(i) }, 'island', gI);
-      el('circle', { cx: cx, cy: cy, r: 0.6 }, 'hit', g);   // zona di tocco ≥ 44 px anche con lo schema 9×9 su un telefono
       el('circle', { cx: cx, cy: cy, r: 0.34 }, 'disc', g);
       el('circle', { cx: cx, cy: cy, r: 0.47 }, 'ring', g);
       const t = el('text', { x: cx, y: cy + 0.16, 'aria-hidden': 'true' }, 'num', g);
@@ -599,9 +596,20 @@
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMark(it.dataset.key); return; }
     if (to >= 0) { e.preventDefault(); items[to].focus(); }
   });
+  /* Il tocco si interpreta in base alla distanza (Hashi.pick): i ponti corti sono facili da prendere. */
+  function keyAt(e) {
+    const svg = boardEl.querySelector('svg');
+    if (!svg || !puzzle) return null;
+    const r = svg.getBoundingClientRect();
+    return Hashi.pick(puzzle, (e.clientX - r.left) / r.width * puzzle.n, (e.clientY - r.top) / r.height * puzzle.n);
+  }
   boardEl.addEventListener('click', e => {
-    const it = e.target.closest && e.target.closest('[data-key]');
-    if (it) toggleMark(it.dataset.key);
+    const key = keyAt(e);
+    if (key) toggleMark(key);
+  });
+  boardEl.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    boardEl.style.cursor = !finished && !revealing && keyAt(e) ? 'pointer' : '';
   });
 
   $('#btn-new').addEventListener('click', () => newPuzzle(true));

@@ -45,13 +45,17 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.0.0',
+        versione: '1.0.1',
         data: '2026-12-17',
         novita: [
-          'Osserva uno schema Hashi già disegnato, con un solo ponte tra le isole, e individua cosa non rispetta le regole.',
-          'Più sali di livello, più errori ci possono essere; dentro ogni livello gli schemi diventano più impegnativi passo dopo passo.'
+          'I ponti corti ora si selezionano senza fatica: basta toccare vicino al ponte.'
         ],
-        storia: []
+        storia: [
+          { versione: '1.0.0', data: '2026-12-17', novita: [
+            'Osserva uno schema Hashi già disegnato, con un solo ponte tra le isole, e individua cosa non rispetta le regole.',
+            'Più sali di livello, più errori ci possono essere; dentro ogni livello gli schemi diventano più impegnativi passo dopo passo.'
+          ] }
+        ]
       },
       'star-battle-ultime-stelle': {
         versione: '1.1.0',

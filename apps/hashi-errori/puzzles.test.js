@@ -117,5 +117,42 @@ ok(H.LEVELS.esploratore.errors < H.LEVELS.avventuriero.errors && H.LEVELS.avvent
   ok(H.evaluate(inc).problems.some((x) => x.type === 'incrocio'), 'incrocio non riconosciuto');
 }
 
+// Tocco: ogni ponte, anche il più corto, si prende a metà e a metà tra il centro e l'isola; le isole al centro.
+{
+  let corti = 0, controllati = 0;
+  for (const levelId of H.LEVEL_ORDER) {
+    H.LEVELS[levelId].steps.forEach((st, stepIdx) => {
+      for (let seed = 1; seed <= 25; seed++) {
+        const p = H.generate(levelId, stepIdx, seed, true);      // schema corretto: nessun incrocio
+        const tag = `tocco ${levelId} passo ${stepIdx + 1} seed ${seed}`;
+        p.islands.forEach((i, k) => {
+          ok(H.pick(p, i.c + 0.5, i.r + 0.5) === 'i' + k, `${tag}: il centro dell'isola ${k} non seleziona l'isola`);
+          ok(H.pick(p, i.c + 0.5 + 0.4, i.r + 0.5) === 'i' + k, `${tag}: tocco vicino all'isola ${k}`);
+        });
+        p.bridges.forEach((b, k) => {
+          const A = p.islands[b.a], Z = p.islands[b.b];
+          const len = Math.abs(Z.r - A.r) + Math.abs(Z.c - A.c);
+          if (len === 2) corti++;
+          // punti lungo il ponte, fuori dai cerchi delle isole (0,5 dal centro), e un po' di lato (0,3)
+          for (let d = 0.55; d <= len - 0.55 + 1e-9; d += 0.25) {
+            const t = d / len;
+            const x = A.c + 0.5 + (Z.c - A.c) * t, y = A.r + 0.5 + (Z.r - A.r) * t;
+            [[0, 0], [0.3, 0], [0, 0.3], [-0.3, 0], [0, -0.3]].forEach(([dx, dy]) => {
+              // il lato giusto è quello perpendicolare al ponte
+              const horiz = A.r === Z.r;
+              if ((horiz && dx !== 0) || (!horiz && dy !== 0)) return;
+              controllati++;
+              ok(H.pick(p, x + dx, y + dy) === 'b' + k, `${tag}: il ponte ${k} (lungo ${len}) non si seleziona a ${d} dall'isola, scarto ${dx},${dy}`);
+            });
+          }
+        });
+        ok(H.pick(p, -1, -1) === null, `${tag}: un tocco fuori dallo schema seleziona qualcosa`);
+      }
+    });
+  }
+  ok(corti > 100 && controllati > 1000, `pochi ponti corti nei test (${corti}) o pochi punti (${controllati})`);
+  console.log(`tocco: ${controllati} punti su ${corti} ponti corti, tutti riconosciuti`);
+}
+
 if (fails) { console.log(`\n${fails} controlli falliti`); process.exit(1); }
 console.log('\nTutti i controlli sono passati.');

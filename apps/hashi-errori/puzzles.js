@@ -278,6 +278,35 @@
     return { id: 'done', text: 'Hai già segnato tutto: premi «Verifica errori».', target: null, action: null };
   }
 
+  /* ---------- Che cosa si tocca? ----------
+     (x, y) è il punto toccato, in unità di cella (0..n) dall'angolo in alto a sinistra.
+     Si sceglie in base alla distanza, non con zone di tocco sovrapposte: così anche i ponti
+     più corti (una sola cella tra due isole) hanno a disposizione tutta la loro cella.
+       1) un'isola, se il tocco è entro mezza cella dal suo centro;
+       2) altrimenti il ponte più vicino, se è entro 0,6 celle;
+       3) altrimenti un'isola entro 0,62 celle (tocchi un po' fuori centro).
+     Restituisce la chiave ('i3', 'b5') oppure null. */
+  const R_ISLAND = 0.5, R_BRIDGE = 0.6, R_ISLAND_FAR = 0.62;
+  function pick(p, x, y) {
+    const I = p.islands;
+    let bi = -1, bd = Infinity;
+    I.forEach((isl, i) => {
+      const d = Math.hypot(x - (isl.c + 0.5), y - (isl.r + 0.5));
+      if (d < bd) { bd = d; bi = i; }
+    });
+    if (bi >= 0 && bd <= R_ISLAND) return 'i' + bi;
+    let bb = -1, bbd = Infinity;
+    p.bridges.forEach((b, i) => {
+      if (b.m <= 0) return;
+      const A = I[b.a], Z = I[b.b];
+      const d = distPointSeg([x, y], [A.c + 0.5, A.r + 0.5], [Z.c + 0.5, Z.r + 0.5]);
+      if (d < bbd) { bbd = d; bb = i; }
+    });
+    if (bb >= 0 && bbd <= R_BRIDGE) return 'b' + bb;
+    if (bi >= 0 && bd <= R_ISLAND_FAR) return 'i' + bi;
+    return null;
+  }
+
   /* =========================================================
      GENERAZIONE
      ========================================================= */
@@ -610,6 +639,6 @@
   }
 
   return {
-    LEVELS, LEVEL_ORDER, PROBLEM_OF_KIND, mulberry32, generate, evaluate, check, hint, zoneText
+    LEVELS, LEVEL_ORDER, PROBLEM_OF_KIND, mulberry32, generate, evaluate, check, hint, pick, zoneText
   };
 });
