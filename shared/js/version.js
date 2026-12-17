@@ -14,15 +14,22 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.1.0',
-      data: '2026-12-15',
+      versione: '1.3.0',
+      data: '2026-12-17',
       novita: [
-        'Temi di colore a scelta: chiaro, scuro, alto contrasto e carta.',
-        'Colori pensati per chi ha difficoltà a distinguere verde e rosso.',
-        'Caratteri molto leggibili, anche per la dislessia; testo più grande e più spazio tra righe e lettere.',
-        'Nuova scheda con le informazioni sulla versione.'
+        'Coordinate intorno allo schema, a scelta nelle impostazioni di ogni app: stile scacchi (a1 in basso a sinistra) oppure stile foglio di calcolo (A1 in alto a sinistra).',
+        'Con le coordinate attive anche gli aiuti e le spiegazioni nominano le celle così, per esempio «C3» invece di «riga 3, colonna 3».'
       ],
       storia: [
+        { versione: '1.2.0', data: '2026-12-17', novita: [
+          'Nuova app: Hashi, trova gli errori.'
+        ] },
+        { versione: '1.1.0', data: '2026-12-15', novita: [
+          'Temi di colore a scelta: chiaro, scuro, alto contrasto e carta.',
+          'Colori pensati per chi ha difficoltà a distinguere verde e rosso.',
+          'Caratteri molto leggibili, anche per la dislessia; testo più grande e più spazio tra righe e lettere.',
+          'Nuova scheda con le informazioni sulla versione.'
+        ] },
         { versione: '1.0.0', data: '2026-12-13', novita: [
           'Due app di Star Battle: trova gli errori e le ultime stelle.',
           'Aiuti graduali e impostazioni per tutte le app e per la singola app.'
@@ -31,24 +38,40 @@ LogicaLab.version = (function () {
     },
     apps: {
       'star-battle-errori': {
-        versione: '1.1.0',
-        data: '2026-12-15',
-        novita: [
-          'Colori delle regioni diversi per ogni tema, sempre riconoscibili anche dalle lettere e dai bordi.',
-          'Colori, carattere e spaziatura del testo a scelta dalle impostazioni.'
-        ],
+        versione: '1.2.0',
+        data: '2026-12-17',
+        novita: ['Coordinate intorno allo schema, a scelta nelle impostazioni dell\'app (stile scacchi o foglio di calcolo), anche nei testi degli aiuti.'],
         storia: [
+          { versione: '1.1.0', data: '2026-12-15', novita: [
+            'Colori delle regioni diversi per ogni tema, sempre riconoscibili anche dalle lettere e dai bordi.',
+            'Colori, carattere e spaziatura del testo a scelta dalle impostazioni.'
+          ] },
           { versione: '1.0.0', data: '2026-12-13', novita: ['Osserva uno schema già completo e individua le stelle che violano le regole.'] }
         ]
       },
-      'star-battle-ultime-stelle': {
+      'hashi-errori': {
         versione: '1.1.0',
-        data: '2026-12-15',
-        novita: [
-          'Colori delle regioni diversi per ogni tema, sempre riconoscibili anche dalle lettere e dai bordi.',
-          'Colori, carattere e spaziatura del testo a scelta dalle impostazioni.'
-        ],
+        data: '2026-12-17',
+        novita: ['Coordinate intorno allo schema, a scelta nelle impostazioni dell\'app (stile scacchi o foglio di calcolo), anche nei testi degli aiuti.'],
         storia: [
+          { versione: '1.0.1', data: '2026-12-17', novita: [
+            'I ponti corti ora si selezionano senza fatica: basta toccare vicino al ponte.'
+          ] },
+          { versione: '1.0.0', data: '2026-12-17', novita: [
+            'Osserva uno schema Hashi già disegnato, con un solo ponte tra le isole, e individua cosa non rispetta le regole.',
+            'Più sali di livello, più errori ci possono essere; dentro ogni livello gli schemi diventano più impegnativi passo dopo passo.'
+          ] }
+        ]
+      },
+      'star-battle-ultime-stelle': {
+        versione: '1.2.0',
+        data: '2026-12-17',
+        novita: ['Coordinate intorno allo schema, a scelta nelle impostazioni dell\'app (stile scacchi o foglio di calcolo), anche nei testi degli aiuti.'],
+        storia: [
+          { versione: '1.1.0', data: '2026-12-15', novita: [
+            'Colori delle regioni diversi per ogni tema, sempre riconoscibili anche dalle lettere e dai bordi.',
+            'Colori, carattere e spaziatura del testo a scelta dalle impostazioni.'
+          ] },
           { versione: '1.0.0', data: '2026-12-13', novita: ['Lo schema è quasi finito: trova dove vanno le ultime 1, 2 o 3 stelle.'] }
         ]
       }

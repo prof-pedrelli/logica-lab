@@ -54,5 +54,41 @@ for (const n of sizes) {
     console.log(`n=${n} k=${k}: ${SEEDS} schemi in ${Date.now() - t0} ms (il più lento ${worst} ms)`);
   }
 }
+
+// Coordinate: con gli stili scacchi e foglio i testi nominano le celle con la coordinata giusta
+// (e senza coordinate restano «riga N, colonna M»).
+{
+  const C = require('../../shared/js/coords.js');
+  let checked = 0;
+  for (const style of ['none', 'scacchi', 'foglio']) {
+    for (const n of [5, 6, 8]) {
+      for (let seed = 1; seed <= 15; seed++) {
+        const p = E.generate(n, 2, seed);
+        E.setNames(C.names(style, n));
+        // aiuto 3: «Metti una stella qui (c3)»: la coordinata deve essere quella della cella suggerita
+        const h = E.hint(p, [], 3);
+        const m = /qui \(([^)]+)\)/.exec(h.text);
+        if (h.action === 'add' && m) {
+          checked++;
+          if (style === 'none') {
+            ok(m[1] === `riga ${((h.target / n) | 0) + 1}, colonna ${(h.target % n) + 1}`, `none n=${n} seed=${seed}: testo cambiato: ${m[1]}`);
+          } else {
+            const q = C.parse(style, n, m[1]);
+            ok(q && q.r === ((h.target / n) | 0) && q.c === h.target % n, `${style} n=${n} seed=${seed}: «${m[1]}» non è la cella ${h.target}`);
+          }
+        }
+        // riga e colonna negli indizi: «la riga 3» / «la colonna C»
+        const t1 = E.hint(p, [], 1).text;
+        if (/riga|colonna/.test(t1)) {
+          const want = style === 'scacchi' ? /la (riga \d|colonna [a-z])/ : style === 'foglio' ? /la (riga \d|colonna [A-Z])/ : /la (riga|colonna) \d/;
+          ok(want.test(t1), `${style} n=${n} seed=${seed}: indizio strano «${t1}»`);
+        }
+      }
+    }
+  }
+  E.setNames(null);
+  ok(checked > 50, `pochi aiuti controllati per le coordinate (${checked})`);
+  console.log(`coordinate: ${checked} aiuti con il nome della cella controllati in 3 stili`);
+}
 console.log(fails ? `\n${fails} controlli falliti` : '\nTutti i controlli superati');
 process.exit(fails ? 1 : 0);

@@ -21,6 +21,14 @@ LogicaLab.apps = [
     status: 'ready'
   },
   {
+    id: 'hashi-errori',
+    title: 'Hashi: trova gli errori',
+    description: 'Osserva uno schema Hashi già disegnato, con un solo ponte tra le isole, e individua cosa non rispetta le regole.',
+    icon: '🌉',
+    path: 'apps/hashi-errori/',
+    status: 'ready'
+  },
+  {
     id: 'sudoku',
     title: 'Sudoku',
     description: 'In arrivo.',

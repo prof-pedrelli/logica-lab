@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hashi: trova gli errori – Logica Lab</title>
+  <link rel="stylesheet" href="../../shared/css/base.css">
+  <link rel="stylesheet" href="../../shared/css/themes.css">
+  <script src="../../shared/js/settings.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-root="../../" data-app="hashi-errori">
+  <main class="container stack">
+
+    <h1>Hashi: trova gli errori</h1>
+
+    <section class="play-layout play-layout--3">
+
+      <!-- Regole: sempre a sinistra dello schema -->
+      <aside class="card rules-panel" aria-label="Regole dell'allenamento">
+        <h2>Come funziona l'allenamento</h2>
+        <p>Lo schema è già completo, con i suoi ponti. Controlla se rispetta le regole dell'Hashi.</p>
+        <ul>
+          <li>Se trovi qualcosa che non va, <strong>toccalo</strong> per segnarlo: può essere un'isola o un ponte.</li>
+          <li>Se pensi che tutto sia in ordine, premi «Nessun errore».</li>
+          <li>Il livello decide quanti errori al massimo ci sono: <strong>1</strong>, <strong>2</strong> o <strong>3</strong>.</li>
+          <li>Puoi chiedere un aiuto quando vuoi: è una strategia come un'altra.</li>
+        </ul>
+        <button id="btn-rules" class="btn">Regole dell'Hashi</button>
+      </aside>
+
+      <!-- Colonna di gioco: tutti i comandi sono larghi come la griglia -->
+      <div class="game-col stack">
+        <div class="topbar">
+          <label for="level">Livello:</label>
+          <select id="level" class="btn"></select>
+          <button id="btn-split" class="btn" type="button" aria-pressed="false" hidden
+                  title="Segna che le isole formano gruppi separati">⛓ Isole non collegate</button>
+        </div>
+        <span id="timer" class="timer" hidden></span>
+        <p id="status" class="status-line" aria-live="polite"></p>
+
+        <div id="board-wrap" class="board-wrap">
+          <div id="board" class="board"></div>
+        </div>
+
+        <!-- Riga 1: utilità (basso impatto) -->
+        <div class="btn-row btn-row--3">
+          <button id="btn-undo" class="btn btn--ghost"><span aria-hidden="true">↶</span> Annulla</button>
+          <button id="btn-restart" class="btn btn--ghost"><span aria-hidden="true">↺</span> Ricomincia</button>
+          <button id="btn-hint" class="btn btn--ghost"><span aria-hidden="true">💡</span> Aiuto</button>
+        </div>
+
+        <!-- Riga 2: azioni principali -->
+        <div class="btn-row btn-row--2">
+          <button id="btn-check" class="btn btn--primary">Verifica errori</button>
+          <button id="btn-none" class="btn btn--outline">Nessun errore</button>
+        </div>
+
+        <!-- Riga 3: azione da proteggere -->
+        <div class="link-row">
+          <button id="btn-reveal" class="btn--link">Mostra la soluzione</button>
+        </div>
+
+        <div class="row">
+          <p id="progress" class="progress-note"></p>
+          <button id="btn-cert" class="btn">Certificato</button>
+        </div>
+      </div>
+
+      <!-- Fascia a destra: nuovo schema, messaggi e aiuti -->
+      <aside class="card side-panel stack" aria-label="Messaggi, aiuti e sessione">
+        <button id="btn-new" class="btn side-panel__new"><span aria-hidden="true">↻</span> Nuovo schema</button>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab" role="tab" id="tab-msg" aria-selected="true">Messaggi e aiuti</button>
+          <button type="button" class="tab" role="tab" id="tab-ses" aria-selected="false">La mia sessione</button>
+        </div>
+        <div id="pane-msg" class="stack">
+          <p id="side-empty" class="side-empty">Qui compariranno i messaggi e gli aiuti che chiedi.</p>
+          <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+        <div id="pane-ses" hidden></div>
+      </aside>
+
+    </section>
+
+  </main>
+
+  <script src="../../shared/js/apps.js"></script>
+  <script src="../../shared/js/ui.js"></script>
+  <script src="../../shared/js/progress.js"></script>
+  <script src="../../shared/js/session.js"></script>
+  <script src="../../shared/js/certificate.js"></script>
+  <script src="../../shared/js/version.js"></script>
+  <script src="../../shared/js/header.js"></script>
+  <script src="../../shared/js/coords.js"></script>
+  <script src="puzzles.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
