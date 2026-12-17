@@ -18,6 +18,7 @@ logica-lab/
 │       ├── version.js          versioni della suite e delle app + scheda «Informazioni sulla versione» (test: `node shared/js/version.test.js`)
 │       ├── header.js           header e footer condivisi
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
+│       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       └── progress.js         progressi in localStorage (tentati / risolti)
 └── apps/
     ├── star-battle-errori/     una cartella per app
