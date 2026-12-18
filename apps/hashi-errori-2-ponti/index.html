@@ -32,17 +32,18 @@
 
       <!-- Colonna di gioco: tutti i comandi sono larghi come la griglia -->
       <div class="game-col stack">
+        <div id="board-wrap" class="board-wrap">
+          <div id="board" class="board"></div>
+        </div>
+
+        <!-- Sotto lo schema: stato, livello e modalità -->
+        <p id="status" class="status-line" aria-live="polite"></p>
+        <span id="timer" class="timer" hidden></span>
         <div class="topbar">
           <label for="level">Livello:</label>
           <select id="level" class="btn"></select>
           <button id="btn-split" class="btn" type="button" aria-pressed="false" hidden
                   title="Segna che le isole formano gruppi separati">⛓ Isole non collegate</button>
-        </div>
-        <span id="timer" class="timer" hidden></span>
-        <p id="status" class="status-line" aria-live="polite"></p>
-
-        <div id="board-wrap" class="board-wrap">
-          <div id="board" class="board"></div>
         </div>
 
         <!-- Riga 1: utilità (basso impatto) -->

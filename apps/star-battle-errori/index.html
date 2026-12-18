@@ -30,14 +30,15 @@
 
       <!-- Colonna di gioco: tutti i comandi sono larghi come la griglia -->
       <div class="game-col stack">
+        <div id="board-wrap" class="board-wrap">
+          <div id="board" class="board" role="grid" aria-label="Schema Star Battle"></div>
+        </div>
+
+        <!-- Sotto lo schema: stato, livello e modalità -->
+        <span id="timer" class="timer" hidden></span>
         <div class="topbar">
           <label for="level">Livello:</label>
           <select id="level" class="btn"></select>
-        </div>
-        <span id="timer" class="timer" hidden></span>
-
-        <div id="board-wrap" class="board-wrap">
-          <div id="board" class="board" role="grid" aria-label="Schema Star Battle"></div>
         </div>
 
         <!-- Riga 1: utilità (basso impatto) -->

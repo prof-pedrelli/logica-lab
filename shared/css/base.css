@@ -268,16 +268,23 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 .btn-next-row { margin: .75rem 0 0; }
 .btn-next-row .btn { width: 100%; }
 
-/* Regole richiudibili: aperte la prima volta, poi chiuse (shared/js/layout.js) */
+/* Regole richiudibili: aperte la prima volta, poi chiuse (shared/js/layout.js). Compatte: una riga sottile da chiuse. */
+details.rules-panel { padding: .2rem 1rem; }
+details.rules-panel[open] { padding-bottom: .75rem; }
 details.rules-panel > summary {
   display: flex; align-items: center; gap: .5rem;
-  min-height: 44px; cursor: pointer; list-style: none;
+  min-height: 40px; cursor: pointer; list-style: none;
 }
 details.rules-panel > summary::-webkit-details-marker { display: none; }
 details.rules-panel > summary::before { content: "\25B8"; flex: none; }   /* ▸ */
 details.rules-panel[open] > summary::before { content: "\25BE"; }       /* ▾ */
-details.rules-panel > summary h2 { margin: 0; }
-details.rules-panel[open] > summary { margin-bottom: .5rem; }
+details.rules-panel > summary h2 { margin: 0; font-size: 1rem; }
+details.rules-panel[open] > summary { margin-bottom: .15rem; }
+details.rules-panel > p { margin: 0 0 .4rem; font-size: .95rem; }
+details.rules-panel ul { margin: 0 0 .6rem; font-size: .95rem; columns: 2; column-gap: 2rem; }
+details.rules-panel li { break-inside: avoid; margin: 0 0 .3rem; }
+details.rules-panel li + li { margin-top: 0; }
+@media (max-width: 860px) { details.rules-panel ul { columns: 1; } }
 
 /* ---------- Finestre di dialogo ---------- */
 .ll-dialog {
