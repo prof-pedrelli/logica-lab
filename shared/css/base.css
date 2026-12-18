@@ -241,6 +241,40 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
   .play-layout { grid-template-columns: 1fr; }   /* su schermi stretti le regole vanno sopra */
 }
 
+/* ---------- Layout di gioco comune a tutte le app (play-layout--3) ----------
+   Desktop e tablet: regole richiudibili in alto (a tutta larghezza), poi lo schema a sinistra
+   (grande: segue l'altezza dello schermo) e il pannello messaggi/aiuti/sessione a destra.
+   Telefono e schermi stretti (≤ 860 px): una sola colonna, schema in alto, pannello sotto. */
+.play-layout--3 { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); }
+.play-layout--3 > .rules-panel { grid-column: 1 / -1; }
+
+/* Colonna di gioco: la griglia e i comandi hanno la stessa larghezza.
+   Al massimo 680 px, ma non più alta dello schermo (lo schema è quadrato; sotto ci sono i pulsanti, sopra la riga delle regole). */
+.game-col { width: min(100%, 680px, max(440px, calc(100vh - 440px))); margin: 0 auto; }
+
+/* Pannello a destra */
+.side-panel { position: sticky; top: 1rem; }
+.side-panel .tabs { margin-bottom: 0; }
+.side-panel .tab { flex: 1; padding: .5rem .4rem; font-size: .95rem; }
+.side-panel__new { width: 100%; }
+.side-empty { color: var(--text-soft); font-size: .9rem; margin: 0; }
+.side-panel .feedback { box-shadow: none; }
+@media (max-width: 860px) {
+  .play-layout--3 { grid-template-columns: 1fr; }
+  .side-panel { position: static; }
+}
+
+/* Regole richiudibili: aperte la prima volta, poi chiuse (shared/js/layout.js) */
+details.rules-panel > summary {
+  display: flex; align-items: center; gap: .5rem;
+  min-height: 44px; cursor: pointer; list-style: none;
+}
+details.rules-panel > summary::-webkit-details-marker { display: none; }
+details.rules-panel > summary::before { content: "\25B8"; flex: none; }   /* ▸ */
+details.rules-panel[open] > summary::before { content: "\25BE"; }       /* ▾ */
+details.rules-panel > summary h2 { margin: 0; }
+details.rules-panel[open] > summary { margin-bottom: .5rem; }
+
 /* ---------- Finestre di dialogo ---------- */
 .ll-dialog {
   width: min(520px, calc(100vw - 2rem));

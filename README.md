@@ -20,6 +20,7 @@ logica-lab/
 │       ├── home.js             costruisce la Home: gruppi, schede, progressi, «Da riprendere»
 │       ├── version.js          versioni della suite e delle app + scheda «Informazioni sulla versione» (test: `node shared/js/version.test.js`)
 │       ├── header.js           header e footer condivisi
+│       ├── layout.js           regole richiudibili (aperte solo la prima volta) e scorrimento al messaggio su schermi stretti
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
@@ -54,8 +55,8 @@ Per una nuova variante basta copiare una delle due cartelle e cambiare `maxBridg
 
 ## Convenzioni del set (per far sembrare le app una famiglia)
 
-- Ogni pagina app: nel `<head>` `base.css`, `themes.css`, `settings.js` (nel head, così il tema scelto è già applicato al primo disegno) e `style.css`; in fondo `apps.js`, `progress.js`, `version.js`, `header.js`, poi gli script propri.
-- Struttura della pagina: scheda con titolo e regole → controlli → area di gioco → pulsanti → riquadro di feedback → nota sui progressi.
+- Ogni pagina app: nel `<head>` `base.css`, `themes.css`, `settings.js` (nel head, così il tema scelto è già applicato al primo disegno) e `style.css`; in fondo `apps.js`, `progress.js`, `version.js`, `header.js`, `layout.js`, poi gli script propri.
+- Struttura della pagina: regole richiudibili in alto (`<details id="rules-details">`, aperte solo alla prima visita su schermi larghi) → colonna di gioco (controlli, schema, pulsanti, nota sui progressi) a sinistra → pannello messaggi/aiuti/sessione a destra; sotto 860 px tutto in una colonna. Il layout (`play-layout--3`, `game-col`, `side-panel`) sta solo in `base.css`: le app non lo ridefiniscono. `layout.js` va caricato dopo `header.js`.
 - Pulsanti ricorrenti: «Nuovo …», «Controlla …», «Un aiuto», «Mostra la soluzione».
 - Feedback con tono calmo: classi `feedback--ok` / `--hint` / `--info`; niente rosso, niente timer, niente vite.
 - Aiuto graduale prima della soluzione completa.

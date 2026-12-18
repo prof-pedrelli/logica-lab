@@ -17,9 +17,9 @@
 
     <section class="play-layout play-layout--3">
 
-      <!-- Regole: sempre a sinistra dello schema -->
-      <aside class="card rules-panel" aria-label="Regole dell'allenamento">
-        <h2>Come funziona l'allenamento</h2>
+      <!-- Regole: in alto, richiudibili (aperte solo la prima volta) -->
+      <details class="card rules-panel" id="rules-details" open>
+        <summary><h2>Come funziona l'allenamento</h2></summary>
         <p>Lo schema è già completo, con i suoi ponti. Controlla se rispetta le regole dell'Hashi.</p>
         <ul>
           <li>Se trovi qualcosa che non va, <strong>toccalo</strong> per segnarlo: può essere un'isola o un ponte.</li>
@@ -28,7 +28,7 @@
           <li>Puoi chiedere un aiuto quando vuoi: è una strategia come un'altra.</li>
         </ul>
         <button id="btn-rules" class="btn">Regole dell'Hashi</button>
-      </aside>
+      </details>
 
       <!-- Colonna di gioco: tutti i comandi sono larghi come la griglia -->
       <div class="game-col stack">
@@ -94,6 +94,7 @@
   <script src="../../shared/js/certificate.js"></script>
   <script src="../../shared/js/version.js"></script>
   <script src="../../shared/js/header.js"></script>
+  <script src="../../shared/js/layout.js"></script>
   <script src="../../shared/js/coords.js"></script>
   <script src="../../shared/js/hashi.js"></script>
   <script src="../../shared/js/hashi-app.js"></script>
