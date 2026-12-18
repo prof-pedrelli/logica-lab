@@ -6,6 +6,7 @@
   <title>Logica Lab</title>
   <link rel="stylesheet" href="shared/css/base.css">
   <link rel="stylesheet" href="shared/css/themes.css">
+  <link rel="stylesheet" href="shared/css/home.css">
   <script src="shared/js/settings.js"></script>
 </head>
 <body data-root="./">
@@ -14,28 +15,14 @@
       <h1>Logica Lab</h1>
       <p>Piccole app per allenarsi a ragionare. Scegli un esercizio e prenditi il tuo tempo: non ci sono voti né cronometri.</p>
     </section>
-    <section class="app-grid" id="app-grid" aria-label="Elenco delle app"></section>
+    <div class="stack" id="gruppi"></div>
   </main>
 
   <script src="shared/js/apps.js"></script>
+  <script src="shared/js/progress.js"></script>
   <script src="shared/js/ui.js"></script>
   <script src="shared/js/version.js"></script>
   <script src="shared/js/header.js"></script>
-  <script>
-    (function () {
-      const grid = document.getElementById('app-grid');
-      LogicaLab.apps.forEach(function (app) {
-        const a = document.createElement('a');
-        a.className = 'card app-card' + (app.status === 'soon' ? ' app-card--soon' : '');
-        a.href = app.path;
-        a.innerHTML =
-          '<div class="app-card__icon" aria-hidden="true">' + app.icon + '</div>' +
-          '<h2>' + app.title + '</h2>' +
-          '<p>' + app.description + '</p>' +
-          (app.status === 'soon' ? '<span class="tag">In arrivo</span>' : '');
-        grid.appendChild(a);
-      });
-    })();
-  </script>
+  <script src="shared/js/home.js"></script>
 </body>
 </html>

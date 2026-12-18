@@ -14,12 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.4.0',
-      data: '2026-12-17',
+      versione: '1.5.0',
+      data: '2026-12-18',
       novita: [
-        'Nuova app: Hashi (2 ponti), trova gli errori. Tra due isole ci può essere anche un ponte doppio, e i livelli sono quattro.'
+        'La pagina iniziale ora è divisa per tipo di puzzle: Star Battle, Hashi e Sudoku, con le app in ordine dalla più semplice.',
+        'Su ogni app vedi quanti schemi hai già risolto e, se ti eri fermato a metà, un\'etichetta «Da riprendere».'
       ],
       storia: [
+        { versione: '1.4.0', data: '2026-12-17', novita: [
+          'Nuova app: Hashi (2 ponti), trova gli errori. Tra due isole ci può essere anche un ponte doppio, e i livelli sono quattro.'
+        ] },
         { versione: '1.3.0', data: '2026-12-17', novita: [
           'Coordinate intorno allo schema, a scelta nelle impostazioni di ogni app: stile scacchi (a1 in basso a sinistra) oppure stile foglio di calcolo (A1 in alto a sinistra).',
           'Con le coordinate attive anche gli aiuti e le spiegazioni nominano le celle così, per esempio «C3» invece di «riga 3, colonna 3».'
