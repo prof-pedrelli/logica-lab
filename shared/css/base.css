@@ -264,6 +264,10 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
   .side-panel { position: static; }
 }
 
+/* «Prossimo schema» a fine schema (shared/js/layout.js) */
+.btn-next-row { margin: .75rem 0 0; }
+.btn-next-row .btn { width: 100%; }
+
 /* Regole richiudibili: aperte la prima volta, poi chiuse (shared/js/layout.js) */
 details.rules-panel > summary {
   display: flex; align-items: center; gap: .5rem;

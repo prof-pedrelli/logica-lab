@@ -14,14 +14,18 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.6.0',
+      versione: '1.7.0',
       data: '2026-12-18',
       novita: [
+        'Quando finisci uno schema compare il pulsante «Prossimo schema» proprio sotto il messaggio: non serve più cercare «Nuovo schema».',
+        '«Verifica errori» e «Nessun errore» ora hanno lo stesso aspetto, perché a volte lo schema è giusto e va bene anche dirlo.'
+      ],
+      storia: [
+        { versione: '1.6.0', data: '2026-12-18', novita: [
         'Lo schema è più grande su computer e tablet, e i messaggi e gli aiuti stanno accanto allo schema.',
         'Il riquadro «Come funziona l\'allenamento» si apre la prima volta e poi resta chiuso: lo riapri con un tocco quando ti serve.',
         'Su telefono lo schema è subito in alto e, dopo «Verifica errori», il messaggio si vede senza dover scorrere.'
-      ],
-      storia: [
+        ] },
         { versione: '1.5.0', data: '2026-12-18', novita: [
         'La pagina iniziale ora è divisa per tipo di puzzle: Star Battle, Hashi e Sudoku, con le app in ordine dalla più semplice.',
         'Su ogni app vedi quanti schemi hai già risolto e, se ti eri fermato a metà, un\'etichetta «Da riprendere».'
@@ -50,10 +54,11 @@ LogicaLab.version = (function () {
     },
     apps: {
       'star-battle-errori': {
-        versione: '1.3.0',
+        versione: '1.4.0',
         data: '2026-12-18',
-        novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'],
+        novita: ['Compare il pulsante «Prossimo schema» sotto il messaggio di fine schema; «Verifica errori» e «Nessun errore» hanno lo stesso aspetto.'],
         storia: [
+          { versione: '1.3.0', data: '2026-12-18', novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'] },
           { versione: '1.2.0', data: '2026-12-17', novita: ['Coordinate intorno allo schema, a scelta nelle impostazioni dell\'app (stile scacchi o foglio di calcolo), anche nei testi degli aiuti.'] },
           { versione: '1.1.0', data: '2026-12-15', novita: [
             'Colori delle regioni diversi per ogni tema, sempre riconoscibili anche dalle lettere e dai bordi.',
@@ -63,10 +68,11 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.2.0',
+        versione: '1.3.0',
         data: '2026-12-18',
-        novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'],
+        novita: ['Compare il pulsante «Prossimo schema» sotto il messaggio di fine schema; «Verifica errori» e «Nessun errore» hanno lo stesso aspetto.'],
         storia: [
+          { versione: '1.2.0', data: '2026-12-18', novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'] },
           { versione: '1.1.0', data: '2026-12-17', novita: ['Coordinate intorno allo schema, a scelta nelle impostazioni dell\'app (stile scacchi o foglio di calcolo), anche nei testi degli aiuti.'] },
           { versione: '1.0.1', data: '2026-12-17', novita: [
             'I ponti corti ora si selezionano senza fatica: basta toccare vicino al ponte.'
@@ -78,10 +84,11 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.1.0',
+        versione: '1.2.0',
         data: '2026-12-18',
-        novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'],
+        novita: ['Compare il pulsante «Prossimo schema» sotto il messaggio di fine schema; «Verifica errori» e «Nessun errore» hanno lo stesso aspetto.'],
         storia: [
+          { versione: '1.1.0', data: '2026-12-18', novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'] },
           { versione: '1.0.0', data: '2026-12-17', novita: [
           'Osserva uno schema Hashi già disegnato, dove tra due isole c\'è un ponte singolo o doppio, e individua cosa non rispetta le regole.',
           'Quattro livelli, da Esploratore a Maestro: più sali, più errori ci possono essere, e dentro ogni livello gli schemi diventano più impegnativi passo dopo passo.'
@@ -89,10 +96,11 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-ultime-stelle': {
-        versione: '1.3.0',
+        versione: '1.4.0',
         data: '2026-12-18',
-        novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'],
+        novita: ['Compare il pulsante «Prossimo schema» sotto il messaggio di fine schema.'],
         storia: [
+          { versione: '1.3.0', data: '2026-12-18', novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'] },
           { versione: '1.2.0', data: '2026-12-17', novita: ['Coordinate intorno allo schema, a scelta nelle impostazioni dell\'app (stile scacchi o foglio di calcolo), anche nei testi degli aiuti.'] },
           { versione: '1.1.0', data: '2026-12-15', novita: [
             'Colori delle regioni diversi per ogni tema, sempre riconoscibili anche dalle lettere e dai bordi.',

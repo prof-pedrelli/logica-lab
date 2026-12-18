@@ -471,7 +471,7 @@
     view = emptyView();
     view.revealed = new Set(puzzle.missing);
     render();
-    setFeedback('info', '<strong>Ecco la soluzione</strong>: le stelle mancanti sono quelle cerchiate in arancione. ' +
+    setFeedback('info feedback--fine', '<strong>Ecco la soluzione</strong>: le stelle mancanti sono quelle cerchiate in arancione. ' +
       'Prova a capire con quale regola si trovano; se vuoi, passa a un nuovo schema.');
   }
 

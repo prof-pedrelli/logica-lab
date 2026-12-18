@@ -436,10 +436,10 @@
     if (finished) return;
     finish(false);
     if (result.valid) {
-      setFeedback('info', 'Questo schema era corretto: nessuna regola viene violata.');
+      setFeedback('info feedback--fine', 'Questo schema era corretto: nessuna regola viene violata.');
     } else {
       highlightWrong();
-      setFeedback('info', '<strong>Ecco gli errori</strong> (stelle cerchiate in arancione):' + reasonsHtml() + '<p>Se vuoi, prova con un nuovo schema.</p>');
+      setFeedback('info feedback--fine', '<strong>Ecco gli errori</strong> (stelle cerchiate in arancione):' + reasonsHtml() + '<p>Se vuoi, prova con un nuovo schema.</p>');
     }
   }
 
