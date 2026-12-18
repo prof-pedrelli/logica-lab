@@ -54,8 +54,7 @@ LogicaLab.hashiApp = (function () {
     const splitBtn = $('#btn-split');
     const emptyEl = $('#side-empty');
     const gameEl = $('.game-col');
-    const tabMsg = $('#tab-msg'), tabSes = $('#tab-ses');
-    const paneMsg = $('#pane-msg'), paneSes = $('#pane-ses');
+    const paneSes = $('#pane-ses');
 
     let puzzle = null;
     let result = null;          // esito di Hashi.evaluate
@@ -81,21 +80,12 @@ LogicaLab.hashiApp = (function () {
 
     /* ---------- Interfaccia ---------- */
 
-    /* Schede della fascia di destra: «Messaggi e aiuti» / «La mia sessione» */
-    function showTab(which) {
-      const msg = which === 'msg';
-      tabMsg.setAttribute('aria-selected', msg);
-      tabSes.setAttribute('aria-selected', !msg);
-      paneMsg.hidden = !msg;
-      paneSes.hidden = msg;
-    }
 
     function setFeedback(kind, html) {
       feedbackEl.className = 'feedback feedback--' + kind;
       feedbackEl.innerHTML = html;
       feedbackEl.hidden = false;
       emptyEl.hidden = true;
-      showTab('msg');           // i messaggi si vedono sempre, anche se era aperta la sessione
     }
     function clearFeedback() { feedbackEl.hidden = true; feedbackEl.innerHTML = ''; emptyEl.hidden = false; }
 
@@ -410,7 +400,7 @@ LogicaLab.hashiApp = (function () {
 
     /* Durante l'effetto griglia e pulsanti di gioco sono bloccati (inert). */
     function setInert(on) {
-      gameEl.querySelectorAll('#board-wrap, .btn-row, .link-row').forEach(e => { e.inert = on; });
+      document.querySelectorAll('#board-wrap, .btn-row, .link-row').forEach(e => { e.inert = on; });
     }
 
     function endOpening() {
@@ -647,11 +637,8 @@ LogicaLab.hashiApp = (function () {
     $('#btn-hint').addEventListener('click', giveHint);
     $('#btn-reveal').addEventListener('click', askReveal);
     $('#btn-rules').addEventListener('click', showGeneralRules);
-    $('#btn-cert').addEventListener('click', () => LogicaLab.certificate.open());
 
     // Fascia di destra: schede e pannello della sessione
-    tabMsg.addEventListener('click', () => showTab('msg'));
-    tabSes.addEventListener('click', () => showTab('ses'));
     LogicaLab.session.mountPanel(paneSes);
     document.addEventListener('logicalab:session', updateProgress);
 

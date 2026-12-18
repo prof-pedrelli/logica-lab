@@ -22,11 +22,6 @@
   to   { opacity: 1; transform: none; }
 }
 
-.btn-row { display: grid; gap: .5rem; }
-.btn-row--3 { grid-template-columns: repeat(3, 1fr); }
-.btn-row--2 { grid-template-columns: 1fr 1fr; }
-.btn-row .btn { padding-left: .4rem; padding-right: .4rem; }
-.link-row { text-align: center; }
 .game-col .timer { text-align: center; }
 
 .board-wrap { display: flex; justify-content: center; }

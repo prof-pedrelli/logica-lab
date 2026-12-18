@@ -40,8 +40,7 @@
   const emptyEl = $('#side-empty');
   const gameEl = $('.game-col');
   const modeBtn = $('#btn-mode');
-  const tabMsg = $('#tab-msg'), tabSes = $('#tab-ses');
-  const paneMsg = $('#pane-msg'), paneSes = $('#pane-ses');
+  const paneSes = $('#pane-ses');
 
   let puzzle = null;            // { n, k, seed, regions, solution, given, missing }
   let marks = [];               // per cella: 0 vuota, 1 segno (•), 2 stella dell'utente
@@ -62,21 +61,12 @@
 
   /* ---------- Interfaccia ---------- */
 
-  /* Schede della fascia di destra: «Messaggi e aiuti» / «La mia sessione» */
-  function showTab(which) {
-    const msg = which === 'msg';
-    tabMsg.setAttribute('aria-selected', msg);
-    tabSes.setAttribute('aria-selected', !msg);
-    paneMsg.hidden = !msg;
-    paneSes.hidden = msg;
-  }
 
   function setFeedback(kind, html) {
     feedbackEl.className = 'feedback feedback--' + kind;
     feedbackEl.innerHTML = html;
     feedbackEl.hidden = false;
     emptyEl.hidden = true;
-    showTab('msg');           // i messaggi si vedono sempre, anche se era aperta la sessione
   }
   function clearFeedback() { feedbackEl.hidden = true; feedbackEl.innerHTML = ''; emptyEl.hidden = false; }
 
@@ -347,7 +337,7 @@
 
   /* Durante l'effetto griglia e pulsanti di gioco sono bloccati (inert). */
   function setInert(on) {
-    gameEl.querySelectorAll('#board-wrap, .btn-row, .link-row').forEach(el => { el.inert = on; });
+    document.querySelectorAll('#board-wrap, .btn-row, .link-row').forEach(el => { el.inert = on; });
   }
 
   function endOpening() {
@@ -517,7 +507,6 @@
   $('#btn-hint').addEventListener('click', giveHint);
   $('#btn-reveal').addEventListener('click', askReveal);
   $('#btn-rules').addEventListener('click', showGeneralRules);
-  $('#btn-cert').addEventListener('click', () => LogicaLab.certificate.open());
   modeBtn.addEventListener('click', () => setMode(mode === 'star' ? 'mark' : 'star'));
 
   // Schema: tocco/clic e tastiera (frecce per muoversi, Invio/Spazio per mettere, S = stella, M = segno)
@@ -543,8 +532,6 @@
   });
 
   // Fascia di destra: schede e pannello della sessione
-  tabMsg.addEventListener('click', () => showTab('msg'));
-  tabSes.addEventListener('click', () => showTab('ses'));
   LogicaLab.session.mountPanel(paneSes);
   document.addEventListener('logicalab:session', updateProgress);
 

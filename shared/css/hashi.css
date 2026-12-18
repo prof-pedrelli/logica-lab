@@ -14,11 +14,6 @@
 
 .status-line { margin: 0; text-align: center; font-weight: 600; color: var(--text-soft); min-height: 1.5em; }
 
-.btn-row { display: grid; gap: .5rem; }
-.btn-row--3 { grid-template-columns: repeat(3, 1fr); }
-.btn-row--2 { grid-template-columns: 1fr 1fr; }
-.btn-row .btn { padding-left: .4rem; padding-right: .4rem; }
-.link-row { text-align: center; }
 .game-col .timer { text-align: center; }
 .progress-note { color: var(--text-soft); font-size: .9rem; margin: 0; flex: 1; }
 

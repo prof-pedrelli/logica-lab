@@ -254,9 +254,25 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 
 /* Pannello a destra */
 .side-panel { position: sticky; top: 1rem; }
-.side-panel .tabs { margin-bottom: 0; }
-.side-panel .tab { flex: 1; padding: .5rem .4rem; font-size: .95rem; }
 .side-panel__new { width: 100%; }
+/* Righe di pulsanti (schema e pannello). Nel pannello a due colonne, ma vanno a capo se il testo è grande. */
+.btn-row { display: grid; gap: .5rem; }
+.btn-row--2 { grid-template-columns: 1fr 1fr; }
+.btn-row--3 { grid-template-columns: repeat(3, 1fr); }
+.btn-row .btn { padding-left: .4rem; padding-right: .4rem; }
+.side-panel .btn-row--2 { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); }
+.link-row { text-align: center; }
+/* Sessione in fondo al pannello: una riga di riepilogo, il resto si apre a richiesta */
+.ses-details { border-top: 1px solid var(--line); padding-top: .25rem; }
+.ses-details > summary {
+  display: flex; align-items: center; gap: .5rem;
+  min-height: 40px; cursor: pointer; list-style: none;
+}
+.ses-details > summary::-webkit-details-marker { display: none; }
+.ses-details > summary::before { content: "\25B8"; flex: none; }   /* ▸ */
+.ses-details[open] > summary::before { content: "\25BE"; }          /* ▾ */
+.ses-details > summary .progress-note { margin: 0; }
+.ses-details[open] > summary { margin-bottom: .5rem; }
 .side-empty { color: var(--text-soft); font-size: .9rem; margin: 0; }
 .side-panel .feedback { box-shadow: none; }
 @media (max-width: 860px) {

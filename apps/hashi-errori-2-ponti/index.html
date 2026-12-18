@@ -46,42 +46,38 @@
                   title="Segna che le isole formano gruppi separati">⛓ Isole non collegate</button>
         </div>
 
-        <!-- Riga 1: utilità (basso impatto) -->
-        <div class="btn-row btn-row--3">
+        <!-- Sotto lo schema: utilità che agiscono sullo schema -->
+        <div class="btn-row btn-row--2">
           <button id="btn-undo" class="btn btn--ghost"><span aria-hidden="true">↶</span> Annulla</button>
           <button id="btn-restart" class="btn btn--ghost"><span aria-hidden="true">↺</span> Ricomincia</button>
-          <button id="btn-hint" class="btn btn--ghost"><span aria-hidden="true">💡</span> Aiuto</button>
         </div>
 
-        <!-- Riga 2: azioni principali -->
-        <div class="btn-row btn-row--2">
-          <button id="btn-check" class="btn btn--outline">Verifica errori</button>
-          <button id="btn-none" class="btn btn--outline">Nessun errore</button>
-        </div>
-
-        <!-- Riga 3: azione da proteggere -->
+        <!-- Azione da proteggere -->
         <div class="link-row">
           <button id="btn-reveal" class="btn--link">Mostra la soluzione</button>
         </div>
 
-        <div class="row">
-          <p id="progress" class="progress-note"></p>
-          <button id="btn-cert" class="btn">Certificato</button>
-        </div>
       </div>
 
-      <!-- Fascia a destra: nuovo schema, messaggi e aiuti -->
-      <aside class="card side-panel stack" aria-label="Messaggi, aiuti e sessione">
-        <button id="btn-new" class="btn side-panel__new"><span aria-hidden="true">↻</span> Nuovo schema</button>
-        <div class="tabs" role="tablist">
-          <button type="button" class="tab" role="tab" id="tab-msg" aria-selected="true">Messaggi e aiuti</button>
-          <button type="button" class="tab" role="tab" id="tab-ses" aria-selected="false">La mia sessione</button>
+      <!-- Fascia a destra: azioni principali, aiuto, messaggi, nuovo schema e sessione -->
+      <aside class="card side-panel stack" aria-label="Azioni, messaggi e sessione">
+        <!-- Azioni principali: a destra, così lo sguardo resta vicino allo schema -->
+        <div class="btn-row btn-row--2">
+          <button id="btn-check" class="btn btn--outline">Verifica errori</button>
+          <button id="btn-none" class="btn btn--outline">Nessun errore</button>
+        </div>
+        <div class="btn-row">
+          <button id="btn-hint" class="btn btn--ghost"><span aria-hidden="true">💡</span> Aiuto</button>
         </div>
         <div id="pane-msg" class="stack">
           <p id="side-empty" class="side-empty">Qui compariranno i messaggi e gli aiuti che chiedi.</p>
           <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
         </div>
-        <div id="pane-ses" hidden></div>
+        <button id="btn-new" class="btn side-panel__new"><span aria-hidden="true">↻</span> Nuovo schema</button>
+        <details class="ses-details">
+          <summary><span id="progress" class="progress-note"></span></summary>
+          <div id="pane-ses"></div>
+        </details>
       </aside>
 
     </section>
