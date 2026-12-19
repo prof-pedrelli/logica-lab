@@ -1,8 +1,8 @@
 'use strict';
 /* Uso: node shared/js/tiles.test.js */
 global.window = global; global.document = undefined;
-require('./tiles.js');
-const T = LogicaLab.tiles;
+require('./tiles-core.js');
+const T = LogicaLab.tilesCore;
 let ko = 0, n = 0;
 function ck(c, m) { n++; if (!c) { ko++; console.log('KO:', m); } }
 const P = (...k) => k.map(x => ({ solved: x !== 'e', helped: x === 'a', level: 'esploratore', fascia: 'base', app: 'x', appTitle: 'X: y' }));
