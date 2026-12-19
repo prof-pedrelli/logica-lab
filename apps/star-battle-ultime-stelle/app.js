@@ -48,6 +48,7 @@
   let finished = false;         // schema già concluso (risolto o rivelato)
   let recorded = false;         // progressi già registrati per questo schema
   let hintStep = 0;
+  let helped = false;           // in questo schema è stato usato «Aiuto» o la soluzione (per il livello suggerito)
   let elapsed = 0;              // secondi passati su questo schema
   let sessionDone = 0;          // schemi conclusi in questa visita
   let mode = 'star';            // cosa mette il tocco: 'star' | 'mark'
@@ -100,7 +101,7 @@
   function saveState() {
     LogicaLab.progress.saveGame(APP_ID, {
       level: levelEl.value, puzzle: puzzle, marks: marks, history: history.slice(-200),
-      finished: finished, recorded: recorded, hintStep: hintStep, elapsed: elapsed
+      finished: finished, recorded: recorded, helped: helped, hintStep: hintStep, elapsed: elapsed
     });
   }
 
@@ -266,7 +267,7 @@
       const r = LogicaLab.progress.record(APP_ID, solved, elapsed, levelEl.value);
       newBest = r.newBest;
       sessionDone++;
-      LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(levelEl.value).name, solved: solved });
+      LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(levelEl.value).name, solved: solved, helped: helped });
     }
     updateProgress();
     updateTimer();
@@ -365,7 +366,7 @@
     marks = new Array(n * n).fill(0);
     history = [];
     finished = false;
-    recorded = false;
+    recorded = false; helped = false;
     resetView();
     elapsed = 0;
     focusIdx = 0;
@@ -388,7 +389,7 @@
     marks = s.marks;
     history = s.history || [];
     finished = !!s.finished;
-    recorded = !!s.recorded;
+    recorded = !!s.recorded; helped = !!s.helped;
     hintStep = s.hintStep || 0;
     elapsed = s.elapsed || 0;
     resetView();
@@ -413,6 +414,7 @@
      Nessuna penalità: chiedere aiuto è una strategia normale. */
   function giveHint() {
     if (finished || revealing) return;
+    helped = true;
     hintStep = Math.min(hintStep + 1, 3);
     const h = StarBattle.hint(puzzle, playerStars(), hintStep);
     view = emptyView();
@@ -449,6 +451,7 @@
 
   function reveal() {
     if (finished) return;
+    helped = true;
     finish(false);
     marks = new Array(puzzle.n * puzzle.n).fill(0);
     puzzle.missing.forEach(i => { marks[i] = 2; });

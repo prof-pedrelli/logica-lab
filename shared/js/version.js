@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.11.1',
+      versione: '1.11.2',
       data: '2026-12-19',
       novita: [
-        'Stiamo preparando le fasce di livello comuni a tutte le app (Base, Intermedio, Avanzato e Maestro): per ora non cambia nulla di visibile.'
+        'Stiamo preparando il livello suggerito: ora ogni schema ricorda in che fascia è stato fatto e se hai usato l\'aiuto. Per ora non cambia nulla di visibile.'
       ],
       storia: [
+        { versione: '1.11.1', data: '2026-12-19', novita: [
+        'Stiamo preparando le fasce di livello comuni a tutte le app (Base, Intermedio, Avanzato e Maestro): per ora non cambia nulla di visibile.'
+        ] },
         { versione: '1.11.0', data: '2026-12-19', novita: [
         'Nella pagina iniziale compare «Le tue sessioni»: vedi tutte le sessioni di questo dispositivo, con lo stato e l\'obiettivo.',
         '«Riprendi» riapre la sessione dove l\'avevi lasciata, e «Attestato» lo trovi per ogni sessione, anche per quelle già concluse.'

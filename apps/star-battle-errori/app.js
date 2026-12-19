@@ -42,6 +42,7 @@
   let finished = false;       // schema già concluso (risolto o rivelato)
   let recorded = false;       // progressi già registrati per questo schema
   let hintStep = 0;
+  let helped = false;         // in questo schema è stato usato «Aiuto» o la soluzione (per il livello suggerito)
   let elapsed = 0;            // secondi passati su questo schema
   let sessionDone = 0;        // schemi conclusi in questa visita
 
@@ -84,7 +85,7 @@
   function saveState() {
     LogicaLab.progress.saveGame(APP_ID, {
       level: levelEl.value, puzzle: puzzle, marked: [...marked], history: history,
-      finished: finished, recorded: recorded, hintStep: hintStep, elapsed: elapsed
+      finished: finished, recorded: recorded, helped: helped, hintStep: hintStep, elapsed: elapsed
     });
   }
 
@@ -198,7 +199,7 @@
       newBest = r.newBest;
       sessionDone++;
       const lvl = LEVELS.find(l => l.id === levelEl.value);
-      LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: lvl ? lvl.name : levelEl.value, solved: solved });
+      LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: lvl ? lvl.name : levelEl.value, solved: solved, helped: helped });
     }
     updateProgress();
     updateTimer();
@@ -292,7 +293,7 @@
     marked = new Set();
     history = [];
     finished = false;
-    recorded = false;
+    recorded = false; helped = false;
     hintStep = 0;
     elapsed = 0;
     clearFeedback();
@@ -313,7 +314,7 @@
     marked = new Set(s.marked || []);
     history = s.history || [];
     finished = !!s.finished;
-    recorded = !!s.recorded;
+    recorded = !!s.recorded; helped = !!s.helped;
     hintStep = s.hintStep || 0;
     elapsed = s.elapsed || 0;
     render();
@@ -367,6 +368,7 @@
 
   function giveHint() {
     if (finished) return;
+    helped = true;
     hintStep = Math.min(hintStep + 1, 3);
     saveState();
 
@@ -417,6 +419,7 @@
 
   function reveal() {
     if (finished) return;
+    helped = true;
     finish(false);
     if (result.valid) {
       setFeedback('info feedback--fine', 'Questo schema era corretto: nessuna regola viene violata.');

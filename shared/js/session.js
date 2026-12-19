@@ -115,11 +115,48 @@ LogicaLab.session = (function () {
     return s;
   }
 
-  /* Registra uno schema concluso. e = { app, appTitle, level, solved } */
+  /* ---------- Fasce di livello (levels.js) ----------
+     Servono per il livello suggerito: la fascia di ogni schema, se c'è stato un aiuto e se la fascia
+     era più alta di quella suggerita («forzata»). Se levels.js non c'è, i campi restano vuoti. */
+  function L() { return LogicaLab.levels || null; }
+  function appDef(id) { return (LogicaLab.apps || []).filter(a => a.id === id)[0] || null; }
+  function fasciaOf(appId, level) {
+    const lv = L(), a = appDef(appId);
+    return lv && a ? lv.fasciaDiLivello(a, String(level || '').toLowerCase()) : null;
+  }
+  function esitiDi(entries, appId, fascia) {
+    return entries.filter(e => e.app === appId && e.fascia === fascia)
+      .map(e => ({ risolto: !!e.solved, senzaAiuti: !e.helped }));
+  }
+  /* La fascia suggerita per un'app, in base agli schemi già fatti in questa sessione: si parte da Base,
+     si sale finché gli ultimi schemi vanno bene, e si scende di una se vanno male. */
+  function fasciaSuggerita(entries, appId) {
+    const lv = L();
+    if (!lv) return null;
+    let f = 'base';
+    for (let i = 0; i < 3; i++) {
+      const sug = lv.suggerimento(f, esitiDi(entries, appId, f));
+      if (sug === 'su' && lv.successiva(f)) f = lv.successiva(f).id;
+      else { if (sug === 'giu' && lv.precedente(f)) f = lv.precedente(f).id; break; }
+    }
+    return f;
+  }
+  function isForced(entries, appId, fascia) {
+    const lv = L();
+    if (!lv || !fascia) return false;
+    const sug = fasciaSuggerita(entries, appId);
+    return !!sug && lv.fascia(fascia).ordine > lv.fascia(sug).ordine;
+  }
+
+  /* Registra uno schema concluso. e = { app, appTitle, level, solved, helped? } */
   function record(e) {
     const s = ensure();
     update(s.id, function (x, db) {
-      x.entries.push({ app: e.app, appTitle: e.appTitle, level: e.level, solved: !!e.solved, at: Date.now() });
+      const fascia = fasciaOf(e.app, e.level);
+      x.entries.push({
+        app: e.app, appTitle: e.appTitle, level: e.level, solved: !!e.solved, at: Date.now(),
+        fascia: fascia, helped: !!e.helped, forced: isForced(x.entries, e.app, fascia)
+      });
       x.lastActive = Date.now();
       db.last = x.id;
     });
@@ -318,7 +355,41 @@ LogicaLab.session = (function () {
   /* L'interfaccia sta in session-ui.js (da caricare prima delle app). */
   function mountPanel(el) { return LogicaLab.sessionUI.mountPanel(el); }
 
-  return { current, record, getName, setName, end, summary, approxText, clockText, mountPanel,
+  /* Il tono dei messaggi: guidata se la sessione ha un obiettivo, libera se è «libera». Non si perde nulla. */
+  function tone(id) {
+    const x = summary(id);
+    return x && x.goal && x.goal.type === 'libera' ? 'libera' : (x ? 'guidata' : 'libera');
+  }
+
+  /* Dove sei in un'app, in questa sessione (o in quella indicata):
+     { fascia (dell'ultimo schema), suggerita, suggerimento ('su' | 'giu' | null), esiti, forzato (ultimo schema) } */
+  function levelInfo(appId, id) {
+    const lv = L();
+    const db = readDb();
+    const x = id ? find(db, id) : current();
+    const entries = x ? x.entries.filter(e => e.app === appId) : [];
+    const ultimo = entries.length ? entries[entries.length - 1] : null;
+    const fascia = ultimo ? ultimo.fascia || null : null;
+    const esiti = fascia ? esitiDi(entries, appId, fascia) : [];
+    return {
+      fascia: fascia,
+      suggerita: lv ? fasciaSuggerita(entries, appId) : null,
+      suggerimento: lv && fascia ? lv.suggerimento(fascia, esiti) : null,
+      esiti: esiti,
+      forzato: !!(ultimo && ultimo.forced)
+    };
+  }
+
+  /* Prima di iniziare uno schema: scegliere questo livello sarebbe «forzare»? { fascia, suggerita, forzato } */
+  function levelCheck(appId, levelName, id) {
+    const db = readDb();
+    const x = id ? find(db, id) : current();
+    const entries = x ? x.entries.filter(e => e.app === appId) : [];
+    const fascia = fasciaOf(appId, levelName);
+    return { fascia: fascia, suggerita: fasciaSuggerita(entries, appId), forzato: isForced(entries, appId, fascia) };
+  }
+
+  return { levelInfo, levelCheck, tone, current, record, getName, setName, end, summary, approxText, clockText, mountPanel,
            start, switchTo, conclude, remove, markCertDownloaded, list,
            setDetails, rename, markGoalSeen, goalStatus };
 })();

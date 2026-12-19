@@ -63,6 +63,7 @@ LogicaLab.hashiApp = (function () {
     let finished = false;       // schema già concluso (risolto o rivelato)
     let recorded = false;       // progressi già registrati per questo schema
     let hintStep = 0, hintFor = null;
+    let helped = false;         // in questo schema è stato usato «Aiuto» o la soluzione (per il livello suggerito)
     let elapsed = 0;            // secondi passati su questo schema
     let sessionDone = 0;        // schemi conclusi in questa visita
     let ladder = {};            // passo raggiunto in ogni livello (0 = primo)
@@ -123,7 +124,7 @@ LogicaLab.hashiApp = (function () {
     function saveState() {
       LogicaLab.progress.saveGame(APP_ID, {
         level: levelEl.value, puzzle: puzzle, marks: [...marks], history: history,
-        finished: finished, recorded: recorded, hintStep: hintStep, hintFor: hintFor,
+        finished: finished, recorded: recorded, helped: helped, hintStep: hintStep, hintFor: hintFor,
         elapsed: elapsed, ladder: ladder
       });
     }
@@ -338,7 +339,7 @@ LogicaLab.hashiApp = (function () {
         const r = LogicaLab.progress.record(APP_ID, solved, elapsed, bucketOf());
         newBest = r.newBest;
         sessionDone++;
-        LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(puzzle.level).name, solved: solved });
+        LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(puzzle.level).name, solved: solved, helped: helped });
       }
       updateProgress();
       updateTimer();
@@ -435,7 +436,7 @@ LogicaLab.hashiApp = (function () {
       marks = new Set();
       history = [];
       finished = false;
-      recorded = false;
+      recorded = false; helped = false;
       hintStep = 0; hintFor = null;
       elapsed = 0;
       clearFeedback();
@@ -457,7 +458,7 @@ LogicaLab.hashiApp = (function () {
       marks = new Set(s.marks || []);
       history = s.history || [];
       finished = !!s.finished;
-      recorded = !!s.recorded;
+      recorded = !!s.recorded; helped = !!s.helped;
       hintStep = s.hintStep || 0;
       hintFor = s.hintFor || null;
       elapsed = s.elapsed || 0;
@@ -511,6 +512,7 @@ LogicaLab.hashiApp = (function () {
        Nessuna penalità: chiedere aiuto è una strategia normale. Quando il tema dell'aiuto cambia, si riparte dal primo. */
     function giveHint() {
       if (finished) return;
+      helped = true;
       const probe = Hashi.hint(puzzle, [...marks], 1);
       if (probe.id !== hintFor) { hintFor = probe.id; hintStep = 0; }
       hintStep = Math.min(hintStep + 1, 3);
@@ -547,6 +549,7 @@ LogicaLab.hashiApp = (function () {
 
     function reveal() {
       if (finished) return;
+      helped = true;
       finish(false);
       clearHinted();
       saveState();

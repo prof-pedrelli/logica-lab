@@ -26,6 +26,7 @@ function scheda(local) {
   };
   ctx.window = ctx;
   vm.createContext(ctx);
+  ['apps.js', 'levels.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), ctx, { filename: f }));
   vm.runInContext(codice, ctx, { filename: 'session.js' });
   return ctx.LogicaLab.session;
 }
@@ -174,6 +175,50 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(S.summary(id).lastApp === '', 'senza schemi nessuna app');
   rec(S, 'hashi', true);
   ok(S.summary(id).lastApp === 'hashi', 'ultima app registrata');
+}
+
+/* 12. Fascia, aiuto e livello forzato registrati per ogni schema */
+{
+  const S = scheda(new Store());
+  const r = (level, solved, helped) => S.record({ app: 'hashi-errori', appTitle: 'Hashi', level, solved, helped });
+  ok(S.levelCheck('hashi-errori', 'Esploratore').forzato === false, 'a inizio sessione Base non è forzato');
+  ok(S.levelCheck('hashi-errori', 'Esperto').forzato === true && S.levelCheck('hashi-errori', 'Esperto').suggerita === 'base', 'a inizio sessione Avanzato è forzato (suggerito Base)');
+  r('Esperto', true, false);
+  S.setName('Anna');
+  const e0 = S.summary().total;
+  ok(e0 === 1, 'schema registrato');
+  const ls = JSON.parse(JSON.stringify(S.levelInfo('hashi-errori')));
+  ok(ls.fascia === 'avanzato' && ls.forzato === true, 'fascia Avanzato, forzata');
+  r('Esploratore', true, false); r('Esploratore', true, true); r('Esploratore', true, false);
+  r('Esploratore', true, false); r('Esploratore', true, false);
+  let li = S.levelInfo('hashi-errori');
+  ok(li.fascia === 'base' && li.suggerimento === 'su' && li.suggerita === 'intermedio', '4 su 5 senza aiuti: suggerito Intermedio');
+  ok(li.esiti.length === 5 && li.esiti.filter(x => !x.senzaAiuti).length === 1, 'esiti di Base: 5 schemi, 1 con aiuto');
+  ok(S.levelCheck('hashi-errori', 'Avventuriero').forzato === false, 'Intermedio ora non è più forzato');
+  ok(S.levelCheck('hashi-errori', 'Esperto').forzato === true, 'Avanzato resta forzato');
+  r('Avventuriero', false, true); r('Avventuriero', false, false); r('Avventuriero', false, false);
+  r('Avventuriero', false, false); r('Avventuriero', true, true);
+  li = S.levelInfo('hashi-errori');
+  ok(li.fascia === 'intermedio' && li.suggerimento === 'giu', 'meno di 2 risolti su 5: suggerito un livello più facile');
+  ok(S.levelCheck('hashi-errori', 'Esperto').suggerita === 'base', 'la fascia suggerita scende a Base');
+  ok(S.levelInfo('altra-app').fascia === null && S.levelInfo('altra-app').suggerita === 'base', 'app mai giocata: nessuna fascia');
+}
+
+/* 13. Tono dei messaggi, e vecchie sessioni senza i campi nuovi */
+{
+  const S = scheda(new Store());
+  const id = S.start({ name: 'Anna', goal: { type: 'schemi', n: 3 } });
+  ok(S.tone(id) === 'guidata', 'con un obiettivo il tono è guidata');
+  S.setDetails(id, { goal: { type: 'libera' } });
+  ok(S.tone(id) === 'libera', 'passando a libera il tono cambia');
+  rec(S, 'hashi-errori', true);
+  ok(S.summary(id).total === 1 && S.summary(id).solved === 1, 'passando a libera non si perde nulla');
+  const local = new Store();
+  local.setItem('logicalab.sessions.v2', JSON.stringify({ last: 'v', sessions: [{ id: 'v', name: 'Vecchia', title: '', goal: { type: 'libera' }, startedAt: clock.now, lastActive: clock.now, activeMs: 0, concludedAt: null, entries: [{ app: 'hashi-errori', appTitle: 'H', level: 'Esploratore', solved: true, at: clock.now }] }] }));
+  const V = scheda(local);
+  V.switchTo('v');
+  const info = V.levelInfo('hashi-errori', 'v');
+  ok(info.fascia === null && info.forzato === false && V.summary('v').total === 1, 'sessione vecchia senza campi nuovi: nessun errore');
 }
 
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
