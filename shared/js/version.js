@@ -14,13 +14,18 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.14.0',
+      versione: '1.15.0',
       data: '2026-12-19',
       novita: [
-        'Nuovo livello Maestro in tutte le app: schemi più grandi e più impegnativi, con un Traguardo tutto suo.',
-        'Maestro si apre con un patto: aver portato a termine una sessione con un obiettivo, aver risolto qualche schema di livello Avanzato e scegliere un obiettivo per la sessione in corso. Se manca qualcosa, un messaggio ti dice che cosa.'
+        'Sopra lo schema compare il percorso della sessione: una fila di tessere, una per ogni schema. Si riempiono man mano e ti fanno vedere quanto hai fatto e quanto resta.',
+        'Una tessera piena con ✓ è uno schema risolto; con un puntino è uno schema esaminato o risolto con un aiuto. Toccandola scopri in che livello l\'hai fatto.',
+        'Se non hai scelto un obiettivo, la fila continua finché vuoi.'
       ],
       storia: [
+        { versione: '1.14.0', data: '2026-12-19', novita: [
+        'Nuovo livello Maestro in tutte le app: schemi più grandi e più impegnativi, con un Traguardo tutto suo.',
+        'Maestro si apre con un patto: aver portato a termine una sessione con un obiettivo, aver risolto qualche schema di livello Avanzato e scegliere un obiettivo per la sessione in corso. Se manca qualcosa, un messaggio ti dice che cosa.'
+        ] },
         { versione: '1.13.0', data: '2026-12-19', novita: [
         'L\'attestato ora si chiama «Resoconto di allenamento»: racconta che cosa hai fatto in una sessione.',
         'Nuovi Traguardi: quando in un livello di un\'app risolvi con sicurezza e senza aiuti la maggior parte degli ultimi schemi, ottieni il Traguardo di quella fascia (Base, Intermedio o Avanzato) e lo puoi scaricare.',

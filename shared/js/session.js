@@ -297,7 +297,8 @@ LogicaLab.session = (function () {
       activeMs: s.activeMs,
       total: s.entries.length, solved: s.entries.filter(e => e.solved).length,
       apps: apps, single: apps.length === 1 ? apps[0] : null,
-      lastApp: s.entries.length ? s.entries[s.entries.length - 1].app : ''
+      lastApp: s.entries.length ? s.entries[s.entries.length - 1].app : '',
+      path: s.entries.map(e => ({ app: e.app, appTitle: e.appTitle, level: e.level, fascia: e.fascia || '', solved: !!e.solved, helped: !!e.helped }))
     };
   }
 
