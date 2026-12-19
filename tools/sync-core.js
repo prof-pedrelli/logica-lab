@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const NUCLEO = ['levels.js', 'messages.js', 'tiles-core.js'];   // solo logica: niente pagina, niente salvataggio
+const NUCLEO = ['levels.js', 'messages.js', 'tiles-core.js', 'session.js'];   // solo logica: niente interfaccia
 const args = process.argv.slice(2);
 const check = args.includes('--check');
 const dest = path.resolve(args.filter(a => a !== '--check')[0] || path.join(__dirname, '..', '..', 'circuiti'));

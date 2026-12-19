@@ -108,4 +108,4 @@ Una nuova app: oltre alla voce in `apps.js`, aggiungi la sua scheda in `version.
 
 ## Nucleo comune con le altre suite
 
-`levels.js`, `messages.js` e `tiles-core.js` contengono solo logica (nessuna pagina, nessun salvataggio) e sono il **nucleo comune**: l'origine è qui. Per portarli in `circuiti` (cartella accanto a questa) si usa `node tools/sync-core.js`, che li copia in `circuiti/shared/core/` con l'intestazione «non modificare qui»; `node tools/sync-core.js --check` verifica che le copie siano uguali. Nelle altre suite il nucleo non si modifica a mano.
+`levels.js`, `messages.js`, `tiles-core.js` e `session.js` contengono solo logica (niente interfaccia; `session.js` salva in `localStorage` e si aspetta che la suite definisca `LogicaLab.apps` e `LogicaLab.sessionUI`) e sono il **nucleo comune**: l'origine è qui. Per portarli in `circuiti` (cartella accanto a questa) si usa `node tools/sync-core.js`, che li copia in `circuiti/shared/core/` con l'intestazione «non modificare qui»; `node tools/sync-core.js --check` verifica che le copie siano uguali. Nelle altre suite il nucleo non si modifica a mano.
