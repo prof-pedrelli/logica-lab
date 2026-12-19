@@ -73,7 +73,10 @@ LogicaLab.certificate = (function () {
     ctx.beginPath(); ctx.moveTo(400, 680); ctx.lineTo(W - 400, 680); ctx.stroke();
 
     const sum = data.summary;
-    bodyLines(sum).forEach((line, i) => centered(ctx, line, 780 + i * 62, 46, '400', '#1f2430', 1350));
+    const title = sum && sum.title ? sum.title.trim() : '';
+    if (title) centered(ctx, '«' + title + '»', 735, 38, '400', '#5a6275', 1200);
+    const dy = title ? 30 : 0;
+    bodyLines(sum).forEach((line, i) => centered(ctx, line, 780 + dy + i * 62, 46, '400', '#1f2430', 1350));
 
     centered(ctx, '★  ★  ★', 1085, 50, '400', '#b26a00', 600);
     centered(ctx, (sum ? 'Sessione del ' + dateText(sum.startedAt) : dateText(Date.now())), 1140, 36, '400', '#5a6275', 900);
@@ -129,11 +132,16 @@ LogicaLab.certificate = (function () {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
-  /* ---------- Finestra con anteprima ed esportazione ---------- */
+  /* ---------- Finestra con anteprima ed esportazione ----------
+     data = { id?, ending? }: id = la sessione (default: quella di questa scheda);
+     ending = con i pulsanti per concludere. Concludere non cancella: la sessione resta 4 ore. */
   function open(data) {
     const opts = data || {};
     const S = LogicaLab.session;
-    const info = { name: S.getName(), summary: S.summary() };
+    const cur = S.summary();
+    const id = opts.id || (cur ? cur.id : null);
+    const sum = () => (id ? S.summary(id) : S.summary());
+    const info = { name: id ? (sum() || {}).name || '' : S.getName(), summary: sum() };
 
     const wrap = document.createElement('div');
     wrap.className = 'stack';
@@ -164,23 +172,41 @@ LogicaLab.certificate = (function () {
     wrap.append(field, canvas, row);
 
     let dlg;
-    if (opts.ending) {
-      // Chiusura della sessione: dopo questo passaggio nome e riepilogo si azzerano.
+    let refreshEnd = function () {};
+    const s0 = sum();
+    if (opts.ending && s0) {
+      // Concludere non cancella subito: la sessione e l'attestato restano disponibili per 4 ore.
       const endNote = document.createElement('p');
       endNote.className = 'field__help';
-      endNote.textContent = 'Scarica l\'attestato prima di concludere: poi la sessione si azzera e il prossimo che usa il computer parte da zero.';
       const bEnd = document.createElement('button');
-      bEnd.type = 'button'; bEnd.className = 'btn'; bEnd.textContent = 'Concludi la sessione';
-      bEnd.addEventListener('click', () => { S.end(); dlg.close(); });
+      bEnd.type = 'button';
+      bEnd.addEventListener('click', () => { S.conclude(id); dlg.close(); });
+      refreshEnd = function () {
+        const s = sum();
+        const done = s && s.certDownloaded;
+        endNote.textContent = done
+          ? 'Hai scaricato l\'attestato: puoi concludere la sessione.'
+          : 'Non hai ancora scaricato l\'attestato. Dopo la conclusione resta disponibile per 4 ore, fino alle ' +
+            S.clockText(Date.now() + 4 * 60 * 60 * 1000) + '; poi la sessione si cancella.';
+        bEnd.textContent = done ? 'Concludi la sessione' : 'Concludi senza scaricare';
+        bEnd.className = done ? 'btn btn--primary' : 'btn';
+      };
       wrap.append(endNote, bEnd);
+    } else if (s0 && s0.status === 'conclusa') {
+      const note = document.createElement('p');
+      note.className = 'field__help';
+      note.textContent = 'Sessione conclusa: l\'attestato resta disponibile fino alle ' + S.clockText(s0.expiresAt) + '.';
+      wrap.append(note);
     }
 
-    function redraw() { info.name = input.value; info.summary = S.summary(); draw(canvas, info); }
-    input.addEventListener('input', () => { S.setName(input.value); redraw(); });
-    bPng.addEventListener('click', () => canvas.toBlob(b => download(b, 'certificato-logica-lab.png'), 'image/png'));
-    bPdf.addEventListener('click', () => download(canvasToPdfBlob(canvas), 'certificato-logica-lab.pdf'));
+    function redraw() { info.name = input.value; info.summary = sum(); draw(canvas, info); }
+    input.addEventListener('input', () => { if (id) S.rename(id, input.value); else S.setName(input.value); redraw(); });
+    function scaricato() { if (id) S.markCertDownloaded(id); refreshEnd(); }
+    bPng.addEventListener('click', () => { canvas.toBlob(b => download(b, 'certificato-logica-lab.png'), 'image/png'); scaricato(); });
+    bPdf.addEventListener('click', () => { download(canvasToPdfBlob(canvas), 'certificato-logica-lab.pdf'); scaricato(); });
 
     dlg = LogicaLab.ui.dialog('Il tuo certificato', wrap, { wide: true });
+    refreshEnd();
     redraw();
   }
 

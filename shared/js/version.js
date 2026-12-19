@@ -14,12 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.9.1',
+      versione: '1.10.0',
       data: '2026-12-19',
       novita: [
-        'Stiamo preparando le sessioni di allenamento multiple: per ora non cambia nulla di visibile, e quella che avevi aperta continua a funzionare.'
+        'Puoi iniziare una sessione di allenamento scegliendo un nome, un titolo e un obiettivo: un numero di schemi, circa un certo numero di minuti, oppure allenamento libero.',
+        'Quando raggiungi l\'obiettivo compare un messaggio con il pulsante per scaricare l\'attestato. Il titolo e l\'obiettivo si scrivono anche sull\'attestato.',
+        'Se concludi la sessione l\'attestato non si perde: resta disponibile per 4 ore. Nel pannello vedi anche le altre sessioni aperte sul dispositivo e puoi riprenderle.'
       ],
       storia: [
+        { versione: '1.9.1', data: '2026-12-19', novita: [
+        'Stiamo preparando le sessioni di allenamento multiple: per ora non cambia nulla di visibile, e quella che avevi aperta continua a funzionare.'
+        ] },
         { versione: '1.9.0', data: '2026-12-18', novita: [
         'I pulsanti principali («Verifica errori», «Nessun errore» e «Aiuto») ora sono nel pannello a destra, vicino ai messaggi: lo sguardo resta accanto allo schema.',
         'La sessione è in fondo al pannello: una riga con quanti schemi hai risolto, e un tocco per vedere i dettagli e l\'attestato.'
@@ -65,10 +70,11 @@ LogicaLab.version = (function () {
     },
     apps: {
       'star-battle-errori': {
-        versione: '1.6.0',
-        data: '2026-12-18',
-        novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'],
+        versione: '1.7.0',
+        data: '2026-12-19',
+        novita: ['Sessioni di allenamento: puoi scegliere un titolo e un obiettivo (schemi o minuti) e concludere la sessione senza perdere l\'attestato.'],
         storia: [
+          { versione: '1.6.0', data: '2026-12-18', novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'] },
           { versione: '1.5.0', data: '2026-12-18', novita: ['Lo schema è subito in alto; livello e indicazioni stanno sotto. Il riquadro delle regole è più basso.'] },
           { versione: '1.4.0', data: '2026-12-18', novita: ['Compare il pulsante «Prossimo schema» sotto il messaggio di fine schema; «Verifica errori» e «Nessun errore» hanno lo stesso aspetto.'] },
           { versione: '1.3.0', data: '2026-12-18', novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'] },
@@ -81,10 +87,11 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.5.0',
-        data: '2026-12-18',
-        novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'],
+        versione: '1.6.0',
+        data: '2026-12-19',
+        novita: ['Sessioni di allenamento: puoi scegliere un titolo e un obiettivo (schemi o minuti) e concludere la sessione senza perdere l\'attestato.'],
         storia: [
+          { versione: '1.5.0', data: '2026-12-18', novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'] },
           { versione: '1.4.0', data: '2026-12-18', novita: ['Lo schema è subito in alto; livello e indicazioni stanno sotto. Il riquadro delle regole è più basso.'] },
           { versione: '1.3.0', data: '2026-12-18', novita: ['Compare il pulsante «Prossimo schema» sotto il messaggio di fine schema; «Verifica errori» e «Nessun errore» hanno lo stesso aspetto.'] },
           { versione: '1.2.0', data: '2026-12-18', novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'] },
@@ -99,10 +106,11 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.4.0',
-        data: '2026-12-18',
-        novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'],
+        versione: '1.5.0',
+        data: '2026-12-19',
+        novita: ['Sessioni di allenamento: puoi scegliere un titolo e un obiettivo (schemi o minuti) e concludere la sessione senza perdere l\'attestato.'],
         storia: [
+          { versione: '1.4.0', data: '2026-12-18', novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'] },
           { versione: '1.3.0', data: '2026-12-18', novita: ['Lo schema è subito in alto; livello e indicazioni stanno sotto. Il riquadro delle regole è più basso.'] },
           { versione: '1.2.0', data: '2026-12-18', novita: ['Compare il pulsante «Prossimo schema» sotto il messaggio di fine schema; «Verifica errori» e «Nessun errore» hanno lo stesso aspetto.'] },
           { versione: '1.1.0', data: '2026-12-18', novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'] },
@@ -113,10 +121,11 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-ultime-stelle': {
-        versione: '1.6.0',
-        data: '2026-12-18',
-        novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'],
+        versione: '1.7.0',
+        data: '2026-12-19',
+        novita: ['Sessioni di allenamento: puoi scegliere un titolo e un obiettivo (schemi o minuti) e concludere la sessione senza perdere l\'attestato.'],
         storia: [
+          { versione: '1.6.0', data: '2026-12-18', novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'] },
           { versione: '1.5.0', data: '2026-12-18', novita: ['Lo schema è subito in alto; livello e indicazioni stanno sotto. Il riquadro delle regole è più basso.'] },
           { versione: '1.4.0', data: '2026-12-18', novita: ['Compare il pulsante «Prossimo schema» sotto il messaggio di fine schema.'] },
           { versione: '1.3.0', data: '2026-12-18', novita: ['Schema più grande su computer e tablet; le regole si possono chiudere e su telefono il messaggio dopo la verifica si vede subito.'] },

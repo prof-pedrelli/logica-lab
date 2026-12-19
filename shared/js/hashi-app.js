@@ -89,15 +89,8 @@ LogicaLab.hashiApp = (function () {
     }
     function clearFeedback() { feedbackEl.hidden = true; feedbackEl.innerHTML = ''; emptyEl.hidden = false; }
 
-    /* Il riepilogo sotto la griglia riguarda la sessione in corso, non tutto il dispositivo
-       (su un computer condiviso i totali di tutti si mescolerebbero). */
-    function updateProgress() {
-      const s = LogicaLab.session.summary();
-      $('#progress').textContent = !s || s.total === 0
-        ? 'Quando concludi uno schema, qui vedrai quanti ne hai risolti.'
-        : 'In questa sessione: ' + s.solved + (s.solved === 1 ? ' risolto' : ' risolti') + ' su ' + s.total +
-          (s.total === 1 ? ' esaminato.' : ' esaminati.');
-    }
+    /* Riga di riepilogo della sessione (nel pannello a destra): vedi session-ui.js. */
+    function updateProgress() { LogicaLab.sessionUI.renderLine($('#progress')); }
 
     function fmtTime(s) {
       return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');

@@ -138,5 +138,34 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(true, 'remove() senza sessione non fa danni');
 }
 
+/* 9. Titolo, obiettivo e nome si possono cambiare; l'obiettivo si controlla con goalStatus */
+{
+  const S = scheda(new Store());
+  const id = S.start({ name: 'Anna', title: 'Hashi', goal: { type: 'schemi', n: 2 } });
+  ok(S.goalStatus(S.summary()).text === '0 di 2 schemi' && !S.goalStatus(S.summary()).reached, 'obiettivo a schemi: 0 di 2');
+  rec(S, 'hashi', true); rec(S, 'hashi', false);
+  const g = S.goalStatus(S.summary());
+  ok(g.reached && g.text === '2 di 2 schemi', 'obiettivo a schemi raggiunto');
+  S.markGoalSeen(id);
+  ok(S.summary().goalSeen === true, 'messaggio dell\'obiettivo già mostrato');
+  S.setDetails(id, { title: 'Star Battle', goal: { type: 'minuti', n: 20 } });
+  const r = S.summary();
+  ok(r.title === 'Star Battle' && r.goal.type === 'minuti' && r.goalSeen === false, 'cambiare l\'obiettivo lo rimette da raggiungere');
+  ok(S.goalStatus(r).text === 'circa 0 di 20 minuti', 'obiettivo a minuti');
+  S.rename(id, 'Anna R.');
+  ok(S.summary().name === 'Anna R.' && S.getName() === 'Anna R.', 'rename');
+  ok(S.goalStatus({ goal: { type: 'libera' } }).text === '' && S.goalStatus(null).reached === false, 'allenamento libero: nessun obiettivo');
+}
+
+/* 10. Concludere azzera il nome in memoria: il prossimo studente non lo trova già scritto */
+{
+  const S = scheda(new Store());
+  S.start({ name: 'Anna' });
+  S.conclude();
+  ok(S.getName() === '', 'dopo la conclusione il nome non resta');
+  const id2 = S.start({});
+  ok(S.summary(id2).name === '', 'la sessione successiva parte senza nome');
+}
+
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);

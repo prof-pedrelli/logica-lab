@@ -347,7 +347,25 @@ details.rules-panel li + li { margin-top: 0; }
   background: var(--surface); color: var(--text);
 }
 .timer { font-variant-numeric: tabular-nums; color: var(--text-soft); }
-/* Pannello "La mia sessione" (shared/js/session.js) */
+/* Riquadro delle sessioni in cima alla pagina e finestra «Inizia una sessione» (shared/js/session-ui.js) */
+.session-banner {
+  grid-column: 1 / -1;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem;
+  padding: .6rem 1rem; border-left: 6px solid var(--brand);
+}
+.session-banner[hidden] { display: none; }
+.session-banner__text { flex: 1 1 18rem; margin: 0; }
+.goal-options { border: 0; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.goal-options legend { font-weight: 600; padding: 0; margin-bottom: .25rem; }
+.goal-option { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.goal-number { width: 5.5rem; }
+.ses-title { margin: 0; font-size: 1.05rem; }
+.ses-others { list-style: none; padding-left: 0; }
+.ses-others li { padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.ses-others li:last-child { border-bottom: 0; padding-bottom: 0; }
+.ses-others__row { margin-top: .4rem; }
+
+/* Pannello "La mia sessione" (shared/js/session-ui.js) */
 .ses-meta { margin: 0; color: var(--text-soft); font-size: .9rem; }
 .ses-note { margin: 0; color: var(--text-soft); font-size: .85rem; }
 .ses-list { margin: 0; padding-left: 1.1rem; }

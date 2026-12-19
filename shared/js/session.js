@@ -29,7 +29,7 @@ LogicaLab.session = (function () {
       id: now + '-' + Math.random().toString(36).slice(2, 6),
       name: '', title: '', goal: { type: 'libera' },
       startedAt: now, lastActive: now, activeMs: 0, entries: [],
-      concludedAt: null, certDownloaded: false
+      concludedAt: null, certDownloaded: false, goalSeen: false
     }, fields);
   }
 
@@ -168,7 +168,7 @@ LogicaLab.session = (function () {
   function conclude(id) {
     id = id || (current() || {}).id;
     const s = id && update(id, function (x) { x.concludedAt = Date.now(); x.lastActive = Date.now(); });
-    if (s && tabId() === id) setTab(null);
+    if (s && tabId() === id) { setTab(null); mem.name = ''; mem.activeMs = 0; mem.firstAt = null; }
     notify();
     return !!s;
   }
@@ -197,6 +197,43 @@ LogicaLab.session = (function () {
     notify();
   }
 
+  /* Cambia nome, titolo e/o obiettivo di una sessione. f = { name?, title?, goal? }. Cambiare l'obiettivo lo rimette «da raggiungere». */
+  function setDetails(id, f) {
+    if (!id) return false;
+    const s = update(id, function (x) {
+      if (typeof f.name === 'string') x.name = f.name;
+      if (typeof f.title === 'string') x.title = f.title;
+      if (f.goal && f.goal.type) { x.goal = { type: f.goal.type, n: f.goal.n }; x.goalSeen = false; }
+    });
+    if (s && typeof f.name === 'string' && tabId() === id) mem.name = f.name;
+    notify();
+    return !!s;
+  }
+  function rename(id, name) { return setDetails(id, { name: name }); }
+
+  /* Segna che il messaggio «obiettivo raggiunto» è già stato mostrato. */
+  function markGoalSeen(id) {
+    id = id || (current() || {}).id;
+    if (id) update(id, x => { x.goalSeen = true; });
+    notify();
+  }
+
+  /* Com'è messo l'obiettivo: { type, n, current, reached, text } (text vuoto se l'allenamento è libero). */
+  function goalStatus(sum) {
+    const g = (sum && sum.goal) || { type: 'libera' };
+    if (g.type === 'schemi' && g.n > 0) {
+      const cur = sum.total;
+      return { type: g.type, n: g.n, current: cur, reached: cur >= g.n,
+               text: Math.min(cur, g.n) + ' di ' + g.n + (g.n === 1 ? ' schema' : ' schemi') };
+    }
+    if (g.type === 'minuti' && g.n > 0) {
+      const cur = Math.floor(sum.activeMs / 60000);
+      return { type: g.type, n: g.n, current: cur, reached: cur >= g.n,
+               text: 'circa ' + Math.min(cur, g.n) + ' di ' + g.n + ' minuti' };
+    }
+    return { type: 'libera', n: 0, current: 0, reached: false, text: '' };
+  }
+
   /* ---------- Riepiloghi ---------- */
   function summarize(s) {
     const byApp = {};
@@ -210,7 +247,7 @@ LogicaLab.session = (function () {
     return {
       id: s.id, name: s.name, title: s.title, goal: s.goal,
       status: status(s), startedAt: s.startedAt, lastActive: s.lastActive,
-      concludedAt: s.concludedAt, expiresAt: s.lastActive + KEEP_MS, certDownloaded: !!s.certDownloaded,
+      concludedAt: s.concludedAt, expiresAt: s.lastActive + KEEP_MS, certDownloaded: !!s.certDownloaded, goalSeen: !!s.goalSeen,
       activeMs: s.activeMs,
       total: s.entries.length, solved: s.entries.filter(e => e.solved).length,
       apps: apps, single: apps.length === 1 ? apps[0] : null
@@ -276,74 +313,11 @@ LogicaLab.session = (function () {
     else { mem.activeMs += TICK_MS; }
   }, TICK_MS);
 
-  /* ---------- Pannello "La mia sessione" (si monta in un contenitore) ---------- */
-  function mountPanel(el) {
-    el.classList.add('stack');
-
-    const field = document.createElement('div');
-    field.className = 'field';
-    const label = document.createElement('label');
-    label.htmlFor = 'ses-name';
-    label.textContent = 'Il tuo nome';
-    const input = document.createElement('input');
-    input.type = 'text'; input.id = 'ses-name'; input.className = 'text-input'; input.maxLength = 40;
-    input.addEventListener('input', () => setName(input.value));
-    field.append(label, input);
-
-    const meta = document.createElement('p');
-    meta.className = 'ses-meta';
-    const empty = document.createElement('p');
-    empty.className = 'ses-note';
-    empty.textContent = 'Quando concludi uno schema, qui vedrai il riepilogo della tua sessione.';
-    const list = document.createElement('ul');
-    list.className = 'ses-list';
-
-    const row = document.createElement('div');
-    row.className = 'row';
-    const bView = document.createElement('button');
-    bView.type = 'button'; bView.className = 'btn'; bView.textContent = 'Vedi l\'attestato';
-    bView.addEventListener('click', () => LogicaLab.certificate.open());
-    const bEnd = document.createElement('button');
-    bEnd.type = 'button'; bEnd.className = 'btn'; bEnd.textContent = 'Concludi sessione';
-    bEnd.addEventListener('click', () => LogicaLab.certificate.open({ ending: true }));
-    row.append(bView, bEnd);
-
-    const note = document.createElement('p');
-    note.className = 'ses-note';
-    note.textContent = 'Se più persone usano questo computer, concludi la sessione prima di lasciare il posto.';
-
-    el.append(field, meta, empty, list, row, note);
-
-    function render() {
-      const s = summary();
-      if (document.activeElement !== input) input.value = getName();
-      empty.hidden = !!(s && s.total > 0);
-      meta.hidden = !s;
-      list.innerHTML = '';
-      if (!s) return;
-      let t = 'Iniziata alle ' + clockText(s.startedAt);
-      if (LogicaLab.settings && LogicaLab.settings.getGlobal('showTimer')) {
-        t += ' · tempo di esercizio: ' + approxText(s.activeMs);
-      }
-      meta.textContent = t;
-      s.apps.forEach(a => {
-        const li = document.createElement('li');
-        li.textContent = a.title + ': ' + a.tried + (a.tried === 1 ? ' schema esaminato' : ' schemi esaminati') +
-                         ', ' + a.solved + (a.solved === 1 ? ' risolto' : ' risolti');
-        const lv = document.createElement('div');
-        lv.className = 'ses-note';
-        lv.textContent = Object.keys(a.levels).map(k => k + ' ' + a.levels[k]).join(' · ');
-        li.appendChild(lv);
-        list.appendChild(li);
-      });
-    }
-
-    document.addEventListener('logicalab:session', render);
-    document.addEventListener('logicalab:settings', e => { if (e.detail.id === 'showTimer') render(); });
-    setInterval(render, 30000);          // aggiorna il tempo ogni tanto
-    render();
-  }
+  /* ---------- Pannello «La mia sessione» ---------- */
+  /* L'interfaccia sta in session-ui.js (da caricare prima delle app). */
+  function mountPanel(el) { return LogicaLab.sessionUI.mountPanel(el); }
 
   return { current, record, getName, setName, end, summary, approxText, clockText, mountPanel,
-           start, switchTo, conclude, remove, markCertDownloaded, list };
+           start, switchTo, conclude, remove, markCertDownloaded, list,
+           setDetails, rename, markGoalSeen, goalStatus };
 })();
