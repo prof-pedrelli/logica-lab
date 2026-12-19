@@ -1,0 +1,142 @@
+/* Controlli sulle sessioni: node shared/js/session.test.js
+   Simula due schede del browser (stesso localStorage, sessionStorage diverso) e l'orologio. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const MIN = 60 * 1000, ORA = 60 * MIN;
+const clock = { now: Date.UTC(2026, 11, 19, 8, 0, 0) };
+class FakeDate extends Date { static now() { return clock.now; } }
+
+class Store {
+  constructor() { this.m = {}; }
+  getItem(k) { return Object.prototype.hasOwnProperty.call(this.m, k) ? this.m[k] : null; }
+  setItem(k, v) { this.m[k] = String(v); }
+  removeItem(k) { delete this.m[k]; }
+}
+
+const codice = fs.readFileSync(path.join(__dirname, 'session.js'), 'utf8');
+function scheda(local) {
+  const ctx = {
+    document: { addEventListener() {}, dispatchEvent() {}, hidden: false },
+    CustomEvent: class { constructor(n) { this.type = n; } },
+    localStorage: local, sessionStorage: new Store(),
+    setInterval() {}, addEventListener() {}, Date: FakeDate
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(codice, ctx, { filename: 'session.js' });
+  return ctx.LogicaLab.session;
+}
+
+let errori = 0, prove = 0;
+function ok(cond, msg) { prove++; if (!cond) { errori++; console.log('✗ ' + msg); } }
+const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esploratore', solved });
+
+/* 1. Un schema concluso fa partire la sessione; riepilogo e nome */
+{
+  const S = scheda(new Store());
+  ok(S.summary() === null, 'senza sessione il riepilogo è null');
+  rec(S, 'hashi', true); rec(S, 'hashi', false);
+  S.setName('Anna');
+  const r = S.summary();
+  ok(r && r.total === 2 && r.solved === 1 && r.name === 'Anna' && r.status === 'attiva', 'record + nome + riepilogo');
+  ok(r.single && r.single.app === 'hashi', 'una sola app => single');
+}
+
+/* 2. Conversione della sessione del formato vecchio */
+{
+  const local = new Store();
+  local.setItem('logicalab.session.v1', JSON.stringify({
+    id: 1, name: 'Luca', startedAt: clock.now - 5 * MIN, lastActive: clock.now - MIN, activeMs: 120000,
+    entries: [{ app: 'star', appTitle: 'Star', level: 'Base', solved: true, at: clock.now - 2 * MIN }]
+  }));
+  const S = scheda(local);
+  const r = S.summary();
+  ok(r && r.name === 'Luca' && r.total === 1 && r.activeMs === 120000, 'la sessione vecchia viene convertita');
+  ok(local.getItem('logicalab.session.v1') === null, 'il formato vecchio viene tolto');
+  ok(S.list().length === 1, 'una sola sessione dopo la conversione');
+}
+
+/* 3. Pausa dopo 40 minuti: resta salvata, la prossima attività apre una sessione nuova */
+{
+  const S = scheda(new Store());
+  rec(S, 'hashi', true);
+  clock.now += 41 * MIN;
+  ok(S.current() === null, 'dopo 40 minuti la sessione non è più attiva');
+  ok(S.list().length === 1 && S.list()[0].status === 'in pausa', 'ma resta in elenco, in pausa');
+  rec(S, 'hashi', true);
+  ok(S.list().length === 2 && S.summary().total === 1, 'nuova attività: sessione nuova, la vecchia resta');
+}
+
+/* 4. Scadenza a 4 ore dall'ultima attività */
+{
+  const S = scheda(new Store());
+  rec(S, 'hashi', true);
+  const id = S.list()[0].id;
+  clock.now += 4 * ORA - MIN;
+  ok(S.summary(id) !== null, 'a 3h59 la sessione c\'è ancora');
+  clock.now += 2 * MIN;
+  ok(S.summary(id) === null && S.list().length === 0, 'oltre le 4 ore la sessione è cancellata');
+}
+
+/* 5. Sessioni in parallelo: due schede, due sessioni */
+{
+  const local = new Store();
+  const A = scheda(local), B = scheda(local);
+  const a = A.start({ name: 'Anna', title: 'Hashi', goal: { type: 'schemi', n: 5 } });
+  const b = B.start({ name: 'Anna', title: 'Star Battle', goal: { type: 'minuti', n: 20 } });
+  ok(a !== b && A.list().length === 2, 'due sessioni distinte');
+  rec(A, 'hashi', true); rec(B, 'star', true); rec(B, 'star', false); rec(A, 'hashi', true);
+  ok(A.summary().id === a && A.summary().total === 2, 'la scheda A scrive nella sua sessione');
+  ok(B.summary().id === b && B.summary().total === 2, 'la scheda B scrive nella sua sessione');
+  ok(A.summary().goal.type === 'schemi' && A.summary().goal.n === 5 && B.summary().title === 'Star Battle', 'obiettivo e titolo salvati');
+  ok(A.list().find(x => x.id === a).inQuestaScheda && !A.list().find(x => x.id === b).inQuestaScheda, 'inQuestaScheda');
+  const C = scheda(local);   // scheda nuova: usa l'ultima sessione attiva
+  ok(C.current() && C.current().id === a, 'una scheda nuova usa la sessione dell\'ultima attività');
+}
+
+/* 6. Concludere: resta 4 ore, l'attestato si può ancora avere */
+{
+  const S = scheda(new Store());
+  rec(S, 'hashi', true);
+  const id = S.summary().id;
+  ok(S.summary().certDownloaded === false, 'attestato non ancora scaricato');
+  ok(S.conclude() === true && S.current() === null, 'conclusa: la scheda non ha più sessione attiva');
+  const r = S.summary(id);
+  ok(r && r.status === 'conclusa' && r.total === 1 && r.expiresAt === r.concludedAt + 4 * ORA, 'conclusa ma consultabile, scade dopo 4 ore');
+  S.markCertDownloaded(id);
+  ok(S.summary(id).certDownloaded === true, 'segno «attestato scaricato»');
+  ok(S.switchTo(id) === false, 'una sessione conclusa non si riprende');
+  clock.now += 4 * ORA + MIN;
+  ok(S.summary(id) === null, 'la sessione conclusa scade dopo 4 ore');
+}
+
+/* 7. Riprendere una sessione in pausa */
+{
+  const S = scheda(new Store());
+  rec(S, 'hashi', true);
+  const id = S.summary().id;
+  clock.now += 50 * MIN;
+  ok(S.current() === null, 'in pausa');
+  ok(S.switchTo(id) === true && S.current() && S.current().id === id, 'ripresa con switchTo');
+  rec(S, 'hashi', true);
+  ok(S.summary().total === 2 && S.list().length === 1, 'dopo la ripresa gli schemi vanno nella stessa sessione');
+}
+
+/* 8. end() e remove() toccano solo la sessione di questa scheda */
+{
+  const local = new Store();
+  const A = scheda(local), B = scheda(local);
+  const a = A.start({ name: 'Anna' }), b = B.start({ name: 'Anna' });
+  A.end();
+  ok(A.summary(a) === null && B.summary(b) !== null, 'end() cancella solo la sessione di questa scheda');
+  B.remove();
+  ok(B.list().length === 0, 'remove() cancella la sessione di questa scheda');
+  B.remove();
+  ok(true, 'remove() senza sessione non fa danni');
+}
+
+console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
+process.exit(errori ? 1 : 0);

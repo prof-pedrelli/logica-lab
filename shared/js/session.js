@@ -1,47 +1,116 @@
-/* Logica Lab – sessione di allenamento (condivisa da tutte le app).
-   - Parte da sola quando si conclude il primo schema (o si scrive il nome).
+/* Logica Lab – sessioni di allenamento (condivise da tutte le app).
+   - Una sessione parte da sola quando si conclude il primo schema (o si scrive il nome), oppure con start().
    - Attraversa più app: ogni schema concluso viene aggiunto con LogicaLab.session.record().
    - Conta il "tempo di esercizio" solo quando la pagina è visibile e si sta usando.
-   - Scade dopo 40 minuti senza attività, e si azzera con «Concludi sessione»:
-     pensato per computer condivisi, il prossimo studente parte da zero.
-   Tutto resta in localStorage, su questo dispositivo. */
+   - Possono esistere più sessioni insieme (elenco in localStorage). Ogni scheda del browser lavora su UNA
+     sessione, ricordata in sessionStorage; se la scheda non ne ha una usa l'ultima sessione attiva.
+   - Stati: «attiva»; «in pausa» dopo 40 minuti senza attività (resta salvata); «conclusa» con conclude().
+     Ogni sessione si cancella da sola 4 ore dopo l'ultima attività: pensato per computer condivisi.
+   - «Attestato scaricato»: segno per sapere se chi conclude ha già scaricato l'attestato.
+   Tutto resta sul dispositivo, in localStorage. Nessun account, nessun server. */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.session = (function () {
-  const KEY = 'logicalab.session.v1';
-  const IDLE_END_MS = 40 * 60 * 1000;      // inattività dopo cui la sessione scade
-  const ACTIVE_WINDOW_MS = 2 * 60 * 1000;  // dopo questo silenzio non si conta più come "esercizio"
+  const KEY = 'logicalab.sessions.v2';        // { sessions: [...], last: id }
+  const OLD_KEY = 'logicalab.session.v1';     // formato precedente: una sola sessione (si converte da sola)
+  const TAB_KEY = 'logicalab.session.tab';    // sessionStorage: la sessione di questa scheda
+  const PAUSE_MS = 40 * 60 * 1000;            // inattività dopo cui la sessione va «in pausa»
+  const KEEP_MS = 4 * 60 * 60 * 1000;         // inattività dopo cui la sessione si cancella
+  const ACTIVE_WINDOW_MS = 2 * 60 * 1000;     // dopo questo silenzio non si conta più come "esercizio"
   const TICK_MS = 5000;
 
   // Stato solo in memoria: serve prima che la sessione esista (nome scritto, tempo già trascorso).
   const mem = { firstAt: null, activeMs: 0, name: '', lastInteraction: 0 };
 
-  function read() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; }
+  /* ---------- Archivio ---------- */
+  function newSession(fields) {
+    const now = Date.now();
+    return Object.assign({
+      id: now + '-' + Math.random().toString(36).slice(2, 6),
+      name: '', title: '', goal: { type: 'libera' },
+      startedAt: now, lastActive: now, activeMs: 0, entries: [],
+      concludedAt: null, certDownloaded: false
+    }, fields);
   }
-  function write(s) {
+
+  function parse(raw) { try { return JSON.parse(raw); } catch (e) { return null; } }
+
+  /* Legge l'archivio, converte il formato vecchio e toglie le sessioni scadute. */
+  function readDb() {
+    let db = null, changed = false;
+    try { db = parse(localStorage.getItem(KEY)); } catch (e) { /* ignora */ }
+    if (!db || !Array.isArray(db.sessions)) { db = { sessions: [], last: null }; }
     try {
-      if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY);
+      const old = parse(localStorage.getItem(OLD_KEY));
+      if (old && old.entries) {
+        db.sessions.push(newSession({
+          id: String(old.id || Date.now()), name: old.name || '',
+          startedAt: old.startedAt, lastActive: old.lastActive, activeMs: old.activeMs || 0, entries: old.entries
+        }));
+        db.last = db.sessions[db.sessions.length - 1].id;
+        changed = true;
+      }
+      if (localStorage.getItem(OLD_KEY) !== null) { localStorage.removeItem(OLD_KEY); }
     } catch (e) { /* ignora */ }
+    const now = Date.now();
+    const kept = db.sessions.filter(x => now - x.lastActive <= KEEP_MS);
+    if (kept.length !== db.sessions.length) { db.sessions = kept; changed = true; }
+    if (db.last && !kept.some(x => x.id === db.last)) { db.last = null; changed = true; }
+    if (changed) writeDb(db);
+    return db;
+  }
+  function writeDb(db) {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* ignora */ }
   }
   function notify() { document.dispatchEvent(new CustomEvent('logicalab:session')); }
+  // Un'altra scheda ha cambiato le sessioni: aggiorna anche questa.
+  window.addEventListener('storage', function (e) { if (e.key === KEY) notify(); });
 
-  /* La sessione in corso, oppure null (anche se è scaduta). */
-  function current() {
-    const s = read();
+  function tabId() { try { return sessionStorage.getItem(TAB_KEY); } catch (e) { return null; } }
+  function setTab(id) {
+    try { if (id) sessionStorage.setItem(TAB_KEY, id); else sessionStorage.removeItem(TAB_KEY); } catch (e) { /* ignora */ }
+  }
+
+  function status(s) {
+    if (s.concludedAt) return 'conclusa';
+    return Date.now() - s.lastActive > PAUSE_MS ? 'in pausa' : 'attiva';
+  }
+  function find(db, id) { return id ? db.sessions.find(x => x.id === id) || null : null; }
+
+  /* Cambia una sessione (per id) rileggendo l'archivio: due schede non si sovrascrivono. */
+  function update(id, fn) {
+    const db = readDb();
+    const s = find(db, id);
     if (!s) return null;
-    if (Date.now() - s.lastActive > IDLE_END_MS) { write(null); return null; }
+    fn(s, db);
+    writeDb(db);
+    return s;
+  }
+
+  /* La sessione attiva di questa scheda, oppure null (se non c'è, è in pausa o conclusa). */
+  function current() {
+    const db = readDb();
+    const tid = tabId();
+    const s = tid ? find(db, tid) : find(db, db.last);
+    return s && status(s) === 'attiva' ? s : null;
+  }
+
+  /* Crea una nuova sessione attiva in questa scheda. */
+  function create(fields) {
+    const db = readDb();
+    const s = newSession(fields);
+    db.sessions.push(s);
+    db.last = s.id;
+    writeDb(db);
+    setTab(s.id);
     return s;
   }
 
   function ensure() {
     let s = current();
     if (!s) {
-      const now = Date.now();
-      s = { id: now, name: mem.name || '', startedAt: mem.firstAt || now, lastActive: now,
-            activeMs: mem.activeMs, entries: [] };
+      s = create({ name: mem.name || '', startedAt: mem.firstAt || Date.now(), activeMs: mem.activeMs });
       mem.activeMs = 0; mem.firstAt = null;
-      write(s);
     }
     return s;
   }
@@ -49,9 +118,11 @@ LogicaLab.session = (function () {
   /* Registra uno schema concluso. e = { app, appTitle, level, solved } */
   function record(e) {
     const s = ensure();
-    s.entries.push({ app: e.app, appTitle: e.appTitle, level: e.level, solved: !!e.solved, at: Date.now() });
-    s.lastActive = Date.now();
-    write(s);
+    update(s.id, function (x, db) {
+      x.entries.push({ app: e.app, appTitle: e.appTitle, level: e.level, solved: !!e.solved, at: Date.now() });
+      x.lastActive = Date.now();
+      db.last = x.id;
+    });
     notify();
   }
 
@@ -62,20 +133,72 @@ LogicaLab.session = (function () {
   function setName(name) {
     mem.name = name;
     const s = name.trim() ? ensure() : current();
-    if (s) { s.name = name; s.lastActive = Date.now(); write(s); }
+    if (s) update(s.id, x => { x.name = name; x.lastActive = Date.now(); });
   }
 
-  /* Chiude la sessione: cancella tutto, nome compreso. */
-  function end() {
-    write(null);
-    mem.name = ''; mem.activeMs = 0; mem.firstAt = null;
+  /* ---------- Gestione delle sessioni (per i riquadri e i menu) ---------- */
+
+  /* Inizia una sessione nuova in questa scheda. f = { name, title, goal: { type: 'libera'|'schemi'|'minuti', n } } */
+  function start(f) {
+    f = f || {};
+    const s = create({
+      name: f.name || mem.name || '', title: f.title || '',
+      goal: f.goal && f.goal.type ? { type: f.goal.type, n: f.goal.n } : { type: 'libera' },
+      activeMs: 0
+    });
+    mem.name = s.name; mem.activeMs = 0; mem.firstAt = null;
+    notify();
+    return s.id;
+  }
+
+  /* Passa a un'altra sessione di questa scheda; se era in pausa riprende da ora. false se non esiste o è conclusa. */
+  function switchTo(id) {
+    const db = readDb();
+    const s = find(db, id);
+    if (!s || s.concludedAt) return false;
+    s.lastActive = Date.now();
+    db.last = s.id;
+    writeDb(db);
+    setTab(s.id);
+    notify();
+    return true;
+  }
+
+  /* Conclude una sessione (default: quella di questa scheda). Resta consultabile per 4 ore, attestato compreso. */
+  function conclude(id) {
+    id = id || (current() || {}).id;
+    const s = id && update(id, function (x) { x.concludedAt = Date.now(); x.lastActive = Date.now(); });
+    if (s && tabId() === id) setTab(null);
+    notify();
+    return !!s;
+  }
+
+  /* Cancella subito una sessione (default: quella di questa scheda). */
+  function remove(id) {
+    id = id || tabId();
+    if (!id) return;
+    const db = readDb();
+    db.sessions = db.sessions.filter(x => x.id !== id);
+    if (db.last === id) db.last = null;
+    writeDb(db);
+    if (tabId() === id) setTab(null);
     notify();
   }
 
-  /* Riepilogo per pannello e certificato (null se non c'è sessione). */
-  function summary() {
-    const s = current();
-    if (!s) return null;
+  /* Vecchio nome di remove(): chiude la sessione cancellando tutto, nome compreso. */
+  function end() {
+    remove(tabId() || (current() || {}).id);
+    mem.name = ''; mem.activeMs = 0; mem.firstAt = null;
+  }
+
+  function markCertDownloaded(id) {
+    id = id || (current() || {}).id;
+    if (id) update(id, x => { x.certDownloaded = true; });
+    notify();
+  }
+
+  /* ---------- Riepiloghi ---------- */
+  function summarize(s) {
     const byApp = {};
     s.entries.forEach(e => {
       const a = byApp[e.app] = byApp[e.app] || { app: e.app, title: e.appTitle, tried: 0, solved: 0, levels: {} };
@@ -85,10 +208,27 @@ LogicaLab.session = (function () {
     });
     const apps = Object.keys(byApp).map(k => byApp[k]);
     return {
-      name: s.name, startedAt: s.startedAt, activeMs: s.activeMs,
+      id: s.id, name: s.name, title: s.title, goal: s.goal,
+      status: status(s), startedAt: s.startedAt, lastActive: s.lastActive,
+      concludedAt: s.concludedAt, expiresAt: s.lastActive + KEEP_MS, certDownloaded: !!s.certDownloaded,
+      activeMs: s.activeMs,
       total: s.entries.length, solved: s.entries.filter(e => e.solved).length,
       apps: apps, single: apps.length === 1 ? apps[0] : null
     };
+  }
+
+  /* Riepilogo per pannello e attestato: la sessione di questa scheda (o quella indicata), null se non c'è. */
+  function summary(id) {
+    if (id) { const s = find(readDb(), id); return s ? summarize(s) : null; }
+    const s = current();
+    return s ? summarize(s) : null;
+  }
+
+  /* Tutte le sessioni sul dispositivo (anche in pausa o concluse), la più recente per prima. */
+  function list() {
+    const tid = tabId();
+    return readDb().sessions.slice().sort((a, b) => b.lastActive - a.lastActive)
+      .map(s => Object.assign(summarize(s), { inQuestaScheda: s.id === tid }));
   }
 
   /* ---------- Tempo di esercizio in linguaggio naturale, approssimato ---------- */
@@ -118,7 +258,7 @@ LogicaLab.session = (function () {
   /* ---------- Misura del tempo di esercizio ---------- */
   function noteInteraction() {
     const now = Date.now();
-    if (!mem.firstAt || now - mem.lastInteraction > IDLE_END_MS) mem.firstAt = now;
+    if (!mem.firstAt || now - mem.lastInteraction > PAUSE_MS) mem.firstAt = now;
     mem.lastInteraction = now;
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
@@ -129,7 +269,10 @@ LogicaLab.session = (function () {
     const now = Date.now();
     if (now - mem.lastInteraction > ACTIVE_WINDOW_MS) return;
     const s = current();
-    if (s) { s.activeMs += TICK_MS; s.lastActive = now; write(s); mem.activeMs = 0; mem.firstAt = null; }
+    if (s) {
+      update(s.id, function (x) { x.activeMs += TICK_MS; x.lastActive = now; });
+      mem.activeMs = 0; mem.firstAt = null;
+    }
     else { mem.activeMs += TICK_MS; }
   }, TICK_MS);
 
@@ -201,5 +344,6 @@ LogicaLab.session = (function () {
     render();
   }
 
-  return { current, record, getName, setName, end, summary, approxText, clockText, mountPanel };
+  return { current, record, getName, setName, end, summary, approxText, clockText, mountPanel,
+           start, switchTo, conclude, remove, markCertDownloaded, list };
 })();

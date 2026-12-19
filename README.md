@@ -24,6 +24,8 @@ logica-lab/
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
+│       ├── session.js          sessioni di allenamento: più sessioni sul dispositivo, una per scheda del browser; in pausa dopo 40 minuti, cancellate 4 ore dopo l'ultima attività (test: `node shared/js/session.test.js`)
+│       ├── certificate.js      attestato di allenamento, esportabile in PNG o PDF (legge la sessione)
 │       └── progress.js         progressi in localStorage (tentati / risolti)
 └── apps/
     ├── star-battle-errori/     una cartella per app
@@ -94,4 +96,6 @@ Altre scelte di inclusione: anello di focus uniforme, «Vai al contenuto» per l
 In fondo a ogni pagina c'è il link «Versione …»: apre una finestra con la versione della suite e dell'app (data di aggiornamento, cosa c'è di nuovo, versioni precedenti). Nell'hub mostra la suite e tutte le app pubblicate.
 **A ogni rilascio si aggiorna un solo file, `shared/js/version.js`** (le istruzioni sono in testa al file): nuovo numero e data, 2–4 frasi semplici in `novita`, la vecchia voce spostata in `storia`.
 Numeri: la prima cifra cambia per un rinnovamento grande, la seconda per una nuova funzione, la terza per una correzione.
+**Sessioni** (`session.js`): tutto resta sul dispositivo (`localStorage`: archivio `logicalab.sessions.v2`; `sessionStorage`: la sessione di ogni scheda). Stati: attiva, in pausa (40 minuti senza attività), conclusa. Ogni sessione si cancella 4 ore dopo l'ultima attività, quindi anche una conclusa resta 4 ore e l'attestato si può ancora avere. Le app usano solo `record()`, `summary()`, `mountPanel()`; `start()`, `switchTo()`, `conclude()`, `remove()`, `list()` e `markCertDownloaded()` servono ai riquadri e ai menu. La sessione del formato precedente (`logicalab.session.v1`) si converte da sola.
+
 Una nuova app: oltre alla voce in `apps.js`, aggiungi la sua scheda in `version.js`. `node shared/js/version.test.js` controlla che registro e schede coincidano e che numeri e date siano validi.

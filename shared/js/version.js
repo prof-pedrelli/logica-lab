@@ -14,13 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.9.0',
-      data: '2026-12-18',
+      versione: '1.9.1',
+      data: '2026-12-19',
       novita: [
-        'I pulsanti principali («Verifica errori», «Nessun errore» e «Aiuto») ora sono nel pannello a destra, vicino ai messaggi: lo sguardo resta accanto allo schema.',
-        'La sessione è in fondo al pannello: una riga con quanti schemi hai risolto, e un tocco per vedere i dettagli e l\'attestato.'
+        'Stiamo preparando le sessioni di allenamento multiple: per ora non cambia nulla di visibile, e quella che avevi aperta continua a funzionare.'
       ],
       storia: [
+        { versione: '1.9.0', data: '2026-12-18', novita: [
+        'I pulsanti principali («Verifica errori», «Nessun errore» e «Aiuto») ora sono nel pannello a destra, vicino ai messaggi: lo sguardo resta accanto allo schema.',
+        'La sessione è in fondo al pannello: una riga con quanti schemi hai risolto, e un tocco per vedere i dettagli e l\'attestato.'
+        ] },
         { versione: '1.8.0', data: '2026-12-18', novita: [
         'Lo schema è il primo elemento della pagina; il livello e le indicazioni stanno sotto.',
         'Il riquadro «Come funziona l\'allenamento» è più basso e occupa meno spazio.'
