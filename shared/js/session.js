@@ -355,6 +355,33 @@ LogicaLab.session = (function () {
   /* L'interfaccia sta in session-ui.js (da caricare prima delle app). */
   function mountPanel(el) { return LogicaLab.sessionUI.mountPanel(el); }
 
+  /* Traguardi di una sessione (calcolati dagli schemi, mai cancellati: gli schemi registrati restano):
+     in una fascia di un'app si ottiene il Traguardo quando, su una finestra di schemi consecutivi
+     (levels.SOGLIE: 5), almeno 4 sono risolti senza aiuti. [{ app, appTitle, fascia, fasciaNome, at }] in ordine di tempo. */
+  function traguardiDi(entries) {
+    const lv = L();
+    if (!lv) return [];
+    const so = lv.SOGLIE, out = [];
+    const chiavi = {};
+    entries.forEach(function (e) { if (e.fascia && !lv.fascia(e.fascia).bloccata) chiavi[e.app + '|' + e.fascia] = [e.app, e.fascia]; });
+    Object.keys(chiavi).forEach(function (k) {
+      const app = chiavi[k][0], fascia = chiavi[k][1];
+      const lista = entries.filter(e => e.app === app && e.fascia === fascia);
+      for (let i = so.finestra - 1; i < lista.length; i++) {
+        const w = lista.slice(i - so.finestra + 1, i + 1);
+        if (w.filter(e => e.solved && !e.helped).length >= so.perSalire) {
+          out.push({ app: app, appTitle: lista[i].appTitle, fascia: fascia, fasciaNome: lv.fascia(fascia).nome, at: lista[i].at });
+          break;
+        }
+      }
+    });
+    return out.sort((a, b) => a.at - b.at);
+  }
+  function traguardi(id) {
+    const x = id ? find(readDb(), id) : current();
+    return x ? traguardiDi(x.entries) : [];
+  }
+
   /* Il tono dei messaggi: guidata se la sessione ha un obiettivo, libera se è «libera». Non si perde nulla. */
   function tone(id) {
     const x = summary(id);
@@ -389,7 +416,7 @@ LogicaLab.session = (function () {
     return { fascia: fascia, suggerita: fasciaSuggerita(entries, appId), forzato: isForced(entries, appId, fascia) };
   }
 
-  return { levelInfo, levelCheck, tone, current, record, getName, setName, end, summary, approxText, clockText, mountPanel,
+  return { traguardi, levelInfo, levelCheck, tone, current, record, getName, setName, end, summary, approxText, clockText, mountPanel,
            start, switchTo, conclude, remove, markCertDownloaded, list,
            setDetails, rename, markGoalSeen, goalStatus };
 })();

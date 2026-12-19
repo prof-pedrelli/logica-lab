@@ -1,8 +1,8 @@
-/* Logica Lab – certificato di allenamento, visualizzabile ed esportabile in PNG o PDF.
+/* Logica Lab – resoconto di allenamento (nel codice «certificate») e Traguardi, visualizzabile ed esportabile in PNG o PDF.
    Uso:  LogicaLab.certificate.open();                // attestato della sessione in corso
          LogicaLab.certificate.open({ ending: true }); // ... con il pulsante «Concludi la sessione»
    Legge i dati da LogicaLab.session (shared/js/session.js).
-   Il certificato premia l'impegno (schemi esaminati), non la perfezione.
+   Il resoconto premia l'impegno (schemi esaminati), non la perfezione.
    Nessuna libreria esterna: il disegno è su <canvas>, il PDF è scritto a mano. */
 window.LogicaLab = window.LogicaLab || {};
 
@@ -64,8 +64,8 @@ LogicaLab.certificate = (function () {
     ctx.strokeRect(80, 80, W - 160, H - 160);
 
     centered(ctx, '◆  LOGICA LAB  ◆', 250, 46, '700', '#3b5bdb', 1200);
-    centered(ctx, 'Certificato di allenamento', 380, 100, '700', '#1f2430', 1400);
-    centered(ctx, 'si attesta che', 490, 44, '400', '#5a6275', 1200);
+    centered(ctx, 'Resoconto di allenamento', 380, 100, '700', '#1f2430', 1400);
+    centered(ctx, 'con questo resoconto si ricorda che', 490, 44, '400', '#5a6275', 1200);
 
     const name = (data.name || '').trim() || '………………………………';
     centered(ctx, name, 640, 110, '700', '#2c46b0', 1300);
@@ -80,6 +80,33 @@ LogicaLab.certificate = (function () {
 
     centered(ctx, '★  ★  ★', 1085, 50, '400', '#b26a00', 600);
     centered(ctx, (sum ? 'Sessione del ' + dateText(sum.startedAt) : dateText(Date.now())), 1140, 36, '400', '#5a6275', 900);
+  }
+
+  /* Il foglio del Traguardo: stessa misura del resoconto, ma dorato. data = { name, traguardo }. */
+  function drawTraguardo(canvas, data) {
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const t = data.traguardo || {};
+    ctx.fillStyle = '#fffdf5';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#b26a00'; ctx.lineWidth = 14;
+    ctx.strokeRect(50, 50, W - 100, H - 100);
+    ctx.strokeStyle = '#f2d27a'; ctx.lineWidth = 4;
+    ctx.strokeRect(80, 80, W - 160, H - 160);
+
+    centered(ctx, '◆  LOGICA LAB  ◆', 250, 46, '700', '#8a5200', 1200);
+    centered(ctx, 'Traguardo ' + (t.fasciaNome || ''), 390, 120, '700', '#1f2430', 1400);
+    centered(ctx, '★  ★  ★', 490, 56, '400', '#b26a00', 600);
+
+    const name = (data.name || '').trim() || '………………………………';
+    centered(ctx, name, 640, 110, '700', '#8a5200', 1300);
+    ctx.strokeStyle = '#ead9a8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(400, 680); ctx.lineTo(W - 400, 680); ctx.stroke();
+
+    centered(ctx, 'ha raggiunto il Traguardo ' + (t.fasciaNome || ''), 780, 50, '400', '#1f2430', 1350);
+    centered(ctx, 'in «' + (t.appTitle || '') + '»', 850, 50, '400', '#1f2430', 1350);
+    centered(ctx, 'risolvendo con sicurezza e senza aiuti la maggior parte degli ultimi schemi', 940, 38, '400', '#5a6275', 1350);
+    centered(ctx, dateText(t.at || Date.now()), 1140, 36, '400', '#5a6275', 900);
   }
 
   /* ---------- PDF minimale: una pagina A4 orizzontale con l'immagine JPEG ---------- */
@@ -150,7 +177,7 @@ LogicaLab.certificate = (function () {
     field.className = 'field';
     const label = document.createElement('label');
     label.htmlFor = 'cert-name';
-    label.textContent = 'Nome da scrivere sul certificato';
+    label.textContent = 'Nome da scrivere sul resoconto';
     const input = document.createElement('input');
     input.type = 'text'; input.id = 'cert-name'; input.className = 'text-input';
     input.maxLength = 40; input.value = info.name || '';
@@ -159,7 +186,7 @@ LogicaLab.certificate = (function () {
     const canvas = document.createElement('canvas');
     canvas.className = 'cert-preview';
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Anteprima del certificato');
+    canvas.setAttribute('aria-label', 'Anteprima del resoconto');
 
     const row = document.createElement('div');
     row.className = 'row';
@@ -185,8 +212,8 @@ LogicaLab.certificate = (function () {
         const s = sum();
         const done = s && s.certDownloaded;
         endNote.textContent = done
-          ? 'Hai scaricato l\'attestato: puoi concludere la sessione.'
-          : 'Non hai ancora scaricato l\'attestato. Dopo la conclusione resta disponibile per 4 ore, fino alle ' +
+          ? 'Hai scaricato il resoconto: puoi concludere la sessione.'
+          : 'Non hai ancora scaricato il resoconto. Dopo la conclusione resta disponibile per 4 ore, fino alle ' +
             S.clockText(Date.now() + 4 * 60 * 60 * 1000) + '; poi la sessione si cancella.';
         bEnd.textContent = done ? 'Concludi la sessione' : 'Concludi senza scaricare';
         bEnd.className = done ? 'btn btn--primary' : 'btn';
@@ -195,20 +222,62 @@ LogicaLab.certificate = (function () {
     } else if (s0 && s0.status === 'conclusa') {
       const note = document.createElement('p');
       note.className = 'field__help';
-      note.textContent = 'Sessione conclusa: l\'attestato resta disponibile fino alle ' + S.clockText(s0.expiresAt) + '.';
+      note.textContent = 'Sessione conclusa: il resoconto resta disponibile fino alle ' + S.clockText(s0.expiresAt) + '.';
       wrap.append(note);
     }
 
     function redraw() { info.name = input.value; info.summary = sum(); draw(canvas, info); }
     input.addEventListener('input', () => { if (id) S.rename(id, input.value); else S.setName(input.value); redraw(); });
     function scaricato() { if (id) S.markCertDownloaded(id); refreshEnd(); }
-    bPng.addEventListener('click', () => { canvas.toBlob(b => download(b, 'certificato-logica-lab.png'), 'image/png'); scaricato(); });
-    bPdf.addEventListener('click', () => { download(canvasToPdfBlob(canvas), 'certificato-logica-lab.pdf'); scaricato(); });
+    bPng.addEventListener('click', () => { canvas.toBlob(b => download(b, 'resoconto-logica-lab.png'), 'image/png'); scaricato(); });
+    bPdf.addEventListener('click', () => { download(canvasToPdfBlob(canvas), 'resoconto-logica-lab.pdf'); scaricato(); });
 
-    dlg = LogicaLab.ui.dialog('Il tuo certificato', wrap, { wide: true });
+    dlg = LogicaLab.ui.dialog('Il tuo resoconto', wrap, { wide: true });
     refreshEnd();
     redraw();
   }
 
-  return { open, draw, canvasToPdfBlob };
+  /* Finestra con anteprima ed esportazione del Traguardo. opts = { id?, app, fascia } */
+  function openTraguardo(opts) {
+    const S = LogicaLab.session;
+    const sid = opts.id || ((S.summary() || {}).id);
+    const t = S.traguardi(sid).filter(x => x.app === opts.app && x.fascia === opts.fascia)[0];
+    if (!t) return;
+    const sum = sid ? S.summary(sid) : null;
+    const info = { name: sum ? sum.name : S.getName(), traguardo: t };
+
+    const wrap = document.createElement('div');
+    wrap.className = 'stack';
+    const field = document.createElement('div');
+    field.className = 'field';
+    const label = document.createElement('label');
+    label.htmlFor = 'trag-name';
+    label.textContent = 'Nome da scrivere sul Traguardo';
+    const input = document.createElement('input');
+    input.type = 'text'; input.id = 'trag-name'; input.className = 'text-input';
+    input.maxLength = 40; input.value = info.name || '';
+    field.append(label, input);
+    const canvas = document.createElement('canvas');
+    canvas.className = 'cert-preview';
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'Anteprima del Traguardo');
+    const row = document.createElement('div');
+    row.className = 'row';
+    const bPng = document.createElement('button');
+    bPng.type = 'button'; bPng.className = 'btn btn--primary'; bPng.textContent = 'Scarica PNG';
+    const bPdf = document.createElement('button');
+    bPdf.type = 'button'; bPdf.className = 'btn btn--primary'; bPdf.textContent = 'Scarica PDF';
+    row.append(bPng, bPdf);
+    wrap.append(field, canvas, row);
+
+    function redraw() { info.name = input.value; drawTraguardo(canvas, info); }
+    input.addEventListener('input', () => { if (sid) S.rename(sid, input.value); else S.setName(input.value); redraw(); });
+    const base = 'traguardo-' + t.fascia + '-' + t.app;
+    bPng.addEventListener('click', () => canvas.toBlob(b => download(b, base + '.png'), 'image/png'));
+    bPdf.addEventListener('click', () => download(canvasToPdfBlob(canvas), base + '.pdf'));
+    LogicaLab.ui.dialog('Il tuo Traguardo', wrap, { wide: true });
+    redraw();
+  }
+
+  return { open, openTraguardo, draw, drawTraguardo, canvasToPdfBlob };
 })();

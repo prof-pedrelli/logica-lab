@@ -16,7 +16,7 @@
 
   /* Che cosa è già stato detto in questa scheda del browser (si azzera chiudendola). */
   const KEY = 'logicalab.hints.v1';
-  let memo = { warned: {}, suggested: {} };
+  let memo = { warned: {}, suggested: {}, traguardi: {} };
   try { memo = Object.assign(memo, JSON.parse(sessionStorage.getItem(KEY)) || {}); } catch (e) { /* ignora */ }
   function salva() { try { sessionStorage.setItem(KEY, JSON.stringify(memo)); } catch (e) { /* ignora */ } }
   function sessioneId() { const s = S.summary(); return s ? s.id : '-'; }
@@ -64,10 +64,25 @@
     mostraNota(M.say('livello-forzato', S.tone(), { fascia: etichetta(c.fascia), consigliata: etichetta(c.suggerita) }));
   });
 
-  /* ---------- 2. Suggerimento a fine schema ---------- */
+  /* ---------- 2. Traguardi e suggerimento a fine schema ---------- */
+  function annunciaTraguardi() {
+    if (fb.querySelector('.level-trag')) return;
+    const sid = sessioneId();
+    const nuovo = S.traguardi().filter(t => t.app === appId && !memo.traguardi[sid + '|' + t.app + '|' + t.fascia])[0];
+    if (!nuovo) return;
+    memo.traguardi[sid + '|' + nuovo.app + '|' + nuovo.fascia] = 1; salva();
+    const box = el('div', 'level-suggest level-trag');
+    box.appendChild(el('p', '', M.say('traguardo-raggiunto', S.tone(), { traguardo: nuovo.fasciaNome + ': ' + nuovo.appTitle.replace(/:.*$/, '') })));
+    const b = el('button', 'btn', 'Scarica il Traguardo');
+    b.type = 'button';
+    b.addEventListener('click', function () { LogicaLab.certificate.openTraguardo({ app: nuovo.app, fascia: nuovo.fascia }); });
+    box.appendChild(b);
+    fb.appendChild(box);
+  }
   function suggerisci() {
     if (fb.hidden || fb.querySelector('.level-suggest')) return;
     if (!fb.classList.contains('feedback--ok') && !fb.classList.contains('feedback--fine')) return;
+    annunciaTraguardi();
     const info = S.levelInfo(appId);
     if (!info.fascia || !info.suggerimento) { delete memo.suggested[appId]; salva(); return; }
     const k = sessioneId() + '|' + info.fascia + '|' + info.suggerimento;

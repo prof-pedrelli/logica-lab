@@ -221,5 +221,24 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(info.fascia === null && info.forzato === false && V.summary('v').total === 1, 'sessione vecchia senza campi nuovi: nessun errore');
 }
 
+/* 14. Traguardi: 4 schemi su 5 senza aiuti in una fascia di un'app; una volta ottenuti non si perdono */
+{
+  const S = scheda(new Store());
+  const r = (app, level, solved, helped) => S.record({ app, appTitle: app, level, solved, helped });
+  for (let i = 0; i < 4; i++) r('hashi-errori', 'Esploratore', true, false);
+  ok(S.traguardi().length === 0, 'con 4 schemi non c\'è ancora il Traguardo (serve la finestra di 5)');
+  r('hashi-errori', 'Esploratore', false, false);
+  let t = S.traguardi();
+  ok(t.length === 1 && t[0].app === 'hashi-errori' && t[0].fascia === 'base' && t[0].fasciaNome === 'Base', 'Traguardo Base con 4 su 5');
+  for (let i = 0; i < 6; i++) r('hashi-errori', 'Esploratore', false, true);
+  ok(S.traguardi().length === 1, 'dopo schemi andati male il Traguardo resta');
+  for (let i = 0; i < 5; i++) r('hashi-errori', 'Avventuriero', true, true);
+  ok(S.traguardi().length === 1, 'con gli aiuti non si ottiene il Traguardo');
+  for (let i = 0; i < 5; i++) r('star-battle-errori', 'Esperto', true, false);
+  t = S.traguardi();
+  ok(t.length === 2 && t[1].app === 'star-battle-errori' && t[1].fascia === 'avanzato', 'Traguardo Avanzato in un\'altra app');
+  ok(S.traguardi('inesistente').length === 0, 'sessione inesistente: nessun Traguardo');
+}
+
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);

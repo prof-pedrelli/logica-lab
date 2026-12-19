@@ -39,7 +39,7 @@ ok(L.maestroMancano({ sessioneGuidataConclusa: true, avanzatiRisolti: 10, obiett
 ok(L.maestroMancano({ sessioneGuidataConclusa: true, avanzatiRisolti: 9, obiettivoAccettato: true }).join() === 'schemi-avanzato', 'Maestro: 9 schemi non bastano');
 
 M.chiavi().forEach(k => M.TONI.forEach(t => {
-  const testo = M.say(k, t, { fascia: 'Base', prossima: 'Intermedio', precedente: 'Base', consigliata: 'Base', mancano: ['obiettivo'] });
+  const testo = M.say(k, t, { traguardo: 'Base: Hashi', fascia: 'Base', prossima: 'Intermedio', precedente: 'Base', consigliata: 'Base', mancano: ['obiettivo'] });
   ok(testo && !/\{\w+\}/.test(testo), 'messaggio «' + k + '» (' + t + ') vuoto o con segnaposto non riempiti');
   ok(!/errat|sbagli|fallit|bocciat|punti/i.test(testo), 'messaggio «' + k + '» (' + t + ') con parole da evitare');
 }));

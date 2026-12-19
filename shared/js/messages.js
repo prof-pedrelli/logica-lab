@@ -18,6 +18,10 @@ LogicaLab.messages = (function () {
       guidata: '{fascia} è più avanti di dove sei ora. Puoi provarlo, ma {consigliata} potrebbe essere più adatto.',
       libera:  '{fascia} è un livello impegnativo. Provalo pure: {consigliata} resta sempre lì.'
     },
+    'traguardo-raggiunto': {
+      guidata: 'Hai raggiunto il Traguardo {traguardo}! Puoi scaricarlo quando vuoi.',
+      libera:  'Ecco un Traguardo: {traguardo}. Lo scarichi quando vuoi.'
+    },
     'maestro-manca': {
       guidata: 'Per entrare in Maestro manca ancora: {mancano}.',
       libera:  'Maestro ha un patto d\'ingresso. Ti manca: {mancano}.'
