@@ -1,0 +1,47 @@
+/* Logica Lab – la voce del «bot gentile»: tutti i testi dei suggerimenti in un solo posto.
+   Due toni: 'guidata' (sessione con un obiettivo) e 'libera' (nessun vincolo). Parlano dello schema,
+   mai dello studente; niente rosso, niente giudizi. Per cambiare voce basta cambiare questo file.
+   `{x}` viene sostituito con i valori passati a say(). */
+window.LogicaLab = window.LogicaLab || {};
+
+LogicaLab.messages = (function () {
+  const TESTI = {
+    'suggerisci-su': {
+      guidata: 'Gli ultimi schemi di {fascia} ti sono andati bene. Ti va di provare {prossima}?',
+      libera:  'Gli ultimi schemi di {fascia} sono andati bene. Se vuoi, c\'è anche {prossima}.'
+    },
+    'suggerisci-giu': {
+      guidata: 'Questo livello sembra ancora impegnativo. Vuoi provare uno più facile, {precedente}?',
+      libera:  'Se questo livello ti sembra duro, puoi sempre passare a {precedente}.'
+    },
+    'livello-forzato': {
+      guidata: '{fascia} è più avanti di dove sei ora. Puoi provarlo, ma {consigliata} potrebbe essere più adatto.',
+      libera:  '{fascia} è un livello impegnativo. Provalo pure: {consigliata} resta sempre lì.'
+    },
+    'maestro-manca': {
+      guidata: 'Per entrare in Maestro manca ancora: {mancano}.',
+      libera:  'Maestro ha un patto d\'ingresso. Ti manca: {mancano}.'
+    }
+  };
+  const ELEMENTI = {
+    'sessione-guidata': 'portare a termine una sessione con un obiettivo',
+    'schemi-avanzato': 'risolvere qualche schema in più di livello Avanzato',
+    'obiettivo': 'scegliere un obiettivo per questa sessione'
+  };
+
+  function tono(t) { return t === 'libera' ? 'libera' : 'guidata'; }
+  function riempi(testo, valori) {
+    return testo.replace(/\{(\w+)\}/g, (m, k) => (valori && valori[k] !== undefined ? String(valori[k]) : m));
+  }
+  function chiavi() { return Object.keys(TESTI); }
+
+  /* say('suggerisci-su', 'guidata', { fascia: 'Base', prossima: 'Intermedio' }) */
+  function say(chiave, tonoSessione, valori) {
+    const t = TESTI[chiave];
+    if (!t) return '';
+    const v = Object.assign({}, valori);
+    if (Array.isArray(v.mancano)) v.mancano = v.mancano.map(k => ELEMENTI[k] || k).join(', ');
+    return riempi(t[tono(tonoSessione)], v);
+  }
+  return { say, chiavi, TONI: ['guidata', 'libera'] };
+})();

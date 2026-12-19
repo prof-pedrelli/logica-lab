@@ -4,7 +4,9 @@
 
    Gruppi: ogni app appartiene a UN solo gruppo (campo `gruppo` = id del gruppo) e ha un `livello`
    (1 = più semplice) che decide l'ordine dentro il gruppo. Spostare un'app in un altro gruppo
-   significa cambiare una parola. `nuova: true` mostra l'etichetta «Nuova» (toglila dopo qualche settimana). */
+   significa cambiare una parola. `fasce` dice quale livello dell'app corrisponde a Base, Intermedio e
+   Avanzato (vedi levels.js) e che cosa significa per quell'app; Maestro non c'è ancora.
+   `nuova: true` mostra l'etichetta «Nuova» (toglila dopo qualche settimana). */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.gruppi = [
@@ -21,6 +23,11 @@ LogicaLab.apps = [
     title: 'Star Battle: trova gli errori',
     description: 'Osserva uno schema Star Battle già completo e individua le stelle che violano le regole.',
     icon: '⭐',
+    fasce: {
+      base: { livello: 'esploratore', significato: 'Schema piccolo, 5 × 5' },
+      intermedio: { livello: 'avventuriero', significato: 'Schema 6 × 6' },
+      avanzato: { livello: 'esperto', significato: 'Schema grande, 8 × 8' }
+    },
     path: 'apps/star-battle-errori/',
     status: 'ready'
   },
@@ -31,6 +38,11 @@ LogicaLab.apps = [
     title: 'Star Battle: le ultime stelle',
     description: 'Lo schema è quasi finito: trova dove vanno le ultime 1, 2 o 3 stelle.',
     icon: '🌟',
+    fasce: {
+      base: { livello: 'esploratore', significato: 'Manca una sola stella' },
+      intermedio: { livello: 'avventuriero', significato: 'Mancano due stelle' },
+      avanzato: { livello: 'esperto', significato: 'Mancano tre stelle' }
+    },
     path: 'apps/star-battle-ultime-stelle/',
     status: 'ready'
   },
@@ -41,6 +53,11 @@ LogicaLab.apps = [
     title: 'Hashi: trova gli errori',
     description: 'Osserva uno schema Hashi già disegnato, con un solo ponte tra le isole, e individua cosa non rispetta le regole.',
     icon: '🌉',
+    fasce: {
+      base: { livello: 'esploratore', significato: 'Al massimo 1 errore da trovare' },
+      intermedio: { livello: 'avventuriero', significato: 'Fino a 2 errori' },
+      avanzato: { livello: 'esperto', significato: 'Fino a 3 errori' }
+    },
     path: 'apps/hashi-errori/',
     status: 'ready'
   },
@@ -51,6 +68,11 @@ LogicaLab.apps = [
     title: 'Hashi (2 ponti): trova gli errori',
     description: 'Come l\'altro Hashi, ma tra due isole ci può essere anche un ponte doppio: individua cosa non rispetta le regole.',
     icon: '🏝️',
+    fasce: {
+      base: { livello: 'esploratore', significato: 'Al massimo 1 errore da trovare' },
+      intermedio: { livello: 'avventuriero', significato: 'Fino a 2 errori' },
+      avanzato: { livello: 'esperto', significato: 'Fino a 3 errori' }
+    },
     path: 'apps/hashi-errori-2-ponti/',
     nuova: true,
     status: 'ready'

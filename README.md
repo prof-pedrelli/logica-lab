@@ -24,6 +24,8 @@ logica-lab/
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
+│       ├── levels.js           fasce di livello comuni (Base, Intermedio, Avanzato, Maestro), suggerimento «su/giù» e patto d'ingresso a Maestro; le app dichiarano la corrispondenza in `apps.js` (campo `fasce`) (test: `node shared/js/levels.test.js`)
+│       ├── messages.js         i testi del «bot gentile» in due toni (guidata, libera), in un solo posto
 │       ├── session.js          sessioni di allenamento: più sessioni sul dispositivo, una per scheda del browser; in pausa dopo 40 minuti, cancellate 4 ore dopo l'ultima attività (test: `node shared/js/session.test.js`)
 │       ├── session-ui.js       interfaccia delle sessioni: riquadro in cima («Inizia una sessione», obiettivo raggiunto), finestra con nome, titolo e obiettivo, pannello con le altre sessioni
 │       ├── certificate.js      attestato di allenamento, esportabile in PNG o PDF (legge la sessione)

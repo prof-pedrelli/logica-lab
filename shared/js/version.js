@@ -14,13 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.11.0',
+      versione: '1.11.1',
       data: '2026-12-19',
       novita: [
-        'Nella pagina iniziale compare «Le tue sessioni»: vedi tutte le sessioni di questo dispositivo, con lo stato e l\'obiettivo.',
-        '«Riprendi» riapre la sessione dove l\'avevi lasciata, e «Attestato» lo trovi per ogni sessione, anche per quelle già concluse.'
+        'Stiamo preparando le fasce di livello comuni a tutte le app (Base, Intermedio, Avanzato e Maestro): per ora non cambia nulla di visibile.'
       ],
       storia: [
+        { versione: '1.11.0', data: '2026-12-19', novita: [
+        'Nella pagina iniziale compare «Le tue sessioni»: vedi tutte le sessioni di questo dispositivo, con lo stato e l\'obiettivo.',
+        '«Riprendi» riapre la sessione dove l\'avevi lasciata, e «Attestato» lo trovi per ogni sessione, anche per quelle già concluse.'
+        ] },
         { versione: '1.10.0', data: '2026-12-19', novita: [
         'Puoi iniziare una sessione di allenamento scegliendo un nome, un titolo e un obiettivo: un numero di schemi, circa un certo numero di minuti, oppure allenamento libero.',
         'Quando raggiungi l\'obiettivo compare un messaggio con il pulsante per scaricare l\'attestato. Il titolo e l\'obiettivo si scrivono anche sull\'attestato.',
