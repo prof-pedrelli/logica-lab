@@ -28,7 +28,7 @@
        doppio      tra due isole ci sono due ponti
        storto      un ponte in diagonale
        gruppi      le isole formano due gruppi non collegati (solo nei livelli alti) */
-  const LEVEL_ORDER = ['esploratore', 'avventuriero', 'esperto'];
+  const LEVEL_ORDER = ['esploratore', 'avventuriero', 'esperto', 'maestro'];
   const LEVELS = {
     esploratore: {
       name: 'Esploratore', errors: 1, steps: [
@@ -52,6 +52,15 @@
         { n: 8, k: 16, extra: 0.35, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi'] },
         { n: 9, k: 20, extra: 0.35, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi'] },
         { n: 9, k: 23, extra: 0.40, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi'] }
+      ]
+    },
+    /* Maestro: si apre con un patto (sessione guidata, schemi Avanzato risolti, un obiettivo: vedi levels.js) */
+    maestro: {
+      name: 'Maestro', errors: 4, steps: [
+        { n: 8, k: 16, extra: 0.35, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi', 'storto'] },
+        { n: 9, k: 20, extra: 0.35, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi'] },
+        { n: 9, k: 23, extra: 0.40, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi'] },
+        { n: 9, k: 26, extra: 0.40, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi'] }
       ]
     }
   };

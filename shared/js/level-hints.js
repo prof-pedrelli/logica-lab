@@ -4,6 +4,8 @@
       selettore. Una sola volta per sessione e per fascia. Il livello scelto parte comunque.
    2. Suggerimento a fine schema: se gli ultimi schemi sono andati bene (o male) compare, sotto il messaggio,
       l'invito a provare un livello più alto (o più facile), con un pulsante. Decide sempre lo studente.
+   3. Maestro: è l'unico livello che si apre con un patto (vedi levels.js). Se mancano i requisiti il livello non
+      parte: resta quello di prima e una nota dice che cosa manca, con il pulsante per scegliere un obiettivo.
    I testi sono in messages.js (tono guidata o libera, secondo la sessione); fasce e soglie in levels.js. */
 (function () {
   const sel = document.getElementById('level');
@@ -43,19 +45,59 @@
   const riga = sel.closest('.topbar') || sel.parentNode;
   let nota = null;
   function togliNota() { if (nota && nota.parentNode) nota.parentNode.removeChild(nota); nota = null; }
-  function mostraNota(testo) {
+  function mostraNota(testo, azione, classe) {
     togliNota();
-    nota = el('div', 'level-note');
+    nota = el('div', 'level-note' + (classe ? ' ' + classe : ''));
     nota.setAttribute('role', 'status');
     nota.appendChild(el('p', '', testo));
+    if (azione) {
+      const a = el('button', 'btn', azione.testo);
+      a.type = 'button';
+      a.addEventListener('click', azione.fai);
+      nota.appendChild(a);
+    }
     const ok = el('button', 'btn btn--ghost', 'Ho capito');
     ok.type = 'button';
     ok.addEventListener('click', togliNota);
     nota.appendChild(ok);
     riga.parentNode.insertBefore(nota, riga.nextSibling);
   }
-  sel.addEventListener('change', function () {
+  /* Maestro: l'etichetta nel selettore dice che si apre con un patto; il livello non parte finché non è aperto. */
+  const maestroId = L.livelloDiFascia(app, 'maestro');
+  const maestroOpt = maestroId ? Array.prototype.filter.call(sel.options, x => x.value === maestroId)[0] : null;
+  let maestroTesto = null, prev = '';
+  function etichettaMaestro() {
+    const o = Array.prototype.filter.call(sel.options, x => x.value === maestroId)[0];
+    if (!o) return;
+    if (maestroTesto === null) maestroTesto = o.textContent;
+    o.textContent = S.maestroMancano(appId).length ? 'Maestro · si apre con un patto' : maestroTesto;
+  }
+  function scegliObiettivo() {
+    const s = S.summary();
+    if (window.LogicaLab.sessionUI) LogicaLab.sessionUI.startDialog(s ? { edit: s.id } : undefined);
+  }
+  if (maestroId) {
+    sel.addEventListener('focusin', function () { prev = sel.value; etichettaMaestro(); });
+    sel.addEventListener('mousedown', function () { prev = sel.value; etichettaMaestro(); });
+    document.addEventListener('logicalab:session', etichettaMaestro);
+  }
+
+  sel.addEventListener('change', function (e) {
     togliNota();
+    if (maestroId && sel.value === maestroId) {
+      const mancano = S.maestroMancano(appId);
+      if (mancano.length) {
+        e.stopImmediatePropagation();                       // l'app non prepara nessuno schema
+        sel.value = prev || L.livelloDiFascia(app, 'base');
+        mostraNota(M.say('maestro-manca', S.tone(), { mancano: mancano }),
+          mancano.indexOf('obiettivo') >= 0 ? { testo: 'Scegli un obiettivo', fai: scegliObiettivo } : null);
+        return;
+      }
+      prev = sel.value;
+      mostraNota(M.say('maestro-benvenuto', S.tone()), null, 'level-note--maestro');
+      return;
+    }
+    prev = sel.value;
     const c = S.levelCheck(appId, sel.value);
     if (!c.forzato || !c.fascia || !c.suggerita) return;
     const k = sessioneId() + '|' + appId + '|' + c.fascia;

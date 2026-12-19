@@ -16,8 +16,9 @@ apps.filter(a => a.status !== 'soon').forEach(a => {
     const f = a.fasce && a.fasce[k];
     ok(f && f.livello && f.significato, a.id + ': manca la fascia ' + k);
   });
-  const liv = ['base', 'intermedio', 'avanzato'].map(k => L.livelloDiFascia(a, k));
-  ok(new Set(liv).size === 3, a.id + ': le tre fasce devono avere livelli diversi');
+  const liv = ['base', 'intermedio', 'avanzato', 'maestro'].map(k => L.livelloDiFascia(a, k));
+  ok(liv[3] === 'maestro', a.id + ': manca il livello Maestro');
+  ok(new Set(liv).size === 4, a.id + ': le quattro fasce devono avere livelli diversi');
   ok(L.fasciaDiLivello(a, L.livelloDiFascia(a, 'intermedio')) === 'intermedio', a.id + ': corrispondenza di andata e ritorno');
   // il livello dichiarato deve esistere davvero nell'app
   const sorgente = ['app.js', 'puzzles.js'].map(f => { try { return fs.readFileSync(path.join(__dirname, '..', '..', a.path, f), 'utf8'); } catch (e) { return ''; } }).join('\n');

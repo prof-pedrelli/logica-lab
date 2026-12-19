@@ -145,6 +145,7 @@ LogicaLab.session = (function () {
     const lv = L();
     if (!lv || !fascia) return false;
     const sug = fasciaSuggerita(entries, appId);
+    if (lv.fascia(fascia).bloccata) return false;           // Maestro ha il suo patto, non è un livello «forzato»
     return !!sug && lv.fascia(fascia).ordine > lv.fascia(sug).ordine;
   }
 
@@ -157,6 +158,7 @@ LogicaLab.session = (function () {
         app: e.app, appTitle: e.appTitle, level: e.level, solved: !!e.solved, at: Date.now(),
         fascia: fascia, helped: !!e.helped, forced: isForced(x.entries, e.app, fascia)
       });
+      segnaPortata(x);
       x.lastActive = Date.now();
       db.last = x.id;
     });
@@ -235,12 +237,19 @@ LogicaLab.session = (function () {
   }
 
   /* Cambia nome, titolo e/o obiettivo di una sessione. f = { name?, title?, goal? }. Cambiare l'obiettivo lo rimette «da raggiungere». */
+  /* Se la sessione ha un obiettivo e lo ha raggiunto, lo ricorda per sempre (serve per Maestro). */
+  function segnaPortata(x) {
+    if (x.goal && x.goal.type !== 'libera' && goalStatus(summarize(x)).reached) x.guidedDone = true;
+  }
   function setDetails(id, f) {
     if (!id) return false;
     const s = update(id, function (x) {
       if (typeof f.name === 'string') x.name = f.name;
       if (typeof f.title === 'string') x.title = f.title;
-      if (f.goal && f.goal.type) { x.goal = { type: f.goal.type, n: f.goal.n }; x.goalSeen = false; }
+      if (f.goal && f.goal.type) {
+        segnaPortata(x);                       // cambiare obiettivo (anche passando a libera) non cancella una sessione già portata a termine
+        x.goal = { type: f.goal.type, n: f.goal.n }; x.goalSeen = false;
+      }
     });
     if (s && typeof f.name === 'string' && tabId() === id) mem.name = f.name;
     notify();
@@ -363,7 +372,7 @@ LogicaLab.session = (function () {
     if (!lv) return [];
     const so = lv.SOGLIE, out = [];
     const chiavi = {};
-    entries.forEach(function (e) { if (e.fascia && !lv.fascia(e.fascia).bloccata) chiavi[e.app + '|' + e.fascia] = [e.app, e.fascia]; });
+    entries.forEach(function (e) { if (e.fascia && lv.fascia(e.fascia)) chiavi[e.app + '|' + e.fascia] = [e.app, e.fascia]; });
     Object.keys(chiavi).forEach(function (k) {
       const app = chiavi[k][0], fascia = chiavi[k][1];
       const lista = entries.filter(e => e.app === app && e.fascia === fascia);
@@ -380,6 +389,25 @@ LogicaLab.session = (function () {
   function traguardi(id) {
     const x = id ? find(readDb(), id) : current();
     return x ? traguardiDi(x.entries) : [];
+  }
+
+  /* Che cosa manca per entrare in Maestro in un'app (lista vuota = si può entrare):
+     una sessione guidata con l'obiettivo raggiunto (su questo dispositivo), abbastanza schemi Avanzato risolti
+     in quell'app, e un obiettivo scelto nella sessione di questa scheda. */
+  function maestroMancano(appId) {
+    const lv = L();
+    if (!lv) return [];
+    const db = readDb();
+    let guidata = false, avanzati = 0;
+    db.sessions.forEach(function (x) {
+      if (x.guidedDone || (x.goal && x.goal.type !== 'libera' && goalStatus(summarize(x)).reached)) guidata = true;
+      avanzati += x.entries.filter(e => e.app === appId && e.fascia === 'avanzato' && e.solved).length;
+    });
+    const cur = current();
+    return lv.maestroMancano({
+      sessioneGuidataConclusa: guidata, avanzatiRisolti: avanzati,
+      obiettivoAccettato: !!(cur && cur.goal && cur.goal.type !== 'libera')
+    });
   }
 
   /* Il tono dei messaggi: guidata se la sessione ha un obiettivo, libera se è «libera». Non si perde nulla. */
@@ -416,7 +444,7 @@ LogicaLab.session = (function () {
     return { fascia: fascia, suggerita: fasciaSuggerita(entries, appId), forzato: isForced(entries, appId, fascia) };
   }
 
-  return { traguardi, levelInfo, levelCheck, tone, current, record, getName, setName, end, summary, approxText, clockText, mountPanel,
+  return { maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, getName, setName, end, summary, approxText, clockText, mountPanel,
            start, switchTo, conclude, remove, markCertDownloaded, list,
            setDetails, rename, markGoalSeen, goalStatus };
 })();

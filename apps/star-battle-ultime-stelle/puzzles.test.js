@@ -8,7 +8,7 @@ const sizes = [5, 6, 7, 8];
 const SEEDS = 40;
 
 for (const n of sizes) {
-  for (const k of [1, 2, 3]) {
+  for (const k of [1, 2, 3, 4]) {
     const t0 = Date.now();
     let worst = 0;
     for (let seed = 1; seed <= SEEDS; seed++) {

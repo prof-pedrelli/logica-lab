@@ -240,5 +240,24 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(S.traguardi('inesistente').length === 0, 'sessione inesistente: nessun Traguardo');
 }
 
+/* 15. Maestro: si apre con tutte e tre le condizioni; i suoi Traguardi si ottengono come gli altri */
+{
+  const S = scheda(new Store());
+  const r = (level, solved, helped) => S.record({ app: 'hashi-errori', appTitle: 'Hashi', level, solved, helped });
+  ok(S.maestroMancano('hashi-errori').join() === 'sessione-guidata,schemi-avanzato,obiettivo', 'Maestro chiuso all\'inizio');
+  const id = S.start({ name: 'Anna', goal: { type: 'schemi', n: 2 } });
+  ok(S.maestroMancano('hashi-errori').join() === 'sessione-guidata,schemi-avanzato', 'con un obiettivo manca il resto');
+  for (let i = 0; i < 10; i++) r('Esperto', true, false);
+  ok(S.goalStatus(S.summary()).reached, 'obiettivo raggiunto');
+  ok(S.maestroMancano('hashi-errori').length === 0, 'obiettivo raggiunto + 10 schemi Avanzato: Maestro si apre');
+  ok(S.maestroMancano('star-battle-errori').join() === 'schemi-avanzato', 'gli schemi Avanzato contano per app');
+  S.setDetails(id, { goal: { type: 'libera' } });
+  ok(S.maestroMancano('hashi-errori').join() === 'obiettivo', 'passando a libera manca l\'obiettivo di questa sessione');
+  for (let i = 0; i < 5; i++) r('Maestro', true, false);
+  const t = S.traguardi().filter(x => x.fascia === 'maestro');
+  ok(t.length === 1 && t[0].fasciaNome === 'Maestro', 'Traguardo Maestro');
+  ok(S.levelInfo('hashi-errori').forzato === false, 'Maestro non conta come livello forzato');
+}
+
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);

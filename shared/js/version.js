@@ -14,14 +14,18 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.13.0',
+      versione: '1.14.0',
       data: '2026-12-19',
       novita: [
+        'Nuovo livello Maestro in tutte le app: schemi più grandi e più impegnativi, con un Traguardo tutto suo.',
+        'Maestro si apre con un patto: aver portato a termine una sessione con un obiettivo, aver risolto qualche schema di livello Avanzato e scegliere un obiettivo per la sessione in corso. Se manca qualcosa, un messaggio ti dice che cosa.'
+      ],
+      storia: [
+        { versione: '1.13.0', data: '2026-12-19', novita: [
         'L\'attestato ora si chiama «Resoconto di allenamento»: racconta che cosa hai fatto in una sessione.',
         'Nuovi Traguardi: quando in un livello di un\'app risolvi con sicurezza e senza aiuti la maggior parte degli ultimi schemi, ottieni il Traguardo di quella fascia (Base, Intermedio o Avanzato) e lo puoi scaricare.',
         'I Traguardi si vedono nel pannello della sessione e nell\'elenco «Le tue sessioni» della pagina iniziale.'
-      ],
-      storia: [
+        ] },
         { versione: '1.12.0', data: '2026-12-19', novita: [
         'Dopo qualche schema l\'app ti suggerisce, con gentilezza, se provare un livello più alto oppure uno più facile. Decidi sempre tu.',
         'Se scegli un livello più avanti di dove sei, compare una nota: puoi provarlo lo stesso, e quello consigliato resta lì.'
@@ -89,10 +93,11 @@ LogicaLab.version = (function () {
     },
     apps: {
       'star-battle-errori': {
-        versione: '1.9.0',
+        versione: '1.10.0',
         data: '2026-12-19',
-        novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'],
+        novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [
+          { versione: '1.9.0', data: '2026-12-19', novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'] },
           { versione: '1.8.0', data: '2026-12-19', novita: ['Livello suggerito: dopo qualche schema ti viene proposto, con gentilezza, un livello più alto o più facile; se forzi un livello compare una nota.'] },
           { versione: '1.7.0', data: '2026-12-19', novita: ['Sessioni di allenamento: puoi scegliere un titolo e un obiettivo (schemi o minuti) e concludere la sessione senza perdere l\'attestato.'] },
           { versione: '1.6.0', data: '2026-12-18', novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'] },
@@ -108,10 +113,11 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.8.0',
+        versione: '1.9.0',
         data: '2026-12-19',
-        novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'],
+        novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [
+          { versione: '1.8.0', data: '2026-12-19', novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'] },
           { versione: '1.7.0', data: '2026-12-19', novita: ['Livello suggerito: dopo qualche schema ti viene proposto, con gentilezza, un livello più alto o più facile; se forzi un livello compare una nota.'] },
           { versione: '1.6.0', data: '2026-12-19', novita: ['Sessioni di allenamento: puoi scegliere un titolo e un obiettivo (schemi o minuti) e concludere la sessione senza perdere l\'attestato.'] },
           { versione: '1.5.0', data: '2026-12-18', novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'] },
@@ -129,10 +135,11 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.7.0',
+        versione: '1.8.0',
         data: '2026-12-19',
-        novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'],
+        novita: ['Maestro ora si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [
+          { versione: '1.7.0', data: '2026-12-19', novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'] },
           { versione: '1.6.0', data: '2026-12-19', novita: ['Livello suggerito: dopo qualche schema ti viene proposto, con gentilezza, un livello più alto o più facile; se forzi un livello compare una nota.'] },
           { versione: '1.5.0', data: '2026-12-19', novita: ['Sessioni di allenamento: puoi scegliere un titolo e un obiettivo (schemi o minuti) e concludere la sessione senza perdere l\'attestato.'] },
           { versione: '1.4.0', data: '2026-12-18', novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'] },
@@ -146,10 +153,11 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-ultime-stelle': {
-        versione: '1.9.0',
+        versione: '1.10.0',
         data: '2026-12-19',
-        novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'],
+        novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [
+          { versione: '1.9.0', data: '2026-12-19', novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'] },
           { versione: '1.8.0', data: '2026-12-19', novita: ['Livello suggerito: dopo qualche schema ti viene proposto, con gentilezza, un livello più alto o più facile; se forzi un livello compare una nota.'] },
           { versione: '1.7.0', data: '2026-12-19', novita: ['Sessioni di allenamento: puoi scegliere un titolo e un obiettivo (schemi o minuti) e concludere la sessione senza perdere l\'attestato.'] },
           { versione: '1.6.0', data: '2026-12-18', novita: ['I pulsanti principali e l\'aiuto sono nel pannello a destra; la sessione è in fondo al pannello, in una riga che si apre per i dettagli.'] },

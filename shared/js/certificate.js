@@ -87,20 +87,25 @@ LogicaLab.certificate = (function () {
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
     const t = data.traguardo || {};
-    ctx.fillStyle = '#fffdf5';
+    const maestro = t.fascia === 'maestro';
+    const C = maestro
+      ? { sfondo: '#faf7ff', cornice: '#5b2fa0', filetto: '#d9c3ff', marchio: '#5b2fa0', stelle: '#b26a00', nome: '#5b2fa0', riga: '#d9c3ff' }
+      : { sfondo: '#fffdf5', cornice: '#b26a00', filetto: '#f2d27a', marchio: '#8a5200', stelle: '#b26a00', nome: '#8a5200', riga: '#ead9a8' };
+    ctx.fillStyle = C.sfondo;
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#b26a00'; ctx.lineWidth = 14;
+    ctx.strokeStyle = C.cornice; ctx.lineWidth = maestro ? 22 : 14;
     ctx.strokeRect(50, 50, W - 100, H - 100);
-    ctx.strokeStyle = '#f2d27a'; ctx.lineWidth = 4;
+    ctx.strokeStyle = C.filetto; ctx.lineWidth = 4;
     ctx.strokeRect(80, 80, W - 160, H - 160);
+    if (maestro) { ctx.strokeStyle = C.stelle; ctx.lineWidth = 3; ctx.strokeRect(104, 104, W - 208, H - 208); }
 
-    centered(ctx, '◆  LOGICA LAB  ◆', 250, 46, '700', '#8a5200', 1200);
+    centered(ctx, '◆  LOGICA LAB  ◆', 250, 46, '700', C.marchio, 1200);
     centered(ctx, 'Traguardo ' + (t.fasciaNome || ''), 390, 120, '700', '#1f2430', 1400);
-    centered(ctx, '★  ★  ★', 490, 56, '400', '#b26a00', 600);
+    centered(ctx, maestro ? '★  ★  ★  ★  ★' : '★  ★  ★', 490, 56, '400', C.stelle, 800);
 
     const name = (data.name || '').trim() || '………………………………';
-    centered(ctx, name, 640, 110, '700', '#8a5200', 1300);
-    ctx.strokeStyle = '#ead9a8'; ctx.lineWidth = 3;
+    centered(ctx, name, 640, 110, '700', C.nome, 1300);
+    ctx.strokeStyle = C.riga; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(400, 680); ctx.lineTo(W - 400, 680); ctx.stroke();
 
     centered(ctx, 'ha raggiunto il Traguardo ' + (t.fasciaNome || ''), 780, 50, '400', '#1f2430', 1350);

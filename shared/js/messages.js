@@ -22,6 +22,10 @@ LogicaLab.messages = (function () {
       guidata: 'Hai raggiunto il Traguardo {traguardo}! Puoi scaricarlo quando vuoi.',
       libera:  'Ecco un Traguardo: {traguardo}. Lo scarichi quando vuoi.'
     },
+    'maestro-benvenuto': {
+      guidata: 'Benvenuto in Maestro! Qui ti aspettano schemi più grandi e più impegnativi: prenditi tutto il tempo che ti serve.',
+      libera:  'Benvenuto in Maestro: schemi più grandi e impegnativi. Nessuna fretta.'
+    },
     'maestro-manca': {
       guidata: 'Per entrare in Maestro manca ancora: {mancano}.',
       libera:  'Maestro ha un patto d\'ingresso. Ti manca: {mancano}.'

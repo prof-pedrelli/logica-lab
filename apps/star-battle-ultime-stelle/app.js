@@ -13,7 +13,8 @@
   const LEVELS = [
     { id: 'esploratore',  name: 'Esploratore',  k: 1 },
     { id: 'avventuriero', name: 'Avventuriero', k: 2 },
-    { id: 'esperto',      name: 'Esperto',      k: 3 }
+    { id: 'esperto',      name: 'Esperto',      k: 3 },
+    { id: 'maestro',      name: 'Maestro',      k: 4 }   // si apre con un patto (levels.js)
   ];
   const PAUSE_EVERY = 5;      // messaggio gentile ogni 5 schemi (come nella prima app)
 

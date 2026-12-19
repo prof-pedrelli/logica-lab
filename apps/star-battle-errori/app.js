@@ -10,7 +10,8 @@
   const LEVELS = [
     { id: 'esploratore',  name: 'Esploratore',  n: 5 },
     { id: 'avventuriero', name: 'Avventuriero', n: 6 },
-    { id: 'esperto',      name: 'Esperto',      n: 8 }
+    { id: 'esperto',      name: 'Esperto',      n: 8 },
+    { id: 'maestro',      name: 'Maestro',      n: 9 }   // si apre con un patto (levels.js)
   ];
   const P_VALID = { rara: 0.12, media: 0.25, frequente: 0.4 };   // quanti schemi sono già corretti
   const PAUSE_EVERY = 5;                                          // messaggio gentile ogni 5 schemi

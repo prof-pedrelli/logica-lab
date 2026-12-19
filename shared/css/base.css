@@ -441,3 +441,9 @@ details.rules-panel li + li { margin-top: 0; }
   border-left: 4px solid var(--brand); border-radius: var(--radius-sm);
 }
 .level-note p, .level-suggest p { margin: 0; flex: 1 1 14rem; }
+
+/* Benvenuto in Maestro: una comparsa morbida, che sparisce con «niente movimento» */
+.level-note--maestro { animation: maestro-in .6s ease-out; border-left-color: var(--brand-dark); }
+@keyframes maestro-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .level-note--maestro { animation: none; } }
+html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
