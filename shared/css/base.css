@@ -432,3 +432,12 @@ details.rules-panel li + li { margin-top: 0; }
 .coords-frame[data-coords="foglio"] .coords-cols span,
 .coords-frame[data-coords="foglio"] .coords-rows span { background: var(--surface-2); padding: .2rem 0; }
 .coords-frame[data-coords="foglio"] .coords-rows span { padding: 0 .2rem; }
+
+/* Livello suggerito (shared/js/level-hints.js): note gentili, mai bloccanti */
+.level-note, .level-suggest {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem;
+  margin: .5rem 0 0; padding: .5rem .75rem;
+  background: var(--brand-soft); color: var(--text);
+  border-left: 4px solid var(--brand); border-radius: var(--radius-sm);
+}
+.level-note p, .level-suggest p { margin: 0; flex: 1 1 14rem; }
