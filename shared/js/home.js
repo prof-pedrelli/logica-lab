@@ -2,7 +2,8 @@
    Per ogni app mostra, con tono calmo (niente punteggi, percentuali o barre da riempire):
    - quanti schemi sono stati risolti (da progress.js);
    - «Da riprendere» se c'è una partita salvata non conclusa;
-   - «Nuova» se la voce in apps.js ha `nuova: true`. */
+   - «Nuova» se la voce in apps.js ha `nuova: true`.
+   In cima, se ci sono sessioni sul dispositivo, l'elenco «Le tue sessioni» (session-ui.js). */
 (function () {
   const root = document.getElementById('gruppi');
   if (!root) return;
@@ -48,6 +49,8 @@
     card.appendChild(meta);
     return card;
   }
+
+  if (LogicaLab.sessionUI && LogicaLab.sessionUI.mountHomeList) LogicaLab.sessionUI.mountHomeList(root);
 
   gruppi.forEach(function (g) {
     const lista = apps.filter(a => a.gruppo === g.id).sort((a, b) => (a.livello || 0) - (b.livello || 0));

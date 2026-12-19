@@ -286,8 +286,69 @@ LogicaLab.sessionUI = (function () {
     render();
   }
 
+  /* ---------- Elenco delle sessioni nella Home ----------
+     Compare solo se sul dispositivo c'è almeno una sessione. «Riprendi» riattiva la sessione e apre
+     l'ultima app usata; «Attestato» vale per qualsiasi sessione, anche conclusa. */
+  function mountHomeList(root) {
+    const box = el('section', 'card home-sessions stack');
+    box.setAttribute('aria-labelledby', 'home-ses-h');
+    box.hidden = true;
+    const head = el('div', 'home-sessions__head');
+    const h = el('h2', '', 'Le tue sessioni');
+    h.id = 'home-ses-h';
+    head.append(h, btn('Inizia una sessione', 'btn', () => startDialog()));
+    const list = el('ul', 'ses-list ses-others');
+    const note = el('p', 'ses-note', 'Le sessioni si cancellano da sole 4 ore dopo l\'ultima attività. Se più persone usano questo computer, scarica l\'attestato e concludi la sessione prima di lasciare il posto.');
+    box.append(head, list, note);
+    root.insertBefore(box, root.firstChild);
+
+    function appPath(id) {
+      const a = (LogicaLab.apps || []).filter(x => x.id === id && x.status !== 'soon')[0];
+      return a ? a.path : '';
+    }
+    let sig = null;
+    function render() {
+      const tutte = S().list();
+      box.hidden = tutte.length === 0;
+      const nuova = tutte.map(x => [x.id, x.status, x.total, x.title, x.name, x.certDownloaded, x.inQuestaScheda, x.status === 'attiva' ? '' : x.lastActive].join('|')).join(';');
+      if (nuova === sig) return;
+      sig = nuova;
+      list.textContent = '';
+      tutte.forEach(function (x) {
+        const li = el('li');
+        li.appendChild(el('div', 'home-sessions__name', etichetta(x)));
+        const g = S().goalStatus(x);
+        let stato;
+        if (x.status === 'conclusa') stato = 'conclusa · attestato disponibile fino alle ' + S().clockText(x.expiresAt);
+        else if (x.status === 'in pausa') stato = 'in pausa · si cancella alle ' + S().clockText(x.expiresAt);
+        else stato = x.inQuestaScheda ? 'in corso' : 'aperta in un\'altra scheda';
+        let t = plural(x.total, 'schema', 'schemi') + ' · ' + stato;
+        if (g.text) t += ' · obiettivo: ' + g.text + (g.reached ? ' (raggiunto)' : '');
+        li.appendChild(el('div', 'ses-note', t));
+        const r = el('div', 'row ses-others__row');
+        if (x.status !== 'conclusa') {
+          const dove = appPath(x.lastApp);
+          const testo = x.status === 'in pausa' ? 'Riprendi' : (x.inQuestaScheda ? 'Continua' : 'Passa a questa');
+          r.appendChild(btn(testo, 'btn btn--primary', () => {
+            S().switchTo(x.id);
+            if (dove) window.location.href = dove;
+          }));
+        }
+        r.appendChild(btn('Attestato', 'btn', () => LogicaLab.certificate.open({ id: x.id })));
+        r.appendChild(btn('Cancella ora', 'btn btn--ghost', () => {
+          if (window.confirm('Cancellare questa sessione? L\'attestato non si potrà più avere.')) S().remove(x.id);
+        }));
+        li.appendChild(r);
+        list.appendChild(li);
+      });
+    }
+    document.addEventListener('logicalab:session', render);
+    setInterval(render, 30000);
+    render();
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBanner);
   else initBanner();
 
-  return { mountPanel, renderLine, startDialog };
+  return { mountPanel, mountHomeList, renderLine, startDialog };
 })();

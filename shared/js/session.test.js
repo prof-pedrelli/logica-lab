@@ -167,5 +167,14 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(S.summary(id2).name === '', 'la sessione successiva parte senza nome');
 }
 
+/* 11. L'ultima app usata serve alla Home per «Riprendi» */
+{
+  const S = scheda(new Store());
+  const id = S.start({ name: 'Anna' });
+  ok(S.summary(id).lastApp === '', 'senza schemi nessuna app');
+  rec(S, 'hashi', true);
+  ok(S.summary(id).lastApp === 'hashi', 'ultima app registrata');
+}
+
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);

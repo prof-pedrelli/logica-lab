@@ -250,7 +250,8 @@ LogicaLab.session = (function () {
       concludedAt: s.concludedAt, expiresAt: s.lastActive + KEEP_MS, certDownloaded: !!s.certDownloaded, goalSeen: !!s.goalSeen,
       activeMs: s.activeMs,
       total: s.entries.length, solved: s.entries.filter(e => e.solved).length,
-      apps: apps, single: apps.length === 1 ? apps[0] : null
+      apps: apps, single: apps.length === 1 ? apps[0] : null,
+      lastApp: s.entries.length ? s.entries[s.entries.length - 1].app : ''
     };
   }
 
