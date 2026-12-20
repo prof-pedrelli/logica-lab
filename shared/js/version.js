@@ -14,12 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.15.1',
-      data: '2026-12-19',
+      versione: '1.16.0',
+      data: '2026-12-20',
       novita: [
-        'Nessuna novità da vedere: abbiamo sistemato il codice perché le regole dei livelli e il percorso a tessere siano uguali anche nelle altre suite.'
+        'Il percorso a tessere passa a sinistra dello schema, in verticale, come nelle app dei circuiti. Su schermi stretti resta una fila sopra lo schema.',
+        'Se le tessere sono tante, la fascia scorre da sola e tiene in vista quella in cui sei.'
       ],
       storia: [
+        { versione: '1.15.1', data: '2026-12-19', novita: [
+        'Nessuna novità da vedere: abbiamo sistemato il codice perché le regole dei livelli e il percorso a tessere siano uguali anche nelle altre suite.'
+        ] },
         { versione: '1.15.0', data: '2026-12-19', novita: [
         'Sopra lo schema compare il percorso della sessione: una fila di tessere, una per ogni schema. Si riempiono man mano e ti fanno vedere quanto hai fatto e quanto resta.',
         'Una tessera piena con ✓ è uno schema risolto; con un puntino è uno schema esaminato o risolto con un aiuto. Toccandola scopri in che livello l\'hai fatto.',

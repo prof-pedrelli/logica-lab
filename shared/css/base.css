@@ -465,5 +465,17 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 .tile--fare .tile__txt, .tile--piu .tile__txt { background: var(--surface); border: 2px dashed var(--control-line); color: var(--text-soft); font-weight: 500; }
 .tile__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .tiles__more { align-self: center; color: var(--text-soft); }
-.tiles__caption { margin: .3rem 0 0; min-height: 1.3em; font-size: .9rem; color: var(--text-soft); }
+.tiles__caption { margin: 0 0 .3rem; font-size: .9rem; color: var(--text-soft); }
+.tiles__caption[hidden] { display: none; }
+.tiles { overflow-y: auto; }
+/* Schermo largo: fascia verticale a sinistra dello schema (colonna in più del layout comune) */
+@media (min-width: 861px) {
+  .play-layout--3.play-layout--tiles { grid-template-columns: 3rem minmax(0, 1fr) minmax(260px, 340px); }
+  .play-layout--tiles > .tiles { grid-column: 1; position: sticky; top: 1rem; align-self: start; margin: 0;
+    max-height: calc(100vh - 2rem); padding: 3px; }
+  .play-layout--tiles > .game-col { grid-column: 2; }
+  .play-layout--tiles > .side-panel { grid-column: 3; }
+  .play-layout--tiles .tiles__list { flex-direction: column; flex-wrap: nowrap; }
+  .play-layout--tiles .tile__btn, .play-layout--tiles .tile__txt { width: 100%; min-width: 0; }
+}
 @media (max-width: 600px) { .tile__btn, .tile__txt { min-width: 1.9rem; height: 1.9rem; } }

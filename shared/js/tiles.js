@@ -1,7 +1,10 @@
 /* Logica Lab – percorso a tessere: la sessione vista come una fila di tappe.
    - La logica (build, frase) sta in tiles-core.js, che va caricato prima.
-   - mount(): disegna la striscia sopra lo schema (in .game-col) e si aggiorna da sola quando la sessione cambia
+   - mount(): disegna la fascia di tessere e si aggiorna da sola quando la sessione cambia
      (evento «logicalab:session»). Nessun codice nelle singole app.
+     Schermo largo: fascia verticale a sinistra dello schema (colonna in più di .play-layout--3).
+     Schermo stretto (≤ 860 px) o pagina senza .play-layout: striscia orizzontale sopra lo schema.
+     Toccando una tessera, la sua descrizione compare in una riga piccola in cima alla colonna dello schema.
    Stati (si riconoscono dalla forma e dal segno, non solo dal colore):
      risolto   = piena con ✓          aiutato   = risolto con un aiuto: tenue con •
      esaminato = esaminato, non risolto: tenue con •   corso = la tappa di adesso: bordo spesso
@@ -30,16 +33,17 @@ LogicaLab.tiles = (function () {
   function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
 
   /* ---------- Disegno ---------- */
-  function render(root) {
+  function render(root, caption, layout) {
     const sum = LogicaLab.session && LogicaLab.session.summary();
-    if (!sum) { root.hidden = true; root.textContent = ''; return; }
+    if (!sum) { root.hidden = true; root.textContent = ''; caption.hidden = true; caption.textContent = ''; if (layout) layout.classList.remove('play-layout--tiles'); return; }
     root.hidden = false;
+    caption.hidden = false;
+    if (layout) layout.classList.add('play-layout--tiles');
     const r = build(sum, { defaultCount: Number(root.getAttribute('data-default-count')) || 0 });
     root.textContent = '';
     root.setAttribute('aria-label', 'Percorso della sessione: ' + frase(r));
     const list = el('ol', 'tiles__list');
-    const caption = el('p', 'tiles__caption');
-    caption.setAttribute('aria-live', 'polite');
+    caption.textContent = '';
     if (r.hidden) list.appendChild(el('li', 'tiles__more', '…'));
     r.tiles.forEach(function (t) {
       const li = el('li', 'tile tile--' + t.kind);
@@ -64,16 +68,27 @@ LogicaLab.tiles = (function () {
       li.setAttribute('aria-label', 'La fila continua finché vuoi');
       list.appendChild(li);
     }
-    root.append(list, caption);
+    root.appendChild(list);
+    /* Fascia lunga: resta nell'altezza dello schermo e scorre da sola fino alla tappa in corso */
+    const cur = list.querySelector('.tile--corso');
+    if (cur && root.scrollHeight > root.clientHeight) {
+      root.scrollTop = Math.max(0, cur.offsetTop - root.clientHeight / 2);
+    }
   }
 
   function mount() {
     const col = document.querySelector('.game-col');
-    if (!col || col.querySelector('.tiles')) return;
+    if (!col || document.querySelector('.tiles')) return;
+    const layout = col.closest('.play-layout');
     const root = el('nav', 'tiles');
+    const caption = el('p', 'tiles__caption');
+    caption.setAttribute('aria-live', 'polite');
     root.hidden = true;
-    col.insertBefore(root, col.firstChild);
-    const redraw = function () { render(root); };
+    caption.hidden = true;
+    col.insertBefore(caption, col.firstChild);
+    if (layout) layout.insertBefore(root, col);       /* colonna a sinistra (o striscia sopra, su schermi stretti) */
+    else col.insertBefore(root, col.firstChild);
+    const redraw = function () { render(root, caption, layout); };
     document.addEventListener('logicalab:session', redraw);
     redraw();
   }
