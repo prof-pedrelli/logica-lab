@@ -1,8 +1,8 @@
 /* Logica Lab – percorso a tessere: la sessione vista come una fila di tappe.
    - La logica (build, frase) sta in tiles-core.js, che va caricato prima.
-   - mount(): disegna la fascia di tessere e si aggiorna da sola quando la sessione cambia
+   - mount(): disegna la scheda della sessione (sempre presente; senza sessione invita a iniziarne una) e si aggiorna da sola quando la sessione cambia
      (evento «logicalab:session»). Nessun codice nelle singole app.
-     Schermo largo: fascia verticale a sinistra dello schema (colonna in più di .play-layout--3).
+     Schermo largo: scheda a sinistra dello schema (colonna in più di .play-layout--3), tessere in griglia.
      Schermo stretto (≤ 860 px) o pagina senza .play-layout: striscia orizzontale sopra lo schema.
      Toccando una tessera, la sua descrizione compare in una riga piccola in cima alla colonna dello schema.
    Stati (si riconoscono dalla forma e dal segno, non solo dal colore):
@@ -33,18 +33,30 @@ LogicaLab.tiles = (function () {
   function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
 
   /* ---------- Disegno ---------- */
-  function render(root, caption, layout) {
+  function render(root, caption) {
     const sum = LogicaLab.session && LogicaLab.session.summary();
-    if (!sum) { root.hidden = true; root.textContent = ''; caption.hidden = true; caption.textContent = ''; if (layout) layout.classList.remove('play-layout--tiles'); return; }
     root.hidden = false;
-    caption.hidden = false;
-    if (layout) layout.classList.add('play-layout--tiles');
-    const r = build(sum, { defaultCount: Number(root.getAttribute('data-default-count')) || 0 });
     root.textContent = '';
+    caption.textContent = '';
+    if (!sum) {                                   /* la scheda c'è sempre: senza sessione invita a iniziarne una */
+      caption.hidden = true;
+      root.setAttribute('aria-label', 'Sessione di allenamento: nessuna sessione in corso');
+      const head = el('div', 'tiles__head tiles__head--vuota');
+      head.appendChild(el('strong', 'tiles__title', 'Nessuna sessione'));
+      head.appendChild(el('small', 'tiles__goal', 'Inizia una sessione per tenere traccia dei tuoi schemi.'));
+      const b = el('button', 'btn tiles__start', 'Inizia una sessione');
+      b.type = 'button';
+      b.addEventListener('click', function () { if (LogicaLab.sessionUI && LogicaLab.sessionUI.startDialog) LogicaLab.sessionUI.startDialog(); });
+      root.append(head, b);
+      return;
+    }
+    caption.hidden = false;
+    const r = build(sum, { defaultCount: Number(root.getAttribute('data-default-count')) || 0 });
     root.setAttribute('aria-label', 'Percorso della sessione: ' + frase(r));
     const g = LogicaLab.session.goalStatus(sum);
     const head = el('div', 'tiles__head');
-    head.appendChild(el('strong', 'tiles__title', sum.title || 'La tua sessione'));
+    head.appendChild(el('strong', 'tiles__title', sum.name || 'La tua sessione'));
+    if (sum.title) head.appendChild(el('small', 'tiles__goal', sum.title));
     head.appendChild(el('small', 'tiles__goal', g.text || 'Allenamento libero'));
     root.appendChild(head);
     const list = el('ol', 'tiles__list');
@@ -88,12 +100,12 @@ LogicaLab.tiles = (function () {
     const root = el('nav', 'tiles');
     const caption = el('p', 'tiles__caption');
     caption.setAttribute('aria-live', 'polite');
-    root.hidden = true;
     caption.hidden = true;
     col.insertBefore(caption, col.firstChild);
+    if (layout) layout.classList.add('play-layout--tiles');
     if (layout) layout.insertBefore(root, col);       /* colonna a sinistra (o striscia sopra, su schermi stretti) */
     else col.insertBefore(root, col.firstChild);
-    const redraw = function () { render(root, caption, layout); };
+    const redraw = function () { render(root, caption); };
     document.addEventListener('logicalab:session', redraw);
     redraw();
   }

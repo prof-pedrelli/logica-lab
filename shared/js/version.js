@@ -14,12 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.17.1',
+      versione: '1.18.0',
       data: '2026-12-20',
       novita: [
-        'La fascia della sessione, lo schema e il pannello a destra sono ora tre schede uguali (stessa cornice sottile, stessi angoli) e stanno più vicine, al centro della pagina.'
+        'A sinistra dello schema c\'è sempre la scheda della sessione: in alto un riquadro colorato con il tuo nome, il titolo e l\'obiettivo, sotto le tessere in una griglia. Senza sessione ti invita a iniziarne una.',
+        'La scheda della sessione, lo schema e il pannello a destra hanno la stessa cornice sottile e gli stessi angoli, stanno vicine e le regole in alto sono larghe quanto loro.',
+        'Il colore della sessione non arriva più fino al bordo: sta nel riquadro in alto e nelle tessere.'
       ],
       storia: [
+        { versione: '1.17.1', data: '2026-12-20', novita: [
+        'La fascia della sessione, lo schema e il pannello a destra sono ora tre schede uguali (stessa cornice sottile, stessi angoli) e stanno più vicine, al centro della pagina.'
+        ] },
         { versione: '1.17.0', data: '2026-12-20', novita: [
         'Ogni sessione ha un suo colore, a scelta tra sei (blu, turchese, verde, viola, arancio, ardesia): lo scegli quando inizi la sessione e lo puoi cambiare in ogni momento.',
         'Mentre sei in una sessione compare una cornice sottile di quel colore attorno alla pagina; se ti disturba la spegni in Impostazioni («Cornice colorata durante la sessione»).',

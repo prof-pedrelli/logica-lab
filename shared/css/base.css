@@ -251,9 +251,10 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 /* Le tre schede (fascia della sessione, schema, pannello) hanno la stessa cornice sottile neutra e gli stessi angoli;
    le colonne laterali si dividono lo spazio che avanza, così le schede stanno vicine e al centro. */
 :root { --col-gioco: min(680px, max(440px, calc(100vh - 440px))); }   /* larghezza della scheda dello schema */
-.play-layout--3 > .rules-panel { grid-column: 1 / -1; }
+.play-layout--3 > .rules-panel, .play-layout--3 > .session-banner { grid-column: 1 / -1; }
 @media (min-width: 861px) {
   .play-layout--3 { grid-template-columns: minmax(0, 1fr) minmax(0, var(--col-gioco)) minmax(260px, 340px) minmax(0, 1fr); gap: .75rem; }
+  .play-layout--3 > .rules-panel, .play-layout--3 > .session-banner { grid-column: 2 / -2; }      /* larghe quanto le tre schede insieme */
   .play-layout--3 > .game-col { grid-column: 2; }
   .play-layout--3 > .side-panel { grid-column: 3; }
 }
@@ -463,13 +464,15 @@ details.rules-panel li + li { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .level-note--maestro { animation: none; } }
 html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 
-/* ---------- Percorso a tessere (tiles.js): la sessione come fila di tappe ---------- */
-.tiles { margin: 0 0 .5rem; overflow: hidden; }
+/* ---------- Scheda della sessione (tiles.js): chi gioca e il percorso a tessere ---------- */
+.tiles { margin: 0 0 .5rem; padding: .5rem; display: flex; flex-direction: column; gap: .5rem; }
 .tiles[hidden] { display: none; }
-.tiles__head { background: var(--sess); color: var(--sess-on); padding: .35rem .6rem; line-height: 1.25; overflow-wrap: anywhere; }
-.tiles__title { display: block; font-size: .9rem; font-weight: 600; }
-.tiles__goal { display: block; font-size: .8rem; }
-.tiles__list { list-style: none; margin: 0; padding: .5rem; display: flex; flex-wrap: wrap; gap: .3rem; overflow-y: auto; }
+.tiles__head { background: var(--sess); color: var(--sess-on); padding: .4rem .65rem; line-height: 1.3; overflow-wrap: anywhere; border-radius: var(--radius-sm); }
+.tiles__head--vuota { background: var(--surface-2); color: var(--text); }
+.tiles__title { display: block; font-size: .95rem; font-weight: 600; }
+.tiles__goal { display: block; font-size: .85rem; }
+.tiles__start { width: 100%; }
+.tiles__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; overflow-y: auto; }
 .tile { margin: 0; }
 .tile__btn, .tile__txt {
   display: flex; align-items: center; justify-content: center;
@@ -485,14 +488,14 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 .tiles__more { align-self: center; color: var(--text-soft); }
 .tiles__caption { margin: 0 0 .3rem; font-size: .9rem; color: var(--text-soft); }
 .tiles__caption[hidden] { display: none; }
-/* Schermo largo: fascia verticale a sinistra dello schema (colonna in più del layout comune) */
+/* Schermo largo: scheda a sinistra dello schema, larga circa due terzi del pannello a destra; tessere in griglia */
 @media (min-width: 861px) {
-  .play-layout--3.play-layout--tiles { grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, var(--col-gioco)) minmax(260px, 340px) minmax(0, 1fr); }
-  .play-layout--tiles > .tiles { grid-column: 2; position: sticky; top: 1rem; align-self: start; margin: 0;
-    max-height: calc(100vh - 2rem); display: flex; flex-direction: column; }
+  .play-layout--3.play-layout--tiles { grid-template-columns: minmax(0, 1fr) minmax(9rem, 14rem) minmax(0, var(--col-gioco)) minmax(260px, 340px) minmax(0, 1fr); }
+  .play-layout--tiles > .rules-panel, .play-layout--tiles > .session-banner { grid-column: 2 / -2; }
+  .play-layout--tiles > .tiles { grid-column: 2; position: sticky; top: 1rem; align-self: start; margin: 0; max-height: calc(100vh - 2rem); }
   .play-layout--tiles > .game-col { grid-column: 3; }
   .play-layout--tiles > .side-panel { grid-column: 4; }
-  .play-layout--tiles .tiles__list { flex-direction: column; flex-wrap: nowrap; min-height: 0; }
+  .play-layout--tiles .tiles__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr)); min-height: 0; }
   .play-layout--tiles .tile__btn, .play-layout--tiles .tile__txt { width: 100%; min-width: 0; }
 }
 /* Scelta del colore nella finestra della sessione */
