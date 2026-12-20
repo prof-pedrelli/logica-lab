@@ -10,7 +10,8 @@
 .board {
   --n: 6;
   display: grid;
-  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--n), minmax(0, 1fr));   /* righe tutte uguali anche se alcune celle sono vuote */
   width: 100%;
   aspect-ratio: 1;
   border: 3px solid var(--text);
