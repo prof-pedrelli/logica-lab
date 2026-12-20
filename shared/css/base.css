@@ -248,12 +248,24 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
    Desktop e tablet: regole richiudibili in alto (a tutta larghezza), poi lo schema a sinistra
    (grande: segue l'altezza dello schermo) e il pannello messaggi/aiuti/sessione a destra.
    Telefono e schermi stretti (≤ 860 px): una sola colonna, schema in alto, pannello sotto. */
-.play-layout--3 { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); }
+/* Le tre schede (fascia della sessione, schema, pannello) hanno la stessa cornice sottile neutra e gli stessi angoli;
+   le colonne laterali si dividono lo spazio che avanza, così le schede stanno vicine e al centro. */
+:root { --col-gioco: min(680px, max(440px, calc(100vh - 440px))); }   /* larghezza della scheda dello schema */
 .play-layout--3 > .rules-panel { grid-column: 1 / -1; }
+@media (min-width: 861px) {
+  .play-layout--3 { grid-template-columns: minmax(0, 1fr) minmax(0, var(--col-gioco)) minmax(260px, 340px) minmax(0, 1fr); gap: .75rem; }
+  .play-layout--3 > .game-col { grid-column: 2; }
+  .play-layout--3 > .side-panel { grid-column: 3; }
+}
 
-/* Colonna di gioco: la griglia e i comandi hanno la stessa larghezza.
+/* Scheda dello schema: la griglia e i comandi hanno la stessa larghezza.
    Al massimo 680 px, ma non più alta dello schermo (lo schema è quadrato; sotto ci sono i pulsanti, sopra la riga delle regole). */
-.game-col { width: min(100%, 680px, max(440px, calc(100vh - 440px))); margin: 0 auto; }
+.game-col, .tiles, .side-panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.game-col { width: min(100%, var(--col-gioco)); margin: 0 auto; padding: .75rem 1rem; }
+.side-panel { padding: .75rem 1rem; }
+@media (min-width: 861px) { .play-layout--3 > .game-col { width: auto; margin: 0; } }
 
 /* Pannello a destra */
 .side-panel { position: sticky; top: 1rem; }
@@ -452,7 +464,7 @@ details.rules-panel li + li { margin-top: 0; }
 html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 
 /* ---------- Percorso a tessere (tiles.js): la sessione come fila di tappe ---------- */
-.tiles { margin: 0 0 .5rem; border: 2px solid var(--sess); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.tiles { margin: 0 0 .5rem; overflow: hidden; }
 .tiles[hidden] { display: none; }
 .tiles__head { background: var(--sess); color: var(--sess-on); padding: .35rem .6rem; line-height: 1.25; overflow-wrap: anywhere; }
 .tiles__title { display: block; font-size: .9rem; font-weight: 600; }
@@ -475,11 +487,11 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 .tiles__caption[hidden] { display: none; }
 /* Schermo largo: fascia verticale a sinistra dello schema (colonna in più del layout comune) */
 @media (min-width: 861px) {
-  .play-layout--3.play-layout--tiles { grid-template-columns: 7.5rem minmax(0, 1fr) minmax(260px, 340px); }
-  .play-layout--tiles > .tiles { grid-column: 1; position: sticky; top: 1rem; align-self: start; margin: 0;
+  .play-layout--3.play-layout--tiles { grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, var(--col-gioco)) minmax(260px, 340px) minmax(0, 1fr); }
+  .play-layout--tiles > .tiles { grid-column: 2; position: sticky; top: 1rem; align-self: start; margin: 0;
     max-height: calc(100vh - 2rem); display: flex; flex-direction: column; }
-  .play-layout--tiles > .game-col { grid-column: 2; }
-  .play-layout--tiles > .side-panel { grid-column: 3; }
+  .play-layout--tiles > .game-col { grid-column: 3; }
+  .play-layout--tiles > .side-panel { grid-column: 4; }
   .play-layout--tiles .tiles__list { flex-direction: column; flex-wrap: nowrap; min-height: 0; }
   .play-layout--tiles .tile__btn, .play-layout--tiles .tile__txt { width: 100%; min-width: 0; }
 }

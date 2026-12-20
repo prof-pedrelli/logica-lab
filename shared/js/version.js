@@ -14,14 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.17.0',
+      versione: '1.17.1',
       data: '2026-12-20',
       novita: [
+        'La fascia della sessione, lo schema e il pannello a destra sono ora tre schede uguali (stessa cornice sottile, stessi angoli) e stanno più vicine, al centro della pagina.'
+      ],
+      storia: [
+        { versione: '1.17.0', data: '2026-12-20', novita: [
         'Ogni sessione ha un suo colore, a scelta tra sei (blu, turchese, verde, viola, arancio, ardesia): lo scegli quando inizi la sessione e lo puoi cambiare in ogni momento.',
         'Mentre sei in una sessione compare una cornice sottile di quel colore attorno alla pagina; se ti disturba la spegni in Impostazioni («Cornice colorata durante la sessione»).',
         'La fascia a sinistra ha un riquadro con il titolo e l\'obiettivo della sessione, nello stesso colore.'
-      ],
-      storia: [
+        ] },
         { versione: '1.16.0', data: '2026-12-20', novita: [
         'Il percorso a tessere passa a sinistra dello schema, in verticale, come nelle app dei circuiti. Su schermi stretti resta una fila sopra lo schema.',
         'Se le tessere sono tante, la fascia scorre da sola e tiene in vista quella in cui sei.'
