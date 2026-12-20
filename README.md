@@ -1,6 +1,8 @@
 # Logica Lab
 
-Set di web app didattiche per allenarsi a ragionare (puzzle logici). HTML + CSS + JavaScript classici, nessun build: si pubblica così com'è su Netlify.
+Set di web app didattiche per allenarsi a ragionare (puzzle logici). HTML + CSS + JavaScript classici, nessun build: si pubblica così com'è su GitHub Pages (e, in parallelo, su Netlify).
+
+**Sito pubblicato:** https://prof-pedrelli.github.io/logica-lab/
 
 ## Struttura
 
@@ -8,6 +10,7 @@ Set di web app didattiche per allenarsi a ragionare (puzzle logici). HTML + CSS 
 logica-lab/
 ├── index.html                  hub: app raggruppate per tipo di puzzle (costruito da home.js)
 ├── netlify.toml                publish = "."  (nessun build)
+├── .nojekyll                   file vuoto: GitHub Pages pubblica la cartella così com'è, senza Jekyll
 ├── shared/                     pezzi comuni a tutte le app
 │   ├── css/base.css            variabili, bottoni, schede, feedback, header
 │   ├── css/home.css            stili della Home (gruppi, schede, etichette)
@@ -102,9 +105,15 @@ Gli script sono classici (non moduli), quindi basta aprire `index.html`. In alte
 python3 -m http.server 8000
 ```
 
-## Pubblicazione su Netlify
+## Pubblicazione
 
-Collega il repository GitHub a Netlify: build command vuoto, publish directory `.` (già nel `netlify.toml`).
+Il sito è statico (nessun build): si pubblica la cartella principale così com'è. Tutti i percorsi sono relativi, quindi funziona anche in una sottocartella come `/logica-lab/`. Non scrivere percorsi che iniziano con `/` nelle pagine o negli script.
+
+**GitHub Pages** (indirizzo: https://prof-pedrelli.github.io/logica-lab/): Settings → Pages → Source «Deploy from a branch», ramo `main`, cartella `/ (root)`. Si aggiorna da solo a ogni merge su `main`. Il file `.nojekyll` alla radice evita che Jekyll scarti file.
+
+**Netlify** (resta attivo in parallelo): collega il repository GitHub a Netlify, build command vuoto, publish directory `.` (già nel `netlify.toml`).
+
+Sessioni e impostazioni stanno nel `localStorage` del browser, che è separato per ogni indirizzo: su Pages e su Netlify partono da zero e non si condividono.
 
 ## Aspetto e accessibilità
 
