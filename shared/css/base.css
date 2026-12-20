@@ -375,6 +375,14 @@ details.rules-panel li + li { margin-top: 0; }
 .goal-options legend { font-weight: 600; padding: 0; margin-bottom: .25rem; }
 .goal-option { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .goal-number { width: 5.5rem; }
+/* «Chi si allena»: uno studente o una coppia (session-ui.js, whoBlock) */
+.who { border: 0; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.who legend { font-weight: 600; padding: 0; margin-bottom: .25rem; }
+.who--section legend { font-size: 1rem; font-weight: 700; color: var(--brand-dark); }
+.who [hidden] { display: none; }
+.who__modes { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+.who__modes label { display: flex; align-items: center; gap: .4rem; font-weight: 400; cursor: pointer; }
+.who__modes input { width: 1.2rem; height: 1.2rem; margin: 0; }
 .ses-title { margin: 0; font-size: 1.05rem; }
 .ses-others { list-style: none; padding-left: 0; }
 .ses-others li { padding-bottom: .75rem; border-bottom: 1px solid var(--line); }

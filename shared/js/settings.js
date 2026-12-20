@@ -216,6 +216,17 @@ LogicaLab.settings = (function () {
     }
 
     const globalPane = buildPane(GLOBAL_FIELDS, 'global');
+    /* «Chi si allena»: uno studente o una coppia. I nomi stanno nella sessione (session.js), qui si modificano soltanto;
+       il blocco è della suite (session-ui.js): se la pagina non lo ha, la scheda non compare. */
+    const ui = window.LogicaLab && LogicaLab.sessionUI;
+    if (ui && ui.whoBlock && LogicaLab.session && LogicaLab.session.getWho) {
+      const quem = ui.whoBlock({
+        idp: 'set', legend: 'Chi si allena', section: true, value: LogicaLab.session.getWho(),
+        help: 'Serve solo per scrivere il nome sul resoconto e sui Traguardi. Vale per la sessione in corso (scrivere un nome ne inizia una) e resta su questo dispositivo.',
+        onChange: w => LogicaLab.session.setWho(w)
+      });
+      globalPane.insertBefore(quem.el, globalPane.firstChild);
+    }
     const reset = document.createElement('button');
     reset.type = 'button';
     reset.className = 'btn btn--link';

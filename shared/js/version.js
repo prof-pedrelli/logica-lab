@@ -14,13 +14,18 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.20.0',
+      versione: '1.21.0',
       data: '2026-12-20',
       novita: [
-        'Seconda app Sudoku: «Sudoku: puzzle delle regioni». Il Sudoku 6 × 6 è tagliato in sei regioni: rimetti i pezzi al loro posto, toccandoli o trascinandoli, e controlla quando hai finito.',
-        'L\'aiuto per riconoscere i numeri (pari e dispari, o un colore per ogni numero) vale anche per i pezzi.'
+        'In Impostazioni c\'è la scheda «Chi si allena»: scrivi il nome di uno studente oppure scegli «Una coppia» e scrivi i due nomi.',
+        'Lo stesso blocco compare quando inizi una sessione, nel pannello della sessione e nel resoconto: i nomi stanno nella sessione e spariscono con lei.',
+        'Per una coppia il resoconto e i Traguardi parlano al plurale («hanno lavorato», «hanno raggiunto»).'
       ],
       storia: [
+        { versione: '1.20.0', data: '2026-12-20', novita: [
+        'Seconda app Sudoku: «Sudoku: puzzle delle regioni». Il Sudoku 6 × 6 è tagliato in sei regioni: rimetti i pezzi al loro posto, toccandoli o trascinandoli, e controlla quando hai finito.',
+        'L\'aiuto per riconoscere i numeri (pari e dispari, o un colore per ogni numero) vale anche per i pezzi.'
+        ] },
         { versione: '1.19.0', data: '2026-12-20', novita: [
         'Arriva il Sudoku: «Sudoku: trova gli errori». Una griglia 6 × 6 già completa, con qualche numero cambiato o scambiato di posto: tocca a te scoprirlo.',
         'Nelle impostazioni dell\'app puoi scegliere un aiuto per riconoscere i numeri (pari e dispari, oppure un colore per ogni numero) e, se vuoi, rimettere anche il numero giusto in ogni cella sbagliata.'

@@ -275,5 +275,54 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(S.summary(b).color === 'viola', 'cambiare altro non tocca il colore');
 }
 
+/* Uno studente o una coppia */
+{
+  const local = new Store();
+  const S = scheda(local);
+  let w = S.getWho();
+  ok(!w.pair && w.names[0] === '' && w.names[1] === '' && w.name === '' && !w.plural, 'all\'inizio: nessun nome, uno studente');
+  S.setWho({ pair: true, names: ['Giulia', ''] });
+  ok(S.summary() && S.summary().name === 'Giulia' && !S.summary().pair, 'coppia con un solo nome: si scrive quel nome, testi al singolare');
+  S.setWho({ pair: true, names: ['Giulia', 'Marco'] });
+  let r = S.summary();
+  ok(r.name === 'Giulia e Marco' && r.pair === true && r.who.names[1] === 'Marco', 'coppia: «Giulia e Marco», plurale');
+  ok(S.getName() === 'Giulia e Marco' && S.getWho().plural, 'getName e getWho concordano');
+  S.setWho({ pair: false, names: ['Giulia', 'Marco'] });
+  r = S.summary();
+  ok(r.name === 'Giulia' && !r.pair && r.who.names[1] === 'Marco', 'tornando a «uno» resta il primo nome e il secondo non si perde');
+  S.setWho({ pair: true, names: ['  Giulia ', ' Marco  '] });
+  ok(S.summary().name === 'Giulia e Marco', 'gli spazi attorno ai nomi della coppia si tolgono');
+  // un'altra scheda del browser vede gli stessi dati (localStorage) e li legge correttamente
+  const S2 = scheda(local);
+  ok(S2.list()[0].name === 'Giulia e Marco' && S2.list()[0].pair, 'i dati restano nel dispositivo');
+  // sessione senza campi nuovi (vecchio formato): un solo studente
+  const vecchio = JSON.parse(local.getItem('logicalab.sessions.v2'));
+  delete vecchio.sessions[0].names; delete vecchio.sessions[0].pair; vecchio.sessions[0].name = 'Anna';
+  local.setItem('logicalab.sessions.v2', JSON.stringify(vecchio));
+  const S3 = scheda(local);
+  const v = S3.list()[0];
+  ok(v.name === 'Anna' && !v.pair && v.who.names[0] === 'Anna', 'vecchia sessione col solo nome: uno studente');
+  // setDetails con name (altre suite) sulla coppia: torna a uno studente senza perdere il secondo nome
+  const id = S3.list()[0].id;
+  S3.setWho({ pair: true, names: ['A', 'B'] }, id);
+  ok(S3.summary(id).name === 'A e B' && S3.summary(id).pair, 'setWho su una sessione indicata');
+  S3.rename(id, 'C');
+  ok(S3.summary(id).name === 'C' && !S3.summary(id).pair && S3.summary(id).who.names[1] === 'B', 'rename (vecchia API) = un solo studente');
+  // start con who, e nome che segue la scheda
+  const n = S3.start({ who: { pair: true, names: ['Luca', 'Sara'] }, color: 'verde' });
+  ok(S3.summary(n).name === 'Luca e Sara' && S3.summary(n).pair && S3.getWho().plural, 'start con una coppia');
+  // conclusione: i nomi non restano in memoria per chi arriva dopo
+  S3.conclude(n);
+  w = S3.getWho();
+  ok(!w.pair && w.names[0] === '' && w.names[1] === '' && w.name === '', 'dopo la conclusione non restano né nomi né modalità');
+  // senza sessione, i nomi scritti prima fanno partire la sessione con la coppia dentro
+  const S4 = scheda(new Store());
+  S4.setWho({ pair: true, names: ['', 'Marco'] });
+  ok(S4.summary() && S4.summary().name === 'Marco' && !S4.summary().pair, 'un solo nome su due: nome semplice, singolare');
+  const S5 = scheda(new Store());
+  S5.setWho({ pair: true, names: ['', ''] });
+  ok(S5.summary() === null, 'nessun nome: non nasce nessuna sessione');
+}
+
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);

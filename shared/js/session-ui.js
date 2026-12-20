@@ -38,6 +38,66 @@ LogicaLab.sessionUI = (function () {
     return x.title ? nome + ' · ' + x.title : nome;
   }
 
+  /* ---------- Chi si allena: uno studente o una coppia ----------
+     Blocco riusabile (finestra della sessione, pannello, resoconti, impostazioni).
+     opts = { idp (prefisso degli id, diverso per ogni blocco nella pagina), value: { pair, names: [primo, secondo] },
+              onChange(w) (a ogni modifica), legend, help, section (true: titolo come una sezione delle impostazioni) }
+     Restituisce { el, get(), set(w), focus() }. set() non cambia ciò che si sta scrivendo in questo momento. */
+  function whoBlock(opts) {
+    const idp = opts.idp || 'who';
+    const box = el('fieldset', 'who' + (opts.section ? ' who--section' : ''));
+    box.append(el('legend', '', opts.legend || 'Chi si allena'));
+
+    const modes = el('div', 'who__modes');
+    function radio(value, text) {
+      const lab = el('label');
+      const r = el('input');
+      r.type = 'radio'; r.name = idp + '-mode'; r.value = value;
+      lab.append(r, document.createTextNode(text));
+      modes.appendChild(lab);
+      return r;
+    }
+    const rUno = radio('uno', 'Uno studente');
+    const rCoppia = radio('coppia', 'Una coppia (due studenti)');
+
+    function campo(id) {
+      const f = el('div', 'field');
+      const lab = el('label');
+      lab.htmlFor = id;
+      const inp = el('input', 'text-input');
+      inp.type = 'text'; inp.id = id; inp.maxLength = 30; inp.autocomplete = 'off';
+      f.append(lab, inp);
+      return { f: f, lab: lab, inp: inp };
+    }
+    const c1 = campo(idp + '-nome1'), c2 = campo(idp + '-nome2');
+    const help = el('p', 'field__help', opts.help ||
+      'Serve solo per scrivere il nome sul resoconto e sui Traguardi. Resta su questo dispositivo, dentro la sessione.');
+    box.append(modes, c1.f, c2.f, help);
+
+    function sync() {
+      const coppia = rCoppia.checked;
+      c1.lab.textContent = coppia ? 'Nome del primo studente' : 'Il tuo nome';
+      c2.lab.textContent = 'Nome del secondo studente';
+      c2.f.hidden = !coppia;
+    }
+    function get() { return { pair: rCoppia.checked, names: [c1.inp.value, c2.inp.value] }; }
+    function changed() { sync(); if (opts.onChange) opts.onChange(get()); }
+    function set(w) {
+      const n = (w && w.names) || [];
+      if (!box.contains(document.activeElement)) { rCoppia.checked = !!(w && w.pair); rUno.checked = !rCoppia.checked; }
+      if (document.activeElement !== c1.inp) c1.inp.value = n[0] || '';
+      if (document.activeElement !== c2.inp) c2.inp.value = n[1] || '';
+      sync();
+    }
+    [rUno, rCoppia].forEach(r => r.addEventListener('change', changed));
+    [c1.inp, c2.inp].forEach(i => i.addEventListener('input', changed));
+    rCoppia.checked = !!(opts.value && opts.value.pair); rUno.checked = !rCoppia.checked;
+    set(opts.value);
+    return { el: box, get: get, set: set, focus: () => c1.inp.focus() };
+  }
+  /* I nomi come si salvano: senza spazi attorno. */
+  function puliti(w) { return { pair: !!w.pair, names: w.names.map(x => x.trim()) }; }
+
   /* ---------- Colore della sessione ----------
      Scrive data-sessione su <html> finché c'è una sessione: themes.css ne ricava --sess (e la cornice, in base.css). */
   function applyColor() {
@@ -75,14 +135,7 @@ LogicaLab.sessionUI = (function () {
     const form = el('form', 'stack');
     form.noValidate = true;
 
-    const fName = el('div', 'field');
-    const lName = el('label', '', 'Il tuo nome');
-    lName.htmlFor = 'sd-name';
-    const iName = el('input', 'text-input');
-    iName.type = 'text'; iName.id = 'sd-name'; iName.maxLength = 40;
-    iName.value = cur ? cur.name : S().getName();
-    iName.autocomplete = 'off';
-    fName.append(lName, iName, el('p', 'field__help', 'Serve solo per scriverlo sul resoconto. Resta su questo dispositivo.'));
+    const who = whoBlock({ idp: 'sd', value: cur ? cur.who : S().getWho() });
 
     const fTitle = el('div', 'field');
     const lTitle = el('label', '', 'Titolo della sessione (facoltativo)');
@@ -141,7 +194,7 @@ LogicaLab.sessionUI = (function () {
     ok.type = 'submit';
     const no = btn('Annulla', 'btn', () => dlg.close());
     row.append(ok, no);
-    form.append(fName, fTitle, set, colSet, row);
+    form.append(who.el, fTitle, set, colSet, row);
 
     function scelto() {
       const clamp = (inp, max) => Math.max(1, Math.min(max, Math.round(Number(inp.value)) || 1));
@@ -152,13 +205,13 @@ LogicaLab.sessionUI = (function () {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       const pick = form.querySelector('input[name="sd-color"]:checked');
-      const f = { name: iName.value.trim(), title: iTitle.value.trim(), goal: scelto(), color: pick ? pick.value : 'blu' };
+      const f = { who: puliti(who.get()), title: iTitle.value.trim(), goal: scelto(), color: pick ? pick.value : 'blu' };
       if (edit) S().setDetails(edit, f); else S().start(f);
       dlg.close();
     });
 
     const dlg = LogicaLab.ui.dialog(edit ? 'Modifica la sessione' : 'Inizia una sessione', form);
-    iName.focus();
+    who.focus();
   }
 
   /* ---------- Riquadro in cima alla pagina ---------- */
@@ -232,13 +285,7 @@ LogicaLab.sessionUI = (function () {
     const title = el('h3', 'ses-title');
     const meta = el('p', 'ses-meta');
     const goal = el('p', 'ses-meta');
-    const field = el('div', 'field');
-    const label = el('label', '', 'Il tuo nome');
-    label.htmlFor = 'ses-name';
-    const input = el('input', 'text-input');
-    input.type = 'text'; input.id = 'ses-name'; input.maxLength = 40;
-    input.addEventListener('input', () => S().setName(input.value));
-    field.append(label, input);
+    const who = whoBlock({ idp: 'ses', onChange: w => S().setWho(w) });
     const tragBox = el('div', 'stack');
     const empty = el('p', 'ses-note', 'Quando concludi uno schema, qui vedrai il riepilogo della tua sessione.');
     const list = el('ul', 'ses-list');
@@ -252,7 +299,7 @@ LogicaLab.sessionUI = (function () {
       btn('Titolo e obiettivo', 'btn btn--ghost', () => { const s = S().summary(); if (s) startDialog({ edit: s.id }); }),
       btn('Nuova sessione', 'btn btn--ghost', () => startDialog())
     );
-    ses.append(title, meta, goal, field, empty, list, tragBox, actions, actions2);
+    ses.append(title, meta, goal, who.el, empty, list, tragBox, actions, actions2);
 
     /* Altre sessioni su questo dispositivo */
     const othersBox = el('div', 'stack');
@@ -300,7 +347,7 @@ LogicaLab.sessionUI = (function () {
       ses.hidden = !s;
       if (s) {
         title.textContent = s.title || 'La mia sessione';
-        if (document.activeElement !== input) input.value = S().getName();
+        if (!who.el.contains(document.activeElement)) who.set(S().getWho());
         let t = 'Iniziata alle ' + S().clockText(s.startedAt);
         if (LogicaLab.settings && LogicaLab.settings.getGlobal('showTimer')) {
           t += ' · tempo di esercizio: ' + S().approxText(s.activeMs);
@@ -399,5 +446,5 @@ LogicaLab.sessionUI = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBanner);
   else initBanner();
 
-  return { mountPanel, mountHomeList, renderLine, startDialog };
+  return { mountPanel, mountHomeList, renderLine, startDialog, whoBlock };
 })();

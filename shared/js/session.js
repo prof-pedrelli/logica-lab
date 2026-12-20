@@ -20,7 +20,7 @@ LogicaLab.session = (function () {
   const TICK_MS = 5000;
 
   // Stato solo in memoria: serve prima che la sessione esista (nome scritto, tempo già trascorso).
-  const mem = { firstAt: null, activeMs: 0, name: '', lastInteraction: 0 };
+  const mem = { firstAt: null, activeMs: 0, name: '', pair: false, names: ['', ''], lastInteraction: 0 };
 
   /* ---------- Archivio ---------- */
   /* Colore della sessione: solo l'identificativo (come si disegna sta nelle suite: themes.css).
@@ -40,6 +40,26 @@ LogicaLab.session = (function () {
       concludedAt: null, certDownloaded: false, goalSeen: false
     }, fields);
   }
+
+  /* ---------- Chi si allena: uno studente o una coppia ----------
+     La sessione ricorda `pair` (la modalità scelta), `names` (i due nomi: il secondo resta scritto anche se si torna a «uno»)
+     e `name`, il testo da scrivere sul resoconto: il solo primo nome, oppure «A e B». Così tutto il codice che legge `name`
+     (anche nelle altre suite) continua a funzionare. Il plurale ("hanno raggiunto") vale solo se la coppia ha tutti e due i nomi. */
+  function normWho(w) {
+    const n = (w && w.names) || [];
+    return { pair: !!(w && w.pair), names: [n[0] == null ? '' : String(n[0]), n[1] == null ? '' : String(n[1])] };
+  }
+  function isPair(w) { return w.pair && !!w.names[0].trim() && !!w.names[1].trim(); }
+  function displayOf(w) {
+    if (!w.pair) return w.names[0];
+    const a = w.names[0].trim(), b = w.names[1].trim();
+    return a && b ? a + ' e ' + b : (a || b);
+  }
+  function whoOf(s) { return s.names ? normWho(s) : normWho({ pair: false, names: [s.name || ''] }); }
+  function applyWho(x, w) { x.pair = w.pair; x.names = w.names.slice(); x.name = displayOf(w); }
+  function whoFields(w) { return { pair: w.pair, names: w.names.slice(), name: displayOf(w) }; }
+  function setMem(w) { mem.pair = w.pair; mem.names = w.names.slice(); mem.name = displayOf(w); }
+  function clearMem() { mem.name = ''; mem.pair = false; mem.names = ['', '']; mem.activeMs = 0; mem.firstAt = null; }
 
   function parse(raw) { try { return JSON.parse(raw); } catch (e) { return null; } }
 
@@ -117,7 +137,7 @@ LogicaLab.session = (function () {
   function ensure() {
     let s = current();
     if (!s) {
-      s = create({ name: mem.name || '', startedAt: mem.firstAt || Date.now(), activeMs: mem.activeMs });
+      s = create(Object.assign(whoFields(normWho(mem)), { startedAt: mem.firstAt || Date.now(), activeMs: mem.activeMs }));
       mem.activeMs = 0; mem.firstAt = null;
     }
     return s;
@@ -177,23 +197,38 @@ LogicaLab.session = (function () {
     const s = current();
     return (s && s.name) || mem.name || '';
   }
-  function setName(name) {
-    mem.name = name;
-    const s = name.trim() ? ensure() : current();
-    if (s) update(s.id, x => { x.name = name; x.lastActive = Date.now(); });
+  /* Chi si allena in questa scheda: { pair, names: [primo, secondo], name (il testo da scrivere), plural }. */
+  function getWho() {
+    const s = current();
+    const w = s ? whoOf(s) : normWho(mem);
+    return { pair: w.pair, names: w.names, name: displayOf(w), plural: isPair(w) };
   }
+  /* Imposta chi si allena: w = { pair, names: [primo, secondo] }. Con id, vale per quella sessione.
+     Scrivere un nome fa partire la sessione (come sempre); senza nomi e senza sessione non crea nulla. */
+  function setWho(w, id) {
+    w = normWho(w);
+    if (id) return setDetails(id, { who: w });
+    setMem(w);
+    const s = mem.name.trim() ? ensure() : current();
+    if (s) update(s.id, x => { applyWho(x, w); x.lastActive = Date.now(); });
+    notify();              // la scheda della sessione e il pannello mostrano subito i nomi (anche se la sessione è appena nata)
+    return !!s;
+  }
+  /* Vecchia forma, per un solo studente (resta valida per le altre suite). */
+  function setName(name) { setWho({ pair: false, names: [name, ''] }); }
 
   /* ---------- Gestione delle sessioni (per i riquadri e i menu) ---------- */
 
   /* Inizia una sessione nuova in questa scheda. f = { name, title, color, goal: { type: 'libera'|'schemi'|'minuti', n } } */
   function start(f) {
     f = f || {};
-    const s = create({
-      name: f.name || mem.name || '', title: f.title || '', color: coloreValido(f.color),
+    const w = f.who ? normWho(f.who) : (f.name ? normWho({ pair: false, names: [f.name, ''] }) : normWho(mem));
+    const s = create(Object.assign(whoFields(w), {
+      title: f.title || '', color: coloreValido(f.color),
       goal: f.goal && f.goal.type ? { type: f.goal.type, n: f.goal.n } : { type: 'libera' },
       activeMs: 0
-    });
-    mem.name = s.name; mem.activeMs = 0; mem.firstAt = null;
+    }));
+    setMem(w); mem.activeMs = 0; mem.firstAt = null;
     notify();
     return s.id;
   }
@@ -215,7 +250,7 @@ LogicaLab.session = (function () {
   function conclude(id) {
     id = id || (current() || {}).id;
     const s = id && update(id, function (x) { x.concludedAt = Date.now(); x.lastActive = Date.now(); });
-    if (s && tabId() === id) { setTab(null); mem.name = ''; mem.activeMs = 0; mem.firstAt = null; }
+    if (s && tabId() === id) { setTab(null); clearMem(); }
     notify();
     return !!s;
   }
@@ -235,7 +270,7 @@ LogicaLab.session = (function () {
   /* Vecchio nome di remove(): chiude la sessione cancellando tutto, nome compreso. */
   function end() {
     remove(tabId() || (current() || {}).id);
-    mem.name = ''; mem.activeMs = 0; mem.firstAt = null;
+    clearMem();
   }
 
   function markCertDownloaded(id) {
@@ -244,7 +279,7 @@ LogicaLab.session = (function () {
     notify();
   }
 
-  /* Cambia nome, titolo, colore e/o obiettivo di una sessione. f = { name?, title?, color?, goal? }. Cambiare l'obiettivo lo rimette «da raggiungere». */
+  /* Cambia nome (o chi si allena: who = { pair, names }), titolo, colore e/o obiettivo di una sessione. f = { name?, who?, title?, color?, goal? }. Cambiare l'obiettivo lo rimette «da raggiungere». */
   /* Se la sessione ha un obiettivo e lo ha raggiunto, lo ricorda per sempre (serve per Maestro). */
   function segnaPortata(x) {
     if (x.goal && x.goal.type !== 'libera' && goalStatus(summarize(x)).reached) x.guidedDone = true;
@@ -252,7 +287,8 @@ LogicaLab.session = (function () {
   function setDetails(id, f) {
     if (!id) return false;
     const s = update(id, function (x) {
-      if (typeof f.name === 'string') x.name = f.name;
+      if (f.who) applyWho(x, normWho(f.who));
+      else if (typeof f.name === 'string') applyWho(x, { pair: false, names: [f.name, whoOf(x).names[1]] });
       if (typeof f.title === 'string') x.title = f.title;
       if (typeof f.color === 'string') x.color = coloreValido(f.color);
       if (f.goal && f.goal.type) {
@@ -260,7 +296,7 @@ LogicaLab.session = (function () {
         x.goal = { type: f.goal.type, n: f.goal.n }; x.goalSeen = false;
       }
     });
-    if (s && typeof f.name === 'string' && tabId() === id) mem.name = f.name;
+    if (s && (f.who || typeof f.name === 'string') && tabId() === id) setMem(whoOf(s));
     notify();
     return !!s;
   }
@@ -300,7 +336,7 @@ LogicaLab.session = (function () {
     });
     const apps = Object.keys(byApp).map(k => byApp[k]);
     return {
-      id: s.id, name: s.name, title: s.title, goal: s.goal, color: coloreValido(s.color),
+      id: s.id, name: s.name, pair: isPair(whoOf(s)), who: whoOf(s), title: s.title, goal: s.goal, color: coloreValido(s.color),
       status: status(s), startedAt: s.startedAt, lastActive: s.lastActive,
       concludedAt: s.concludedAt, expiresAt: s.lastActive + KEEP_MS, certDownloaded: !!s.certDownloaded, goalSeen: !!s.goalSeen,
       activeMs: s.activeMs,
@@ -454,7 +490,7 @@ LogicaLab.session = (function () {
     return { fascia: fascia, suggerita: fasciaSuggerita(entries, appId), forzato: isForced(entries, appId, fascia) };
   }
 
-  return { colori: COLORI, maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, getName, setName, end, summary, approxText, clockText, mountPanel,
+  return { colori: COLORI, maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, getName, setName, getWho, setWho, end, summary, approxText, clockText, mountPanel,
            start, switchTo, conclude, remove, markCertDownloaded, list,
            setDetails, rename, markGoalSeen, goalStatus };
 })();
