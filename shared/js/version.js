@@ -7,21 +7,25 @@
    Numeri: la prima cifra cambia per un rinnovamento grande, la seconda per una nuova funzione,
    la terza per una correzione. La data è nel formato AAAA-MM-GG.
    Una nuova app: aggiungi una voce in `apps` con lo stesso id del registro (apps.js).
-   Le app «in arrivo» (come il Sudoku) non hanno ancora la scheda. */
+   Le app «in arrivo» (status: 'soon') non hanno ancora la scheda. */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.18.0',
+      versione: '1.19.0',
       data: '2026-12-20',
       novita: [
+        'Arriva il Sudoku: «Sudoku: trova gli errori». Una griglia 6 × 6 già completa, con qualche numero cambiato o scambiato di posto: tocca a te scoprirlo.',
+        'Nelle impostazioni dell\'app puoi scegliere un aiuto per riconoscere i numeri (pari e dispari, oppure un colore per ogni numero) e, se vuoi, rimettere anche il numero giusto in ogni cella sbagliata.'
+      ],
+      storia: [
+        { versione: '1.18.0', data: '2026-12-20', novita: [
         'A sinistra dello schema c\'è sempre la scheda della sessione: in alto un riquadro colorato con il tuo nome, il titolo e l\'obiettivo, sotto le tessere in una griglia. Senza sessione ti invita a iniziarne una.',
         'La scheda della sessione, lo schema e il pannello a destra hanno la stessa cornice sottile e gli stessi angoli, stanno vicine e le regole in alto sono larghe quanto loro.',
         'Il colore della sessione non arriva più fino al bordo: sta nel riquadro in alto e nelle tessere.'
-      ],
-      storia: [
+        ] },
         { versione: '1.17.1', data: '2026-12-20', novita: [
         'La fascia della sessione, lo schema e il pannello a destra sono ora tre schede uguali (stessa cornice sottile, stessi angoli) e stanno più vicine, al centro della pagina.'
         ] },
@@ -117,6 +121,15 @@ LogicaLab.version = (function () {
       ]
     },
     apps: {
+      'sudoku-errori': {
+        versione: '1.0.0',
+        data: '2026-12-20',
+        novita: [
+          'Osserva un Sudoku 6 × 6 già completo e individua i numeri che non vanno.',
+          'Quattro livelli, da Esploratore a Maestro: più sali, più errori ci possono essere. Prima i numeri cambiati, poi anche quelli scambiati di posto.',
+          'Dopo aver trovato le celle sbagliate puoi scegliere anche il numero giusto (si attiva nelle impostazioni dell\'app).'
+        ]
+      },
       'star-battle-errori': {
         versione: '1.10.0',
         data: '2026-12-19',

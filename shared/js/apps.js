@@ -82,13 +82,20 @@ LogicaLab.apps = [
     status: 'ready'
   },
   {
-    id: 'sudoku',
+    id: 'sudoku-errori',
     gruppo: 'sudoku',
     livello: 1,
-    title: 'Sudoku',
-    description: 'In arrivo.',
+    title: 'Sudoku: trova gli errori',
+    description: 'Osserva un Sudoku 6 × 6 già completo e individua i numeri che non vanno: cambiati o scambiati di posto.',
     icon: '🔢',
-    path: 'apps/sudoku/',
-    status: 'soon'
+    fasce: {
+      base: { livello: 'esploratore', significato: 'Al massimo 1 errore da trovare' },
+      intermedio: { livello: 'avventuriero', significato: 'Fino a 2 errori' },
+      avanzato: { livello: 'esperto', significato: 'Fino a 3 errori' },
+      maestro: { livello: 'maestro', significato: 'Fino a 4 errori, anche numeri scambiati' }
+    },
+    path: 'apps/sudoku-errori/',
+    nuova: true,
+    status: 'ready'
   }
 ];

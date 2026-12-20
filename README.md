@@ -12,6 +12,7 @@ logica-lab/
 │   ├── css/base.css            variabili, bottoni, schede, feedback, header
 │   ├── css/home.css            stili della Home (gruppi, schede, etichette)
 │   ├── css/hashi.css           stili comuni delle app Hashi (schema in SVG, isole, ponti)
+│   ├── css/sudoku.css          stili comuni delle app Sudoku (griglia, riquadri, segni, aiuto colori, tastierino)
 │   ├── css/themes.css          temi (chiaro, scuro, alto contrasto, carta), colori per il daltonismo, caratteri, spaziatura
 │   ├── css/contrasto.test.js   controlla i contrasti WCAG di tutti i temi: `node shared/css/contrasto.test.js`
 │   ├── fonts/                  Atkinson Hyperlegible e OpenDyslexic (licenza OFL) incorporati, funzionano offline
@@ -24,6 +25,8 @@ logica-lab/
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
+│       ├── sudoku.js           motore comune delle app Sudoku (geometria dei riquadri, soluzione casuale, ricerca di schemi «vicini», generatore e controllo «trova gli errori»); funziona anche in Node
+│       ├── sudoku-ui.js        interfaccia comune delle app Sudoku: `LogicaLab.sudokuUI` (disegno della griglia, tastiera a frecce, tastierino, campi delle impostazioni «aiuto colori» e «correzione»)
 │       ├── levels.js           fasce di livello comuni (Base, Intermedio, Avanzato, Maestro), suggerimento «su/giù» e patto d'ingresso a Maestro; le app dichiarano la corrispondenza in `apps.js` (campo `fasce`) (test: `node shared/js/levels.test.js`)
 │       ├── level-hints.js      livello suggerito nelle pagine di gioco (avviso gentile se si forza un livello, suggerimento a fine schema); come layout.js, nessun codice nelle app: serve `data-app`, `#level` e `#feedback`
 │       ├── tiles-core.js       percorso a tessere, solo logica (`build()`, `frase()`): fa parte del nucleo comune
@@ -43,8 +46,10 @@ logica-lab/
     │                           (test della logica: `node puzzles.test.js`)
     ├── hashi-errori/           Hashi (un solo ponte), trova gli errori: stessa struttura e stessi test
     │                           (`node apps/hashi-errori/puzzles.test.js`); lo schema è disegnato in SVG
-    └── hashi-errori-2-ponti/   Hashi (fino a 2 ponti tra le isole), trova gli errori, 4 livelli
-                                (`node apps/hashi-errori-2-ponti/puzzles.test.js`)
+    ├── hashi-errori-2-ponti/   Hashi (fino a 2 ponti tra le isole), trova gli errori, 4 livelli
+    │                           (`node apps/hashi-errori-2-ponti/puzzles.test.js`)
+    └── sudoku-errori/          Sudoku 6 × 6 già completo, trova gli errori (numeri cambiati o scambiati), 4 livelli
+                                (`node apps/sudoku-errori/puzzles.test.js`)
 ```
 
 ## Come aggiungere una nuova app
@@ -60,6 +65,15 @@ logica-lab/
 Le due app Hashi condividono motore (`shared/js/hashi.js`), interfaccia (`shared/js/hashi-app.js`) e stili (`shared/css/hashi.css`).
 Ogni app ha solo: `index.html`, `puzzles.js` (livelli e passi, più la chiamata `LogicaLab.hashi.create({ maxBridges, … })`) e un `app.js` di una riga che avvia l'interfaccia.
 Per una nuova variante basta copiare una delle due cartelle e cambiare `maxBridges`, i livelli e i testi della pagina.
+
+## App Sudoku: come sono fatte
+
+Le app Sudoku condividono il motore (`shared/js/sudoku.js`), le parti comuni dell'interfaccia (`shared/js/sudoku-ui.js`) e gli stili (`shared/css/sudoku.css`).
+Il motore lavora su una geometria `n`, `br × bc` (6×6 con riquadri 2×3; il 9×9 con 3×3 è già previsto) e non conosce il DOM.
+- **Trova gli errori** (`apps/sudoku-errori/`): il `puzzles.js` dell'app descrive livelli e passi e chiama `LogicaLab.sudoku.create({ n, br, bc, levelOrder, levels })`.
+  Un errore è una cifra cambiata oppure due cifre scambiate (nella stessa riga, colonna o riquadro); lo scambio sporca due celle ma conta come un solo errore.
+  Il generatore scarta gli schemi ambigui: lo schema giusto deve essere l'**unico** schema valido a distanza minore o uguale al numero di celle sbagliate, e ogni errore deve provocare almeno una cifra ripetuta visibile.
+- Impostazioni locali delle app Sudoku (campi pronti in `sudoku-ui.js`): «Aiuto per riconoscere i numeri» (nessuno, pari/dispari, un colore per numero; usa le tinte `--r0…` dei temi, quindi niente colori nuovi) e, nelle app «trova gli errori», «Dopo aver trovato un errore, scegli anche il numero giusto» (spenta di base).
 
 ## Convenzioni del set (per far sembrare le app una famiglia)
 

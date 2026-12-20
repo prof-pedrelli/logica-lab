@@ -1,0 +1,18 @@
+/* Stili specifici dell'app «Sudoku: trova gli errori».
+   Gli stili comuni delle app Sudoku (griglia, celle, segni, tastierino) stanno in shared/css/sudoku.css. */
+
+/* Effetto quando appare un nuovo schema: dissolvenza con lieve rotazione,
+   poi i numeri compaiono riga per riga (--i = posizione della cella). */
+.board.is-opening { animation: boardIn 800ms ease-out both; }
+.board.is-opening .dg {
+  animation: digitPop 300ms cubic-bezier(.2, 1.4, .4, 1) both;
+  animation-delay: calc(800ms + var(--i, 0) * 25ms);
+}
+@keyframes boardIn {
+  from { opacity: 0; transform: rotate(-4deg) scale(.92); filter: blur(8px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+@keyframes digitPop {
+  from { opacity: 0; transform: scale(.2); }
+  to   { opacity: 1; transform: none; }
+}
