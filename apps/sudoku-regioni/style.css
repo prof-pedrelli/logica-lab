@@ -1,0 +1,83 @@
+/* Stili specifici dell'app «Sudoku: puzzle delle regioni».
+   Gli stili comuni delle app Sudoku (griglia, celle, aiuto di lettura) stanno in shared/css/sudoku.css.
+   Solo variabili dei temi: niente colori scritti a mano. */
+
+.board { position: relative; }
+
+/* Riquadri già al loro posto: tinta leggera e lucchetto negli aria-label (a vista basta la tinta) */
+.cell.in-fixed { background-color: var(--surface-2); }
+/* Posti vuoti: sfondo neutro, bordo tratteggiato dato dal rivestimento (.slot) */
+.cell.is-anchor::before {
+  content: ""; position: absolute; top: 4px; left: 4px; width: .38em; height: .38em;
+  border-radius: 50%; background: var(--brand);
+}
+.cell.is-anchor.ghost .dg { opacity: .55; }                 /* indizio in un posto ancora vuoto */
+.cell.is-wrong { box-shadow: inset 0 0 0 4px var(--hint); }
+.cell.guide { background-image: linear-gradient(var(--brand-soft), var(--brand-soft)); }
+
+/* Rivestimento trasparente con i 6 posti: bottoni sopra le celle */
+.slots {
+  position: absolute; inset: 0; display: grid;
+  grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr);
+}
+.slot {
+  position: relative; margin: 2px; padding: 0; border-radius: 6px; font: inherit; color: var(--text);
+  background: transparent; border: 3px dashed var(--control-line); cursor: pointer; touch-action: pan-y;
+}
+.slot.has-piece { border-style: solid; border-color: transparent; touch-action: none; }
+.slot.is-ready { border-color: var(--brand); background: var(--brand-soft); opacity: .9; }
+.slot.has-piece.is-ready { background: transparent; }
+.slot.is-target { border-style: solid; border-color: var(--brand); background-image: linear-gradient(var(--brand-soft), var(--brand-soft)); }
+.slot.is-hinted { border-style: solid; border-color: var(--hint); }
+.slot.is-picked { border-color: var(--focus); border-style: solid; }
+.slot:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.slot__badge {
+  position: absolute; right: 1px; bottom: 1px; min-width: 1.4em; padding: 0 .25em; border-radius: 999px; text-align: center;
+  font-size: .7rem; font-weight: 700; line-height: 1.3; background: var(--surface); color: var(--text);
+  border: 1.5px solid var(--text);
+}
+.slot:not(.has-piece) .slot__badge { display: none; }
+
+/* Vassoio dei pezzi (a destra) */
+.dock-title { margin: 0 0 .4rem; font-weight: 600; }
+.dock { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; }
+.piece-wrap { position: relative; }
+.piece {
+  display: block; width: 100%; padding: .35rem; margin: 0; font: inherit; color: var(--text);
+  background: var(--surface); border: 3px solid var(--control-line); border-radius: 8px; cursor: grab; touch-action: none;
+}
+.piece:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.piece.is-selected { border-color: var(--focus); box-shadow: 0 0 0 3px var(--focus); }
+.piece.is-hinted { border-color: var(--hint); box-shadow: 0 0 0 3px var(--hint); }
+.piece.is-gone { border-style: dashed; cursor: default; opacity: .6; touch-action: auto; }
+.piece__grid { display: grid; grid-template-columns: repeat(3, 1fr); pointer-events: none; }
+.piece__grid .cell { aspect-ratio: 1; font-size: clamp(1.1rem, 4.5vw, 1.7rem); cursor: inherit; }
+.piece__letter {
+  position: absolute; left: -.55rem; top: -.65rem; min-width: 1.5rem; padding: 0 .3rem; border-radius: 999px; font-size: .85rem;
+  background: var(--text); color: var(--surface); font-weight: 700; text-align: center; line-height: 1.5rem;
+  pointer-events: none;
+}
+.piece.is-gone ~ .piece__letter { opacity: .6; }
+.piece__note { position: absolute; inset: 0; display: grid; place-items: center; font-size: .9rem; color: var(--text-soft); }
+.piece.is-gone .piece__grid { visibility: hidden; }
+.piece { position: relative; }
+
+/* Pezzo che segue il dito o il mouse durante il trascinamento */
+.ghost-piece {
+  position: fixed; z-index: 1000; pointer-events: none; width: 8rem; padding: .35rem; opacity: .95;
+  background: var(--surface); border: 3px solid var(--focus); border-radius: 8px; box-shadow: var(--shadow);
+}
+body.is-dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+
+@media (max-width: 520px) {
+  .dock { grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .piece { padding: .25rem; border-width: 2px; }
+  .piece__grid .cell { font-size: 1rem; }
+}
+
+/* Effetto quando appare un nuovo schema (come nelle altre app Sudoku) */
+.board.is-opening { animation: boardIn 800ms ease-out both; }
+@keyframes boardIn {
+  from { opacity: 0; transform: rotate(-4deg) scale(.92); filter: blur(8px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}

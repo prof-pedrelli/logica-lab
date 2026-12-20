@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sudoku: puzzle delle regioni – Logica Lab</title>
+  <link rel="stylesheet" href="../../shared/css/base.css">
+  <link rel="stylesheet" href="../../shared/css/themes.css">
+  <script src="../../shared/js/settings.js"></script>
+  <link rel="stylesheet" href="../../shared/css/sudoku.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-root="../../" data-app="sudoku-regioni">
+  <main class="container stack">
+
+    <h1>Sudoku: puzzle delle regioni</h1>
+
+    <section class="play-layout play-layout--3">
+
+      <!-- Regole: in alto, richiudibili (aperte solo la prima volta) -->
+      <details class="card rules-panel" id="rules-details" open>
+        <summary><h2>Come funziona l'allenamento</h2></summary>
+        <p>Il Sudoku è stato tagliato in <strong>6 regioni</strong> (i riquadri di 2 righe per 3 colonne). Alcune sono già al loro posto: le altre sono pezzi da rimettere.</p>
+        <ul>
+          <li>Scegli un pezzo, poi tocca il posto vuoto dove vuoi metterlo. Puoi anche <strong>trascinarlo</strong>.</li>
+          <li>I pezzi non si girano. Nessun numero deve ripetersi in una <strong>riga</strong> o in una <strong>colonna</strong>.</li>
+          <li>I numeri già scritti nei posti vuoti (con un puntino) sono <strong>indizi</strong>: il pezzo giusto li ha nella stessa posizione.</li>
+          <li>Puoi spostare i pezzi quante volte vuoi. Quando pensi di aver finito, premi «Controlla lo schema».</li>
+          <li>Puoi chiedere un aiuto quando vuoi: è una strategia come un'altra.</li>
+        </ul>
+        <button id="btn-rules" class="btn">Regole del Sudoku</button>
+      </details>
+
+      <!-- Colonna di gioco: tutti i comandi sono larghi come la griglia -->
+      <div class="game-col stack">
+        <div id="board-wrap" class="board-wrap">
+          <div id="board" class="board" aria-label="Schema Sudoku 6 per 6, diviso in sei regioni"></div>
+        </div>
+
+        <!-- Sotto lo schema: stato, livello e modalità -->
+        <p id="status" class="status-line" aria-live="polite"></p>
+        <span id="timer" class="timer" hidden></span>
+        <div class="topbar">
+          <label for="level">Livello:</label>
+          <select id="level" class="btn"></select>
+        </div>
+
+        <!-- Sotto lo schema: utilità che agiscono sullo schema -->
+        <div class="btn-row btn-row--2">
+          <button id="btn-undo" class="btn btn--ghost"><span aria-hidden="true">↶</span> Annulla</button>
+          <button id="btn-restart" class="btn btn--ghost"><span aria-hidden="true">↺</span> Ricomincia</button>
+        </div>
+
+        <!-- Azione da proteggere -->
+        <div class="link-row">
+          <button id="btn-reveal" class="btn--link">Mostra la soluzione</button>
+        </div>
+
+      </div>
+
+      <!-- Fascia a destra: pezzi, azioni, aiuto, messaggi, nuovo schema e sessione -->
+      <aside class="card side-panel stack" aria-label="Pezzi, azioni, messaggi e sessione">
+        <!-- Pezzi e azioni principali: a destra dello schema; su schermi stretti l'app li sposta sotto lo schema -->
+        <div id="dock-box" class="stack">
+          <div>
+            <p id="dock-title" class="dock-title">Pezzi da sistemare</p>
+            <div id="dock" class="dock" role="group" aria-labelledby="dock-title"></div>
+          </div>
+          <div class="btn-row btn-row--2">
+            <button id="btn-check" class="btn btn--outline">Controlla lo schema</button>
+            <button id="btn-hint" class="btn btn--ghost"><span aria-hidden="true">💡</span> Aiuto</button>
+          </div>
+        </div>
+        <div id="pane-msg" class="stack">
+          <p id="side-empty" class="side-empty">Qui compariranno i messaggi e gli aiuti che chiedi.</p>
+          <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+        <button id="btn-new" class="btn side-panel__new"><span aria-hidden="true">↻</span> Nuovo schema</button>
+        <details class="ses-details">
+          <summary><span id="progress" class="progress-note"></span></summary>
+          <div id="pane-ses"></div>
+        </details>
+      </aside>
+
+    </section>
+
+  </main>
+
+  <script src="../../shared/js/apps.js"></script>
+  <script src="../../shared/js/ui.js"></script>
+  <script src="../../shared/js/progress.js"></script>
+  <script src="../../shared/js/levels.js"></script>
+  <script src="../../shared/js/messages.js"></script>
+  <script src="../../shared/js/session.js"></script>
+  <script src="../../shared/js/certificate.js"></script>
+  <script src="../../shared/js/session-ui.js"></script>
+  <script src="../../shared/js/version.js"></script>
+  <script src="../../shared/js/header.js"></script>
+  <script src="../../shared/js/layout.js"></script>
+  <script src="../../shared/js/level-hints.js"></script>
+  <script src="../../shared/js/tiles-core.js"></script>
+  <script src="../../shared/js/tiles.js"></script>
+  <script src="../../shared/js/coords.js"></script>
+  <script src="../../shared/js/sudoku.js"></script>
+  <script src="../../shared/js/sudoku-ui.js"></script>
+  <script src="../../shared/js/sudoku-regioni.js"></script>
+  <script src="puzzles.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

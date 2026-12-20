@@ -97,5 +97,22 @@ LogicaLab.apps = [
     path: 'apps/sudoku-errori/',
     nuova: true,
     status: 'ready'
+  },
+  {
+    id: 'sudoku-regioni',
+    gruppo: 'sudoku',
+    livello: 2,
+    title: 'Sudoku: puzzle delle regioni',
+    description: 'Un Sudoku 6 × 6 tagliato in sei regioni: rimetti ogni pezzo al suo posto, senza ripetere numeri in righe e colonne.',
+    icon: '🧩',
+    fasce: {
+      base: { livello: 'esploratore', significato: '3 pezzi da sistemare, con indizi' },
+      intermedio: { livello: 'avventuriero', significato: '4 pezzi da sistemare' },
+      avanzato: { livello: 'esperto', significato: '5 pezzi da sistemare' },
+      maestro: { livello: 'maestro', significato: '6 pezzi, nessun riquadro già al suo posto' }
+    },
+    path: 'apps/sudoku-regioni/',
+    nuova: true,
+    status: 'ready'
   }
 ];

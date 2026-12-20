@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.19.0',
+      versione: '1.20.0',
       data: '2026-12-20',
       novita: [
-        'Arriva il Sudoku: «Sudoku: trova gli errori». Una griglia 6 × 6 già completa, con qualche numero cambiato o scambiato di posto: tocca a te scoprirlo.',
-        'Nelle impostazioni dell\'app puoi scegliere un aiuto per riconoscere i numeri (pari e dispari, oppure un colore per ogni numero) e, se vuoi, rimettere anche il numero giusto in ogni cella sbagliata.'
+        'Seconda app Sudoku: «Sudoku: puzzle delle regioni». Il Sudoku 6 × 6 è tagliato in sei regioni: rimetti i pezzi al loro posto, toccandoli o trascinandoli, e controlla quando hai finito.',
+        'L\'aiuto per riconoscere i numeri (pari e dispari, o un colore per ogni numero) vale anche per i pezzi.'
       ],
       storia: [
+        { versione: '1.19.0', data: '2026-12-20', novita: [
+        'Arriva il Sudoku: «Sudoku: trova gli errori». Una griglia 6 × 6 già completa, con qualche numero cambiato o scambiato di posto: tocca a te scoprirlo.',
+        'Nelle impostazioni dell\'app puoi scegliere un aiuto per riconoscere i numeri (pari e dispari, oppure un colore per ogni numero) e, se vuoi, rimettere anche il numero giusto in ogni cella sbagliata.'
+        ] },
         { versione: '1.18.0', data: '2026-12-20', novita: [
         'A sinistra dello schema c\'è sempre la scheda della sessione: in alto un riquadro colorato con il tuo nome, il titolo e l\'obiettivo, sotto le tessere in una griglia. Senza sessione ti invita a iniziarne una.',
         'La scheda della sessione, lo schema e il pannello a destra hanno la stessa cornice sottile e gli stessi angoli, stanno vicine e le regole in alto sono larghe quanto loro.',
@@ -121,6 +125,15 @@ LogicaLab.version = (function () {
       ]
     },
     apps: {
+      'sudoku-regioni': {
+        versione: '1.0.0',
+        data: '2026-12-20',
+        novita: [
+          'Un Sudoku 6 × 6 tagliato in sei regioni (i riquadri): alcune sono già al loro posto, le altre sono pezzi da rimettere senza ruotarli.',
+          'I pezzi si scelgono e si toccano nel posto vuoto, oppure si trascinano; si può spostarli quante volte si vuole e poi si preme «Controlla lo schema».',
+          'Quattro livelli, da Esploratore a Maestro: più sali, più pezzi ci sono da sistemare e meno indizi hai.'
+        ]
+      },
       'sudoku-errori': {
         versione: '1.0.0',
         data: '2026-12-20',

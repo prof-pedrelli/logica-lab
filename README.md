@@ -26,7 +26,8 @@ logica-lab/
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
 │       ├── sudoku.js           motore comune delle app Sudoku (geometria dei riquadri, soluzione casuale, ricerca di schemi «vicini», generatore e controllo «trova gli errori»); funziona anche in Node
-│       ├── sudoku-ui.js        interfaccia comune delle app Sudoku: `LogicaLab.sudokuUI` (disegno della griglia, tastiera a frecce, tastierino, campi delle impostazioni «aiuto colori» e «correzione»)
+│       ├── sudoku-ui.js        interfaccia comune delle app Sudoku: `LogicaLab.sudokuUI` (disegno della griglia, anche non interattiva, tastiera a frecce, tastierino, campi delle impostazioni «aiuto colori» e «correzione»)
+│       ├── sudoku-regioni.js   motore del «Puzzle delle regioni» (disposizioni valide dei pezzi, scelta degli indizi, controllo, aiuti); funziona anche in Node
 │       ├── levels.js           fasce di livello comuni (Base, Intermedio, Avanzato, Maestro), suggerimento «su/giù» e patto d'ingresso a Maestro; le app dichiarano la corrispondenza in `apps.js` (campo `fasce`) (test: `node shared/js/levels.test.js`)
 │       ├── level-hints.js      livello suggerito nelle pagine di gioco (avviso gentile se si forza un livello, suggerimento a fine schema); come layout.js, nessun codice nelle app: serve `data-app`, `#level` e `#feedback`
 │       ├── tiles-core.js       percorso a tessere, solo logica (`build()`, `frase()`): fa parte del nucleo comune
@@ -48,8 +49,10 @@ logica-lab/
     │                           (`node apps/hashi-errori/puzzles.test.js`); lo schema è disegnato in SVG
     ├── hashi-errori-2-ponti/   Hashi (fino a 2 ponti tra le isole), trova gli errori, 4 livelli
     │                           (`node apps/hashi-errori-2-ponti/puzzles.test.js`)
-    └── sudoku-errori/          Sudoku 6 × 6 già completo, trova gli errori (numeri cambiati o scambiati), 4 livelli
-                                (`node apps/sudoku-errori/puzzles.test.js`)
+    ├── sudoku-errori/          Sudoku 6 × 6 già completo, trova gli errori (numeri cambiati o scambiati), 4 livelli
+    │                           (`node apps/sudoku-errori/puzzles.test.js`)
+    └── sudoku-regioni/         Sudoku 6 × 6 tagliato nei suoi 6 riquadri: si rimettono i pezzi al loro posto, 4 livelli
+                                (`node apps/sudoku-regioni/puzzles.test.js`)
 ```
 
 ## Come aggiungere una nuova app
@@ -73,6 +76,10 @@ Il motore lavora su una geometria `n`, `br × bc` (6×6 con riquadri 2×3; il 9�
 - **Trova gli errori** (`apps/sudoku-errori/`): il `puzzles.js` dell'app descrive livelli e passi e chiama `LogicaLab.sudoku.create({ n, br, bc, levelOrder, levels })`.
   Un errore è una cifra cambiata oppure due cifre scambiate (nella stessa riga, colonna o riquadro); lo scambio sporca due celle ma conta come un solo errore.
   Il generatore scarta gli schemi ambigui: lo schema giusto deve essere l'**unico** schema valido a distanza minore o uguale al numero di celle sbagliate, e ogni errore deve provocare almeno una cifra ripetuta visibile.
+- **Puzzle delle regioni** (`apps/sudoku-regioni/`): il `puzzles.js` dell'app descrive livelli e passi e chiama `LogicaLab.sudokuRegioni.create({ levelOrder, levels })`.
+  Un livello fissa quanti riquadri sono già al loro posto (6 − `fixed` = pezzi da sistemare); un passo decide quanti **indizi** (`anchors`: celle già scritte nei posti vuoti), se mostrare le **guide** (righe e colonne del posto su cui ci si trova) e quanta ambiguità c'è prima degli indizi (`minValid`).
+  Il generatore sceglie gli indizi con una ricerca di copertura: con i riquadri fissi e gli indizi, la disposizione dei pezzi che rispetta righe e colonne deve essere **una sola** (il test lo ricontrolla per ogni schema). Un passo senza indizi (`anchors: 0`) vale solo se la disposizione è già unica.
+  I pezzi si muovono toccando (pezzo, poi posto), trascinando (Pointer Events, anche col dito) o da tastiera (Tab e Invio; le lettere A–F scelgono un pezzo). Il controllo è solo finale («Controlla lo schema»): nessun avviso prima. Su schermi stretti il vassoio dei pezzi passa sotto lo schema.
 - Impostazioni locali delle app Sudoku (campi pronti in `sudoku-ui.js`): «Aiuto per riconoscere i numeri» (nessuno, pari/dispari, un colore per numero; usa le tinte `--r0…` dei temi, quindi niente colori nuovi) e, nelle app «trova gli errori», «Dopo aver trovato un errore, scegli anche il numero giusto» (spenta di base).
 
 ## Convenzioni del set (per far sembrare le app una famiglia)

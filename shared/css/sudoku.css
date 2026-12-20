@@ -41,16 +41,17 @@
 .cell.b-bottom { border-bottom: 3px solid var(--text); }
 .cell.b-left   { border-left:   3px solid var(--text); }
 
-/* Aiuto di lettura (impostazione locale «Aiuto per riconoscere i numeri») */
-.board[data-aiuto="parita"] .cell.odd { background: var(--brand-soft); }
-.board[data-aiuto="cifre"] .cell.d1 { background: var(--r0); }
-.board[data-aiuto="cifre"] .cell.d2 { background: var(--r1); }
-.board[data-aiuto="cifre"] .cell.d3 { background: var(--r2); }
-.board[data-aiuto="cifre"] .cell.d4 { background: var(--r3); }
-.board[data-aiuto="cifre"] .cell.d5 { background: var(--r4); }
-.board[data-aiuto="cifre"] .cell.d6 { background: var(--r5); }
-.board[data-aiuto="cifre"] .cell.d7 { background: var(--r6); }
-.board[data-aiuto="cifre"] .cell.d8 { background: var(--r7); }
+/* Aiuto di lettura (impostazione locale «Aiuto per riconoscere i numeri»): vale per ogni elemento con data-aiuto
+   (la griglia, e nel Puzzle delle regioni anche il vassoio dei pezzi) */
+[data-aiuto="parita"] .cell.odd { background: var(--brand-soft); }
+[data-aiuto="cifre"] .cell.d1 { background: var(--r0); }
+[data-aiuto="cifre"] .cell.d2 { background: var(--r1); }
+[data-aiuto="cifre"] .cell.d3 { background: var(--r2); }
+[data-aiuto="cifre"] .cell.d4 { background: var(--r3); }
+[data-aiuto="cifre"] .cell.d5 { background: var(--r4); }
+[data-aiuto="cifre"] .cell.d6 { background: var(--r5); }
+[data-aiuto="cifre"] .cell.d7 { background: var(--r6); }
+[data-aiuto="cifre"] .cell.d8 { background: var(--r7); }
 
 /* Segnalazione dell'utente: anello spesso, tinta e piccolo segno (il colore non è l'unico indizio) */
 .cell.marked { box-shadow: inset 0 0 0 4px var(--mark); background-image: linear-gradient(var(--mark-soft), var(--mark-soft)); }
@@ -67,6 +68,10 @@
 .cell.is-active { box-shadow: inset 0 0 0 4px var(--focus); background-image: linear-gradient(var(--brand-soft), var(--brand-soft)); }
 .cell.is-fixed { box-shadow: inset 0 0 0 4px var(--ok); background-image: linear-gradient(var(--ok-soft), var(--ok-soft)); }
 .cell.is-fixed::after { content: "✓"; position: absolute; top: 1px; right: 4px; font-size: .45em; line-height: 1; color: var(--ok-text); }
+
+/* Celle non interattive (div) e celle vuote */
+div.cell { cursor: default; }
+.cell.empty { background: var(--surface); }
 
 /* Tastierino per scegliere il numero giusto */
 .fix-pane { gap: .5rem; }

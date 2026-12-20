@@ -34,23 +34,26 @@ LogicaLab.sudokuUI = (function () {
   };
 
   /* Disegna la griglia (n × n celle) dentro boardEl e restituisce l'elenco delle celle in ordine di lettura.
-     opts: { geo, digits, names (LogicaLab.coords.names), appId, tail (testo da aggiungere all'etichetta, per indice) } */
+     opts: { geo, digits, names (LogicaLab.coords.names), appId, tail (testo da aggiungere all'etichetta, per indice),
+             static (true: celle non interattive, <div class="cell"> senza ruolo né tabindex; serve alle app in cui si
+                     agisce su altri elementi, come il «Puzzle delle regioni») }
+     Un numero 0 è una cella vuota (classe .empty, nessuna cifra). */
   function render(boardEl, opts) {
-    const geo = opts.geo, n = geo.n, digits = opts.digits, names = opts.names;
+    const geo = opts.geo, n = geo.n, digits = opts.digits, names = opts.names, fixed = !!opts.static;
     boardEl.style.setProperty('--n', n);
-    boardEl.setAttribute('role', 'grid');
+    if (!fixed) boardEl.setAttribute('role', 'grid');
     boardEl.dataset.aiuto = (opts.appId && LogicaLab.settings.getLocal(opts.appId, 'aiuto')) || 'nessuno';
     boardEl.innerHTML = '';
     const cells = [];
     for (let i = 0; i < geo.N; i++) {
       const r = geo.rowOf[i], c = geo.colOf[i], d = digits[i];
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cell ' + (d % 2 ? 'odd' : 'even') + ' d' + d;
+      const btn = document.createElement(fixed ? 'div' : 'button');
+      if (!fixed) btn.type = 'button';
+      btn.className = 'cell ' + (d ? (d % 2 ? 'odd' : 'even') + ' d' + d : 'empty');
       btn.dataset.key = r + ',' + c;
       btn.dataset.i = i;
-      btn.setAttribute('role', 'gridcell');
-      btn.setAttribute('aria-label', names.cellLabel(r, c) + ', numero ' + d + (opts.tail ? opts.tail(i) : ''));
+      if (!fixed) btn.setAttribute('role', 'gridcell');
+      btn.setAttribute('aria-label', names.cellLabel(r, c) + (d ? ', numero ' + d : ', vuota') + (opts.tail ? opts.tail(i) : ''));
       // bordi spessi tra un riquadro e l'altro
       if (r === 0 || geo.boxOf[i - n] !== geo.boxOf[i]) btn.classList.add('b-top');
       if (c === n - 1 || geo.boxOf[i + 1] !== geo.boxOf[i]) btn.classList.add('b-right');
@@ -58,10 +61,11 @@ LogicaLab.sudokuUI = (function () {
       if (c === 0 || geo.boxOf[i - 1] !== geo.boxOf[i]) btn.classList.add('b-left');
       const dg = document.createElement('span');
       dg.className = 'dg';
-      dg.textContent = d;
+      dg.textContent = d || '';
       dg.setAttribute('aria-hidden', 'true');
       btn.appendChild(dg);
-      btn.tabIndex = i === 0 ? 0 : -1;           // un solo punto di sosta per Tab; poi si naviga con le frecce
+      if (fixed) btn.setAttribute('aria-hidden', 'true');
+      else btn.tabIndex = i === 0 ? 0 : -1;      // un solo punto di sosta per Tab; poi si naviga con le frecce
       boardEl.appendChild(btn);
       cells.push(btn);
     }
