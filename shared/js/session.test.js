@@ -259,5 +259,21 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(S.levelInfo('hashi-errori').forzato === false, 'Maestro non conta come livello forzato');
 }
 
+/* 16. Colore della sessione: predefinito, scelta, modifica, valore sconosciuto */
+{
+  const S = scheda(new Store());
+  ok(S.colori.length === 6 && S.colori[0].id === 'blu', 'sei colori, il primo è il predefinito');
+  const a = S.start({ name: 'Anna' });
+  ok(S.summary(a).color === 'blu', 'senza scelta: blu');
+  S.setDetails(a, { color: 'verde' });
+  ok(S.summary(a).color === 'verde', 'il colore si cambia');
+  S.setDetails(a, { color: 'rosso-fuoco' });
+  ok(S.summary(a).color === 'blu', 'un colore sconosciuto torna al predefinito');
+  const b = S.start({ name: 'Anna', color: 'viola' });
+  ok(S.summary(b).color === 'viola', 'il colore si sceglie all\'inizio');
+  S.setDetails(b, { name: 'Anna B.' });
+  ok(S.summary(b).color === 'viola', 'cambiare altro non tocca il colore');
+}
+
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);

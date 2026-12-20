@@ -23,6 +23,8 @@ LogicaLab.settings = (function () {
     { id: 'stati', label: 'Colori di «giusto» e «da controllare»', type: 'select', default: 'standard', when: supportaColorMix,
       options: [['standard', 'Standard (verde e rosa)'], ['daltonici', 'Per il daltonismo (blu e viola)']],
       help: 'Accanto al colore c\u2019è sempre anche un segno (✓, 🚩) o una parola: il colore da solo non basta mai.' },
+    { id: 'cornice', label: 'Cornice colorata durante la sessione', type: 'checkbox', default: true,
+      help: 'Una sottile cornice attorno alla pagina ricorda che sei dentro una sessione. Il colore si sceglie nella sessione.' },
     { id: 'font', section: 'Lettura', label: 'Carattere', type: 'select', default: 'sistema',
       options: [['sistema', 'Standard'], ['atkinson', 'Molto leggibile (Atkinson Hyperlegible)'], ['dislessia', 'Per la dislessia (OpenDyslexic)']],
       help: 'Prova quello che ti fa leggere meglio: non c\u2019è una scelta giusta per tutti.' },
@@ -94,6 +96,7 @@ LogicaLab.settings = (function () {
     root.style.setProperty('--font-scale', getGlobal('fontScale'));
     root.dataset.reduceMotion = getGlobal('reduceMotion') ? 'true' : 'false';
     root.dataset.tema = temaEffettivo();
+    root.dataset.cornice = getGlobal('cornice') ? 'on' : 'off';
     root.dataset.stati = supportaColorMix() ? getGlobal('stati') : 'standard';
     root.dataset.font = getGlobal('font');
     root.dataset.spazi = getGlobal('spazi');

@@ -38,6 +38,20 @@ LogicaLab.sessionUI = (function () {
     return x.title ? nome + ' · ' + x.title : nome;
   }
 
+  /* ---------- Colore della sessione ----------
+     Scrive data-sessione su <html> finché c'è una sessione: themes.css ne ricava --sess (e la cornice, in base.css). */
+  function applyColor() {
+    const root = document.documentElement;
+    const s = S() && S().summary();
+    if (s) root.dataset.sessione = s.color || 'blu';
+    else delete root.dataset.sessione;
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('logicalab:session', applyColor);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyColor);
+    else applyColor();
+  }
+
   /* ---------- Riga di riepilogo ---------- */
   function renderLine(node) {
     if (!node) return;
@@ -79,6 +93,22 @@ LogicaLab.sessionUI = (function () {
     iTitle.value = cur ? cur.title : '';
     fTitle.append(lTitle, iTitle);
 
+    const colSet = el('fieldset', 'sess-colors');
+    colSet.append(el('legend', '', 'Colore della sessione'));
+    const colRow = el('div', 'sess-colors__row');
+    const colore = (cur && cur.color) || 'blu';
+    S().colori.forEach(function (c) {
+      const lab = el('label', 'sess-colors__opt');
+      const r = el('input');
+      r.type = 'radio'; r.name = 'sd-color'; r.value = c.id; r.checked = c.id === colore;
+      const sw = el('span', 'sess-sw');
+      sw.setAttribute('data-sessione', c.id);
+      sw.setAttribute('aria-hidden', 'true');
+      lab.append(r, sw, el('span', 'sess-colors__name', c.nome));
+      colRow.appendChild(lab);
+    });
+    colSet.append(colRow, el('p', 'field__help', 'Colora la cornice, la fascia a sinistra e le tessere della sessione. Si può cambiare quando vuoi.'));
+
     const goal = (cur && cur.goal) || { type: 'libera' };
     const set = el('fieldset', 'goal-options');
     set.append(el('legend', '', 'Obiettivo'));
@@ -111,7 +141,7 @@ LogicaLab.sessionUI = (function () {
     ok.type = 'submit';
     const no = btn('Annulla', 'btn', () => dlg.close());
     row.append(ok, no);
-    form.append(fName, fTitle, set, row);
+    form.append(fName, fTitle, set, colSet, row);
 
     function scelto() {
       const clamp = (inp, max) => Math.max(1, Math.min(max, Math.round(Number(inp.value)) || 1));
@@ -121,7 +151,8 @@ LogicaLab.sessionUI = (function () {
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      const f = { name: iName.value.trim(), title: iTitle.value.trim(), goal: scelto() };
+      const pick = form.querySelector('input[name="sd-color"]:checked');
+      const f = { name: iName.value.trim(), title: iTitle.value.trim(), goal: scelto(), color: pick ? pick.value : 'blu' };
       if (edit) S().setDetails(edit, f); else S().start(f);
       dlg.close();
     });

@@ -122,6 +122,30 @@ TEMI.forEach(tema => STATI.forEach(stati => {
   });
 }));
 
+
+/* ---------- Colore della sessione (cornice, fascia, tessere) ----------
+   Per ogni colore proposto e per ogni tema (l'alto contrasto resta nero e giallo, vedi themes.css). */
+const COLORI = ['blu', 'turchese', 'verde', 'viola', 'arancio', 'ardesia'];
+COLORI.forEach(id => ['chiaro', 'scuro', 'carta', 'contrasto'].forEach(tema => {
+  const t = build(tema, 'standard');
+  t['--sess'] = t['--brand']; t['--sess-on'] = t['--on-brand']; t['--sess-soft'] = t['--brand-soft'];
+  if (id !== 'blu' && tema !== 'contrasto') {
+    Object.assign(t, blocksFor(themes, new RegExp('^:root\\[data-sessione="' + id + '"\\]')));
+    if (tema === 'scuro') Object.assign(t, blocksFor(themes, new RegExp('^:root\\[data-tema="scuro"\\]\\[data-sessione="' + id + '"\\]')));
+  }
+  [
+    ['--sess-on', '--sess', 4.5, 'testo sull\'intestazione e sulle tessere risolte'],
+    ['--text', '--sess-soft', 4.5, 'testo sulle tessere esaminate'],
+    ['--sess', '--bg', 3, 'cornice sul fondo della pagina'],
+    ['--sess', '--surface', 3, 'bordo di fascia e tessere sulle schede'],
+    ['--sess', '--sess-soft', 3, 'bordo delle tessere esaminate']
+  ].forEach(([fg, bg, soglia, desc]) => {
+    controlli++;
+    const r = ratio(resolve(t[fg], t), resolve(t[bg], t));
+    if (r + 1e-9 < soglia) { falliti++; console.log('✗ sessione ' + id + ' / ' + tema + ' — ' + desc + ': ' + r.toFixed(2) + ':1 (serve ' + soglia + ')'); }
+  });
+}));
+
 /* Il tema chiaro in themes.css deve coincidere con i valori predefiniti di base.css */
 const predef = blocksFor(base, /^:root$/);
 const chiaro = blocksFor(themes, /^:root\[data-tema="chiaro"\]$/);

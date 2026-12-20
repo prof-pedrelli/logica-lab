@@ -14,13 +14,18 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.16.0',
+      versione: '1.17.0',
       data: '2026-12-20',
       novita: [
-        'Il percorso a tessere passa a sinistra dello schema, in verticale, come nelle app dei circuiti. Su schermi stretti resta una fila sopra lo schema.',
-        'Se le tessere sono tante, la fascia scorre da sola e tiene in vista quella in cui sei.'
+        'Ogni sessione ha un suo colore, a scelta tra sei (blu, turchese, verde, viola, arancio, ardesia): lo scegli quando inizi la sessione e lo puoi cambiare in ogni momento.',
+        'Mentre sei in una sessione compare una cornice sottile di quel colore attorno alla pagina; se ti disturba la spegni in Impostazioni («Cornice colorata durante la sessione»).',
+        'La fascia a sinistra ha un riquadro con il titolo e l\'obiettivo della sessione, nello stesso colore.'
       ],
       storia: [
+        { versione: '1.16.0', data: '2026-12-20', novita: [
+        'Il percorso a tessere passa a sinistra dello schema, in verticale, come nelle app dei circuiti. Su schermi stretti resta una fila sopra lo schema.',
+        'Se le tessere sono tante, la fascia scorre da sola e tiene in vista quella in cui sei.'
+        ] },
         { versione: '1.15.1', data: '2026-12-19', novita: [
         'Nessuna novità da vedere: abbiamo sistemato il codice perché le regole dei livelli e il percorso a tessere siano uguali anche nelle altre suite.'
         ] },

@@ -176,6 +176,27 @@
 }
 
 /* ==========================================================================
+   COLORE DELLA SESSIONE
+   Cornice, fascia e tessere usano --sess (colore), --sess-on (testo sopra) e --sess-soft (tinta tenue).
+   Il colore si sceglie nella sessione (session.js: color) e session-ui.js scrive data-sessione su <html>.
+   «Blu» è il predefinito e coincide con il colore della suite (--brand, vedi base.css).
+   Chiaro e carta usano i valori chiari; lo scuro quelli più luminosi; l'alto contrasto resta nero e giallo.
+   Ogni colore è controllato in ogni tema da contrasto.test.js.
+   ========================================================================== */
+:root[data-sessione="turchese"], .sess-sw[data-sessione="turchese"] { --sess: #0b7285; --sess-on: #ffffff; --sess-soft: #e3fafc; }
+:root[data-sessione="verde"], .sess-sw[data-sessione="verde"] { --sess: #267a37; --sess-on: #ffffff; --sess-soft: #ebfbee; }
+:root[data-sessione="viola"], .sess-sw[data-sessione="viola"] { --sess: #7048e8; --sess-on: #ffffff; --sess-soft: #f3f0ff; }
+:root[data-sessione="arancio"], .sess-sw[data-sessione="arancio"] { --sess: #b45309; --sess-on: #ffffff; --sess-soft: #fff4e6; }
+:root[data-sessione="ardesia"], .sess-sw[data-sessione="ardesia"] { --sess: #495057; --sess-on: #ffffff; --sess-soft: #f1f3f5; }
+:root[data-tema="scuro"][data-sessione="turchese"], :root[data-tema="scuro"] .sess-sw[data-sessione="turchese"], :root[data-tema="contrasto"] .sess-sw[data-sessione="turchese"] { --sess: #3bc9db; --sess-on: #10141f; --sess-soft: #0b3a42; }
+:root[data-tema="scuro"][data-sessione="verde"], :root[data-tema="scuro"] .sess-sw[data-sessione="verde"], :root[data-tema="contrasto"] .sess-sw[data-sessione="verde"] { --sess: #69db7c; --sess-on: #10141f; --sess-soft: #12351c; }
+:root[data-tema="scuro"][data-sessione="viola"], :root[data-tema="scuro"] .sess-sw[data-sessione="viola"], :root[data-tema="contrasto"] .sess-sw[data-sessione="viola"] { --sess: #b197fc; --sess-on: #10141f; --sess-soft: #2a1f5a; }
+:root[data-tema="scuro"][data-sessione="arancio"], :root[data-tema="scuro"] .sess-sw[data-sessione="arancio"], :root[data-tema="contrasto"] .sess-sw[data-sessione="arancio"] { --sess: #ffa94d; --sess-on: #10141f; --sess-soft: #43280a; }
+:root[data-tema="scuro"][data-sessione="ardesia"], :root[data-tema="scuro"] .sess-sw[data-sessione="ardesia"], :root[data-tema="contrasto"] .sess-sw[data-sessione="ardesia"] { --sess: #adb5bd; --sess-on: #10141f; --sess-soft: #2a2f36; }
+.sess-sw[data-sessione="blu"] { --sess: var(--brand); --sess-on: var(--on-brand); --sess-soft: var(--brand-soft); }
+:root[data-tema="contrasto"][data-sessione] { --sess: var(--brand); --sess-on: var(--on-brand); --sess-soft: var(--brand-soft); }
+
+/* ==========================================================================
    COLORI DI STATO PER IL DALTONISMO
    «Giusto» diventa blu (non più verde), «segnalato» diventa viola (non più rosa),
    «attenzione» resta ambra. Sfondi e bordi sono ricavati dal colore forte.

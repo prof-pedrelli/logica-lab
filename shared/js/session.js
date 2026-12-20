@@ -23,11 +23,19 @@ LogicaLab.session = (function () {
   const mem = { firstAt: null, activeMs: 0, name: '', lastInteraction: 0 };
 
   /* ---------- Archivio ---------- */
+  /* Colore della sessione: solo l'identificativo (come si disegna sta nelle suite: themes.css).
+     I primi sei sono quelli proposti; il primo è il predefinito. Un id sconosciuto torna al predefinito. */
+  const COLORI = [
+    { id: 'blu', nome: 'Blu' }, { id: 'turchese', nome: 'Turchese' }, { id: 'verde', nome: 'Verde' },
+    { id: 'viola', nome: 'Viola' }, { id: 'arancio', nome: 'Arancio' }, { id: 'ardesia', nome: 'Ardesia' }
+  ];
+  function coloreValido(id) { return COLORI.some(c => c.id === id) ? id : COLORI[0].id; }
+
   function newSession(fields) {
     const now = Date.now();
     return Object.assign({
       id: now + '-' + Math.random().toString(36).slice(2, 6),
-      name: '', title: '', goal: { type: 'libera' },
+      name: '', title: '', goal: { type: 'libera' }, color: COLORI[0].id,
       startedAt: now, lastActive: now, activeMs: 0, entries: [],
       concludedAt: null, certDownloaded: false, goalSeen: false
     }, fields);
@@ -177,11 +185,11 @@ LogicaLab.session = (function () {
 
   /* ---------- Gestione delle sessioni (per i riquadri e i menu) ---------- */
 
-  /* Inizia una sessione nuova in questa scheda. f = { name, title, goal: { type: 'libera'|'schemi'|'minuti', n } } */
+  /* Inizia una sessione nuova in questa scheda. f = { name, title, color, goal: { type: 'libera'|'schemi'|'minuti', n } } */
   function start(f) {
     f = f || {};
     const s = create({
-      name: f.name || mem.name || '', title: f.title || '',
+      name: f.name || mem.name || '', title: f.title || '', color: coloreValido(f.color),
       goal: f.goal && f.goal.type ? { type: f.goal.type, n: f.goal.n } : { type: 'libera' },
       activeMs: 0
     });
@@ -236,7 +244,7 @@ LogicaLab.session = (function () {
     notify();
   }
 
-  /* Cambia nome, titolo e/o obiettivo di una sessione. f = { name?, title?, goal? }. Cambiare l'obiettivo lo rimette «da raggiungere». */
+  /* Cambia nome, titolo, colore e/o obiettivo di una sessione. f = { name?, title?, color?, goal? }. Cambiare l'obiettivo lo rimette «da raggiungere». */
   /* Se la sessione ha un obiettivo e lo ha raggiunto, lo ricorda per sempre (serve per Maestro). */
   function segnaPortata(x) {
     if (x.goal && x.goal.type !== 'libera' && goalStatus(summarize(x)).reached) x.guidedDone = true;
@@ -246,6 +254,7 @@ LogicaLab.session = (function () {
     const s = update(id, function (x) {
       if (typeof f.name === 'string') x.name = f.name;
       if (typeof f.title === 'string') x.title = f.title;
+      if (typeof f.color === 'string') x.color = coloreValido(f.color);
       if (f.goal && f.goal.type) {
         segnaPortata(x);                       // cambiare obiettivo (anche passando a libera) non cancella una sessione già portata a termine
         x.goal = { type: f.goal.type, n: f.goal.n }; x.goalSeen = false;
@@ -291,7 +300,7 @@ LogicaLab.session = (function () {
     });
     const apps = Object.keys(byApp).map(k => byApp[k]);
     return {
-      id: s.id, name: s.name, title: s.title, goal: s.goal,
+      id: s.id, name: s.name, title: s.title, goal: s.goal, color: coloreValido(s.color),
       status: status(s), startedAt: s.startedAt, lastActive: s.lastActive,
       concludedAt: s.concludedAt, expiresAt: s.lastActive + KEEP_MS, certDownloaded: !!s.certDownloaded, goalSeen: !!s.goalSeen,
       activeMs: s.activeMs,
@@ -445,7 +454,7 @@ LogicaLab.session = (function () {
     return { fascia: fascia, suggerita: fasciaSuggerita(entries, appId), forzato: isForced(entries, appId, fascia) };
   }
 
-  return { maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, getName, setName, end, summary, approxText, clockText, mountPanel,
+  return { colori: COLORI, maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, getName, setName, end, summary, approxText, clockText, mountPanel,
            start, switchTo, conclude, remove, markCertDownloaded, list,
            setDetails, rename, markGoalSeen, goalStatus };
 })();

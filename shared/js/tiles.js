@@ -42,6 +42,11 @@ LogicaLab.tiles = (function () {
     const r = build(sum, { defaultCount: Number(root.getAttribute('data-default-count')) || 0 });
     root.textContent = '';
     root.setAttribute('aria-label', 'Percorso della sessione: ' + frase(r));
+    const g = LogicaLab.session.goalStatus(sum);
+    const head = el('div', 'tiles__head');
+    head.appendChild(el('strong', 'tiles__title', sum.title || 'La tua sessione'));
+    head.appendChild(el('small', 'tiles__goal', g.text || 'Allenamento libero'));
+    root.appendChild(head);
     const list = el('ol', 'tiles__list');
     caption.textContent = '';
     if (r.hidden) list.appendChild(el('li', 'tiles__more', '…'));
@@ -71,8 +76,8 @@ LogicaLab.tiles = (function () {
     root.appendChild(list);
     /* Fascia lunga: resta nell'altezza dello schermo e scorre da sola fino alla tappa in corso */
     const cur = list.querySelector('.tile--corso');
-    if (cur && root.scrollHeight > root.clientHeight) {
-      root.scrollTop = Math.max(0, cur.offsetTop - root.clientHeight / 2);
+    if (cur && list.scrollHeight > list.clientHeight) {
+      list.scrollTop = Math.max(0, cur.offsetTop - list.clientHeight / 2);
     }
   }
 
