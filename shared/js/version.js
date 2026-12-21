@@ -14,15 +14,20 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.23.0',
+      versione: '1.24.0',
       data: '2026-12-21',
       novita: [
+        'La tessera colorata a sinistra è la tua sessione: ha il suo titolo («Sessione Chiaro di Luna»), i nomi, l\'ora a cui è iniziata e due pulsanti, «Modifica sessione» e «Concludi sessione».',
+        'Concludere è una domanda breve: non devi scaricare nulla. Se ti serve, il resoconto si apre quando vuoi con il pulsante «Resoconto», anche mentre ti alleni.',
+        'Le sessioni sullo stesso computer sono in un elenco a parte, con il pulsante «Altre sessioni sul dispositivo» in fondo alla fascia a sinistra.'
+      ],
+      storia: [
+        { versione: '1.23.0', data: '2026-12-21', novita: [
         '«Inizia una sessione» è ora una scheda ampia, «Il mio allenamento di oggi», divisa in cinque linguette: come ci alleniamo, chi si allena, che cosa voglio allenare, come mi voglio allenare e il riepilogo, dove scegli anche titolo e colore.',
         'Sei tu a decidere come ti alleni: allenamento libero, per numero di sfide, a tempo (solo una guida, senza conto alla rovescia) oppure, più avanti, a punti. Nessuna scelta è già fatta e nessuna vale più delle altre.',
         'Dici anche che cosa vuoi allenare oggi, con una frase tua o scelta tra quelle proposte: resta scritta nella fascia a sinistra. Se vi allenate in coppia la scheda vi dà del «voi».',
         'Ogni sessione ha sempre un titolo: se non ne scegli uno compare «Allenamento 1 di oggi 21/12». La sessione ricorda anche quando è cominciata.'
-      ],
-      storia: [
+        ] },
         { versione: '1.22.0', data: '2026-12-21', novita: [
         'La sessione ha più spazio: sta tutta nella fascia a sinistra, sotto il nome. Il nome, il titolo e l\'obiettivo, la riga «In questa sessione», il resoconto e i passi sono lì.',
         'Le fasce a sinistra e a destra dello schema sono larghe uguali, e sugli schermi grandi la pagina usa più spazio.',

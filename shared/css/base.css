@@ -486,6 +486,22 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 .tiles__title { display: block; font-size: .95rem; font-weight: 600; }
 .tiles__goal { display: block; font-size: .85rem; }
 .tiles__start { width: 100%; }
+/* La tessera colorata: più alta, con titolo, nomi, orario di inizio e le due azioni sulla sessione (modifica, concludi) */
+.tiles__head:not(.tiles__head--vuota) { padding: .75rem .85rem .85rem; line-height: 1.4; }
+.tiles__head:not(.tiles__head--vuota) .tiles__title { font-size: 1.1rem; margin-bottom: .15rem; }
+.tiles__who { display: block; font-size: .95rem; margin-bottom: .2rem; }
+.tiles__act { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .65rem; }
+.tiles__btn {
+  font: inherit; font-size: .85rem; font-weight: 600; line-height: 1.2; cursor: pointer;
+  min-height: 2.25rem; padding: .3rem .65rem; border-radius: var(--radius-sm);
+  border: 2px solid var(--sess-on); background: var(--sess-on); color: var(--sess);
+}
+.tiles__btn--line { background: transparent; color: var(--sess-on); }
+.tiles__btn:focus-visible { outline: 3px solid var(--sess-on); outline-offset: 2px; }
+/* Fuori dall'allenamento: resoconto e altre sessioni, in fondo e staccati dalla tessera */
+.tiles__real { display: flex; flex-direction: column; gap: .35rem; margin-top: .35rem; padding-top: .65rem; border-top: 1px solid var(--line); }
+.tiles__real[hidden], .tiles__rbtn[hidden] { display: none; }
+.tiles__rbtn { width: 100%; }
 .tiles__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; overflow-y: auto; }
 .tile { margin: 0; }
 .tile__btn, .tile__txt {
@@ -505,13 +521,15 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 /* Schermi medi (861-1199 px): la sessione è una barra sopra lo schema (larga quanto schema e azioni),
    con l'intestazione, le tessere in fila e, sotto, la riga della sessione che si apre sui dettagli. */
 @media (min-width: 861px) and (max-width: 1199px) {
-  .play-layout--tiles > .tiles { grid-column: 2 / -2; margin: 0; display: grid; grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr); align-items: center; column-gap: .75rem; }
+  .play-layout--tiles > .tiles { grid-column: 2 / -2; margin: 0; display: grid; grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr); align-items: start; column-gap: .75rem; }
   .play-layout--tiles > .game-col { grid-column: 2; }
   .play-layout--tiles > .side-panel { grid-column: 3; }
   .play-layout--tiles .tiles__head { grid-column: 1; grid-row: 1; }
   .play-layout--tiles .tiles__list { grid-column: 2; grid-row: 1; }
   .play-layout--tiles .tiles__start { grid-column: 2; grid-row: 1; justify-self: start; width: auto; }
   .play-layout--tiles .tiles__slot { grid-column: 1 / -1; grid-row: 2; }
+  .play-layout--tiles .tiles__real { grid-column: 1 / -1; grid-row: 3; flex-direction: row; flex-wrap: wrap; }
+  .play-layout--tiles .tiles__rbtn { width: auto; }
 }
 /* Schermo largo (da 1200 px): tre fasce, le due laterali larghe uguali: la sessione a sinistra, lo schema al centro, le azioni a destra */
 @media (min-width: 1200px) {
@@ -522,6 +540,8 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
   .play-layout--tiles > .side-panel { grid-column: 4; }
   .play-layout--tiles .tiles__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr)); min-height: 0; overflow-y: visible; }
   .play-layout--tiles .tile__btn, .play-layout--tiles .tile__txt { width: 100%; min-width: 0; }
+  /* «Resoconto» e «Altre sessioni» restano in vista in fondo alla fascia, anche se le tessere sono tante */
+  .play-layout--tiles .tiles__real { position: sticky; bottom: 0; background: var(--surface); padding-bottom: .1rem; }
 }
 /* Scelta del colore nella finestra della sessione */
 .sess-colors { border: 0; padding: 0; margin: 0; }

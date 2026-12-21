@@ -55,5 +55,16 @@ ck(X.intentLine({ id: 'i3' }, true) === 'Oggi vogliamo: consolidare ciò che sap
 ck(X.intentLine({ id: 'strada' }, true) === 'Oggi vogliamo: decidere strada facendo', 'decidere strada facendo');
 ck(X.intentLine(null, true) === '', 'riga vuota senza intenzione');
 
+/* Titolo nei testi: «Sessione …» solo per i titoli scelti. */
+ck(X.titleLabel({ title: 'Chiaro di Luna', titleAuto: false }) === 'Sessione Chiaro di Luna', 'Sessione + titolo scelto');
+ck(X.titleLabel({ title: 'Allenamento 1 di oggi 21/12', titleAuto: true }) === 'Allenamento 1 di oggi 21/12', 'titolo automatico senza prefisso');
+ck(X.titleLabel({ title: '  ', titleAuto: false }) === '' && X.titleLabel(null) === '', 'titolo vuoto');
+
+/* Tessera, conclusione, altre sessioni. */
+ck(X.t(false).tessera.iniziata('10:15') === 'Iniziata alle 10:15', 'Iniziata alle');
+ck(X.t(false).tessera.altre(0) === 'Altre sessioni sul dispositivo' && X.t(false).tessera.altre(2) === 'Altre sessioni sul dispositivo (2)', 'conteggio altre sessioni');
+ck(X.t(false).concludi.domanda('15:40').indexOf('15:40') > 0 && X.t(true).concludi.fatto('15:40').indexOf('15:40') > 0, 'orario nei testi di conclusione');
+ck(/Avete/.test(X.t(true).concludi.domanda('15:40')) && /Hai /.test(X.t(false).concludi.domanda('15:40')), 'conclusione: tu e voi');
+
 console.log(ko ? ko + ' da correggere su ' + n : 'OK: ' + n + ' controlli');
 process.exit(ko ? 1 : 0);

@@ -1,6 +1,6 @@
 /* Logica Lab – resoconto di allenamento (nel codice «certificate») e Traguardi, visualizzabile ed esportabile in PNG o PDF.
    Uso:  LogicaLab.certificate.open();                // attestato della sessione in corso
-         LogicaLab.certificate.open({ ending: true }); // ... con il pulsante «Concludi la sessione»
+         LogicaLab.certificate.open({ id });           // ... di una sessione qualsiasi (anche conclusa)
    Legge i dati da LogicaLab.session (shared/js/session.js).
    Il resoconto premia l'impegno (schemi esaminati), non la perfezione.
    Nessuna libreria esterna: il disegno è su <canvas>, il PDF è scritto a mano. */
@@ -168,8 +168,9 @@ LogicaLab.certificate = (function () {
   }
 
   /* ---------- Finestra con anteprima ed esportazione ----------
-     data = { id?, ending? }: id = la sessione (default: quella di questa scheda);
-     ending = con i pulsanti per concludere. Concludere non cancella: la sessione resta 4 ore. */
+     data = { id? }: id = la sessione (default: quella di questa scheda).
+     Il resoconto è staccato dalla conclusione: si apre e si scarica quando si vuole; per concludere c'è sessionUI.concludeDialog().
+     Concludere non cancella: la sessione resta 4 ore. */
   /* Nome o nomi da scrivere: il blocco «Chi si allena» della suite (uno studente o una coppia);
      se la suite non lo ha, un solo campo. onChange(w) con w = { pair, names: [primo, secondo] }. */
   function nomiBlocco(idp, legend, value, onChange) {
@@ -221,28 +222,8 @@ LogicaLab.certificate = (function () {
 
     wrap.append(who.el, canvas, row);
 
-    let dlg;
-    let refreshEnd = function () {};
     const s0 = sum();
-    if (opts.ending && s0) {
-      // Concludere non cancella subito: la sessione e l'attestato restano disponibili per 4 ore.
-      const endNote = document.createElement('p');
-      endNote.className = 'field__help';
-      const bEnd = document.createElement('button');
-      bEnd.type = 'button';
-      bEnd.addEventListener('click', () => { S.conclude(id); dlg.close(); });
-      refreshEnd = function () {
-        const s = sum();
-        const done = s && s.certDownloaded;
-        endNote.textContent = done
-          ? 'Hai scaricato il resoconto: puoi concludere la sessione.'
-          : 'Non hai ancora scaricato il resoconto. Dopo la conclusione resta disponibile per 4 ore, fino alle ' +
-            S.clockText(Date.now() + 4 * 60 * 60 * 1000) + '; poi la sessione si cancella.';
-        bEnd.textContent = done ? 'Concludi la sessione' : 'Concludi senza scaricare';
-        bEnd.className = done ? 'btn btn--primary' : 'btn';
-      };
-      wrap.append(endNote, bEnd);
-    } else if (s0 && s0.status === 'conclusa') {
+    if (s0 && s0.status === 'conclusa') {
       const note = document.createElement('p');
       note.className = 'field__help';
       note.textContent = 'Sessione conclusa: il resoconto resta disponibile fino alle ' + S.clockText(s0.expiresAt) + '.';
@@ -250,12 +231,11 @@ LogicaLab.certificate = (function () {
     }
 
     function redraw() { info.summary = sum(); draw(canvas, info); }
-    function scaricato() { if (id) S.markCertDownloaded(id); refreshEnd(); }
+    function scaricato() { if (id) S.markCertDownloaded(id); }
     bPng.addEventListener('click', () => { canvas.toBlob(b => download(b, 'resoconto-logica-lab.png'), 'image/png'); scaricato(); });
     bPdf.addEventListener('click', () => { download(canvasToPdfBlob(canvas), 'resoconto-logica-lab.pdf'); scaricato(); });
 
-    dlg = LogicaLab.ui.dialog('Il tuo resoconto', wrap, { wide: true });
-    refreshEnd();
+    LogicaLab.ui.dialog('Il tuo resoconto', wrap, { wide: true });
     redraw();
   }
 

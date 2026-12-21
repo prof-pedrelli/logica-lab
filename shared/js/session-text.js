@@ -91,7 +91,37 @@ LogicaLab.sessionText = (function () {
       hint: 'Per cominciare manca una scelta: come ti vuoi allenare.'
     },
 
-    fascia: { oggiVoglio: 'Oggi voglio: ' }
+    fascia: { oggiVoglio: 'Oggi voglio: ' },
+
+    /* La tessera colorata a sinistra e le due zone sotto: «l'allenamento» (modifica, concludi) e il «mondo reale» (resoconto, altre sessioni). */
+    tessera: {
+      iniziata: ora => 'Iniziata alle ' + ora,
+      modifica: 'Modifica sessione',
+      concludi: 'Concludi sessione',
+      fuori: 'Fuori dall\u2019allenamento',
+      resoconto: 'Resoconto',
+      altre: n => n > 0 ? 'Altre sessioni sul dispositivo (' + n + ')' : 'Altre sessioni sul dispositivo'
+    },
+
+    /* «Concludi sessione»: una domanda breve; il resoconto non è obbligatorio e si può avere dopo. */
+    concludi: {
+      titolo: 'Concludere la sessione?',
+      domanda: ora => 'Hai finito per oggi? Concludendola, la sessione si chiude e non si può più riprendere. Il resoconto resta disponibile fino alle ' + ora + ', poi la sessione si cancella.',
+      si: 'Concludi la sessione',
+      no: 'Non ancora',
+      fattoTitolo: 'Sessione conclusa.',
+      fatto: ora => 'Bel lavoro. Il resoconto resta disponibile fino alle ' + ora + '.',
+      vedi: 'Vedi il resoconto',
+      chiudi: 'Chiudi'
+    },
+
+    /* Il pulsante «Altre sessioni sul dispositivo» apre questo elenco. */
+    altre: {
+      titolo: 'Altre sessioni su questo dispositivo',
+      nessuna: 'Non ci sono altre sessioni su questo dispositivo.',
+      nuova: 'Nuova sessione',
+      nota: 'Le sessioni si cancellano da sole 4 ore dopo l\u2019ultima attività. Se più persone usano questo computer, scarica il resoconto e concludi la sessione prima di lasciare il posto.'
+    }
   };
 
   const coppia = {
@@ -163,7 +193,37 @@ LogicaLab.sessionText = (function () {
       hint: 'Per cominciare manca una scelta: come vi volete allenare.'
     },
 
-    fascia: { oggiVoglio: 'Oggi vogliamo: ' }
+    fascia: { oggiVoglio: 'Oggi vogliamo: ' },
+
+    /* La tessera colorata a sinistra e le due zone sotto: «l'allenamento» (modifica, concludi) e il «mondo reale» (resoconto, altre sessioni). */
+    tessera: {
+      iniziata: ora => 'Iniziata alle ' + ora,
+      modifica: 'Modifica sessione',
+      concludi: 'Concludi sessione',
+      fuori: 'Fuori dall\u2019allenamento',
+      resoconto: 'Resoconto',
+      altre: n => n > 0 ? 'Altre sessioni sul dispositivo (' + n + ')' : 'Altre sessioni sul dispositivo'
+    },
+
+    /* «Concludi sessione»: una domanda breve; il resoconto non è obbligatorio e si può avere dopo. */
+    concludi: {
+      titolo: 'Concludere la sessione?',
+      domanda: ora => 'Avete finito per oggi? Concludendola, la sessione si chiude e non si può più riprendere. Il resoconto resta disponibile fino alle ' + ora + ', poi la sessione si cancella.',
+      si: 'Concludi la sessione',
+      no: 'Non ancora',
+      fattoTitolo: 'Sessione conclusa.',
+      fatto: ora => 'Bel lavoro, a tutti e due. Il resoconto resta disponibile fino alle ' + ora + '.',
+      vedi: 'Vedi il resoconto',
+      chiudi: 'Chiudi'
+    },
+
+    /* Il pulsante «Altre sessioni sul dispositivo» apre questo elenco. */
+    altre: {
+      titolo: 'Altre sessioni su questo dispositivo',
+      nessuna: 'Non ci sono altre sessioni su questo dispositivo.',
+      nuova: 'Nuova sessione',
+      nota: 'Le sessioni si cancellano da sole 4 ore dopo l\u2019ultima attività. Se più persone usano questo computer, scarica il resoconto e concludi la sessione prima di lasciare il posto.'
+    }
   };
 
   /* I testi nella voce giusta. `pair` = true quando si è scelto «Una coppia». */
@@ -189,5 +249,13 @@ LogicaLab.sessionText = (function () {
     return s ? t(pair).fascia.oggiVoglio + s : '';
   }
 
-  return { PRESET_SFIDE, PRESET_MINUTI, INTENTI, t, intentText, intentLine };
+  /* Come si chiama la sessione nei testi: «Sessione Chiaro di Luna». Il titolo automatico («Allenamento 1 di oggi 21/12») si legge
+     già da solo, quindi resta com'è. sum = riepilogo della sessione (title, titleAuto). Senza titolo: ''. */
+  function titleLabel(sum) {
+    const tt = String((sum && sum.title) || '').trim();
+    if (!tt) return '';
+    return sum.titleAuto ? tt : 'Sessione ' + tt;
+  }
+
+  return { PRESET_SFIDE, PRESET_MINUTI, INTENTI, t, intentText, intentLine, titleLabel };
 })();
