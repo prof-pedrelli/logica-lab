@@ -35,7 +35,9 @@ LogicaLab.settings = (function () {
     { id: 'reduceMotion', section: 'Movimento e tempo', label: 'Riduci le animazioni', type: 'checkbox', default: false,
       help: 'Ferma i movimenti e i lampeggi. Si attiva da solo se il dispositivo lo chiede.' },
     { id: 'showTimer', label: 'Mostra il tempo', type: 'checkbox', default: false,
-      help: 'Il tempo è solo per te: si confronta con il tuo record, mai con quello degli altri.' }
+      help: 'Il tempo è solo per te: si confronta con il tuo record, mai con quello degli altri.' },
+    { id: 'suoniSessione', section: 'Suoni', label: 'Suoni leggeri della sessione', type: 'checkbox', default: false,
+      help: 'Un breve suono dolce quando inizi, metti in pausa, riprendi o concludi una sessione. Mai per gli errori. Quando lo accendi ne senti uno.' }
     // Il nome non è più qui: appartiene alla sessione (vedi session.js).
   ];
 

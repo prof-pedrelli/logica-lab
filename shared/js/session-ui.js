@@ -11,6 +11,8 @@
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.sessionUI = (function () {
+  /* Suono leggero (spento di default, solo dopo un clic): vedi session-sound.js. */
+  function suono(motivo) { if (LogicaLab.sessionSound) LogicaLab.sessionSound.play(motivo); }
   const BANNER_OFF = 'logicalab.session.banner.off';   // sessionStorage: «Più tardi» in questa scheda
 
   function S() { return LogicaLab.session; }
@@ -364,7 +366,7 @@ LogicaLab.sessionUI = (function () {
       if (edit) {
         if (!(cur.goal.type === goal.type && cur.goal.n === goal.n)) f.goal = goal;   // cambiare l'obiettivo lo rimette «da raggiungere»: solo se è cambiato davvero
         S().setDetails(edit, f);
-      } else { f.goal = goal; S().start(f); }
+      } else { f.goal = goal; S().start(f); suono('inizio'); }
       dlg.close();
     }
 
@@ -459,7 +461,7 @@ LogicaLab.sessionUI = (function () {
       const inPausa = S().list().filter(x => x.status === 'in pausa')[0];
       if (inPausa) {
         show('Hai una sessione in pausa: ' + etichetta(inPausa) + ' (' + plural(inPausa.total, 'sfida', 'sfide') + '). Vuoi riprenderla?', [
-          btn('Riprendila', 'btn btn--primary', () => S().switchTo(inPausa.id)),
+          btn('Riprendila', 'btn btn--primary', () => { S().switchTo(inPausa.id); suono('ripresa'); }),
           btn('Nuova sessione', 'btn', () => startDialog()),
           btn('Più tardi', 'btn', laterOff)
         ]);
@@ -480,6 +482,7 @@ LogicaLab.sessionUI = (function () {
   function pauseSession(id) {
     try { sessionStorage.removeItem(BANNER_OFF); } catch (e) { /* ignora */ }   // prima della pausa: l'avviso «in pausa» deve ricomparire anche dopo un «Più tardi»
     if (!S().pause(id)) return false;
+    suono('pausa');
     const aggiorna = function () {
       const b = document.querySelector('.session-banner .btn--primary') || document.querySelector('.tiles__start');
       if (b) b.focus();
@@ -501,6 +504,7 @@ LogicaLab.sessionUI = (function () {
     row.append(
       btn(tx.si, 'btn btn--primary', () => {
         S().conclude(id);
+        suono('conclusione');
         fatto = true;
         const fin = S().summary(id);
         const ora = S().clockText(fin ? fin.expiresAt : Date.now() + 4 * 60 * 60 * 1000);
@@ -551,7 +555,7 @@ LogicaLab.sessionUI = (function () {
         li.appendChild(el('div', 'ses-note', plural(x.total, 'sfida', 'sfide') + ' · ' + stato));
         const r = el('div', 'row ses-others__row');
         if (x.status !== 'conclusa') {
-          r.appendChild(btn(x.status === 'attiva' ? 'Passa a questa' : 'Riprendi', 'btn', () => { dlg.close(); S().switchTo(x.id); }));
+          r.appendChild(btn(x.status === 'attiva' ? 'Passa a questa' : 'Riprendi', 'btn', () => { dlg.close(); S().switchTo(x.id); suono('ripresa'); }));
         }
         r.appendChild(btn('Resoconto', 'btn', () => LogicaLab.certificate.open({ id: x.id })));
         r.appendChild(btn('Cancella ora', 'btn btn--ghost', () => {

@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.26.1',
+      versione: '1.27.0',
       data: '2026-12-21',
       novita: [
-        'I pulsanti per passare a un altro esercizio ora si chiamano «Nuova sfida» e «Prossima sfida», come le sfide che conti nella sessione.',
-        'Quando raggiungi l\'obiettivo, l\'avviso ti propone solo «Concludi la sessione» o «Continua». Il resoconto lo apri quando vuoi dal pulsante «Resoconto».'
+        'Nelle Impostazioni c\'è «Suoni leggeri della sessione»: è spento, lo accendi tu. Un breve suono dolce ti accompagna quando inizi, metti in pausa, riprendi o concludi una sessione.',
+        'I suoni non ci sono mai per gli errori e non sono l\'unico segnale: tutto ciò che senti compare anche scritto sullo schermo.'
       ],
       storia: [
+        { versione: '1.26.1', data: '2026-12-21', novita: [
+        'I pulsanti per passare a un altro esercizio ora si chiamano «Nuova sfida» e «Prossima sfida», come le sfide che conti nella sessione.',
+        'Quando raggiungi l\'obiettivo, l\'avviso ti propone solo «Concludi la sessione» o «Continua». Il resoconto lo apri quando vuoi dal pulsante «Resoconto».'
+        ] },
         { versione: '1.26.0', data: '2026-12-21', novita: [
         'Puoi mettere in pausa la sessione con il pulsante «Metti in pausa» nella tessera colorata: nessuna domanda, e la riprendi quando vuoi dall\'avviso in alto o da «Altre sessioni sul dispositivo».',
         'Se cominci una nuova sessione mentre ne hai una in corso, quella precedente va in pausa da sola e la puoi riprendere più tardi. Il computer ricorda a che ora hai fatto pausa e a che ora sei ripartito.',
