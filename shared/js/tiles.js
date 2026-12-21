@@ -1,6 +1,7 @@
 /* Logica Lab – percorso a tessere: la sessione vista come una fila di tappe.
    - La logica (build, frase) sta in tiles-core.js, che va caricato prima.
-   - mount(): disegna la scheda della sessione: la tessera colorata (titolo «Sessione …», nomi, orario di inizio, obiettivo e intenzione,
+   - mount(): disegna la scheda della sessione: la tessera colorata (titolo «Sessione …», nomi, orario di inizio, un riquadro con
+     «come ci alleniamo» e «cosa vogliamo allenare»,
      «Modifica sessione» e «Concludi sessione»), la riga che si apre sui dettagli (.ses-details), le tessere e, in fondo e staccati,
      «Resoconto» e «Altre sessioni sul dispositivo». Sempre presente: senza sessione invita a iniziarne una. Si aggiorna da sola quando la sessione cambia
      (evento «logicalab:session»). Nessun codice nelle singole app.
@@ -33,6 +34,38 @@ LogicaLab.tiles = (function () {
   const SEGNO = { risolto: '✓', aiutato: '•', esaminato: '•' };
 
   function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+
+  /* Il riquadro dentro la tessera: «come ci alleniamo» (il modo scelto, in grande, con un segno a sinistra) e «cosa vogliamo allenare»
+     (la frase scelta). Sono le due scelte che lo studente ha fatto con più consapevolezza: hanno il loro spazio. */
+  function riquadro(sum, tx, g, ST) {
+    const box = el('div', 'tiles__box');
+    const goal = sum.goal || { type: 'libera' };
+    const sfide = goal.type === 'schemi' && goal.n > 0, tempo = goal.type === 'minuti' && goal.n > 0;
+    const modo = sfide ? tx.come.sfide : tempo ? tx.come.tempo : tx.come.libera;
+    const segno = sfide ? String(goal.n) : tempo ? goal.n + ' min' : '\u221E';          /* ∞ · numero di sfide · minuti */
+    const dettaglio = sfide ? g.text : tempo ? tx.tessera.guidaTempo(goal.n) : tx.tessera.libero;
+
+    const come = el('div', 'tiles__row');
+    come.appendChild(el('span', 'tiles__lab', tx.tabs[3]));
+    const m = el('div', 'tiles__mode');
+    const badge = el('span', 'tiles__badge', segno);
+    badge.setAttribute('aria-hidden', 'true');
+    const tt = el('div', 'tiles__modetxt');
+    tt.appendChild(el('strong', 'tiles__modename', modo.t));
+    tt.appendChild(el('span', 'tiles__modedet', dettaglio));
+    m.append(badge, tt);
+    come.appendChild(m);
+    box.appendChild(come);
+
+    const frase = ST.intentText(sum.intent, sum.who && sum.who.pair);
+    if (frase) {
+      const cosa = el('div', 'tiles__row');
+      cosa.appendChild(el('span', 'tiles__lab', tx.tabs[2]));
+      cosa.appendChild(el('span', 'tiles__intent', frase));
+      box.appendChild(cosa);
+    }
+    return box;
+  }
 
   /* ---------- Disegno ---------- */
   function render(root, caption, real) {
@@ -68,9 +101,7 @@ LogicaLab.tiles = (function () {
     head.appendChild(el('strong', 'tiles__title', ST.titleLabel(sum)));            /* «Sessione Chiaro di Luna» */
     if (sum.name) head.appendChild(el('span', 'tiles__who', sum.name));
     head.appendChild(el('small', 'tiles__goal', tx.tessera.iniziata(S.clockText(sum.startedAt))));
-    head.appendChild(el('small', 'tiles__goal', g.text || 'Allenamento libero'));
-    const intento = ST.intentLine(sum.intent, sum.who && sum.who.pair);
-    if (intento) head.appendChild(el('small', 'tiles__goal', intento));
+    head.appendChild(riquadro(sum, tx, g, ST));
     const azioni = el('div', 'tiles__act');
     const ui = LogicaLab.sessionUI;
     const bMod = el('button', 'tiles__btn', tx.tessera.modifica);

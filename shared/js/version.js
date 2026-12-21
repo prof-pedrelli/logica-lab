@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.24.1',
+      versione: '1.25.0',
       data: '2026-12-21',
       novita: [
-        'Ciò che fai e conti nella sessione ora si chiama «sfida»: «3 di 30 sfide», «Sfida 2» nelle tessere, «sfide risolte» nel resoconto e nei messaggi dei livelli.',
-        '«Schema» resta per il disegno che hai davanti (per esempio «Nuovo schema» e «Controlla lo schema»).'
+        'Nella tessera colorata c\'è un riquadro con le due scelte che hai fatto: «Come mi voglio allenare» (libero, per numero di sfide o a tempo, con un segno grande a sinistra) e «Cosa voglio allenare».',
+        'Se siete in coppia le etichette parlano al plurale. Il tempo è solo una guida: non c\'è nessun conto alla rovescia.'
       ],
       storia: [
+        { versione: '1.24.1', data: '2026-12-21', novita: [
+        'Ciò che fai e conti nella sessione ora si chiama «sfida»: «3 di 30 sfide», «Sfida 2» nelle tessere, «sfide risolte» nel resoconto e nei messaggi dei livelli.',
+        '«Schema» resta per il disegno che hai davanti (per esempio «Nuovo schema» e «Controlla lo schema»).'
+        ] },
         { versione: '1.24.0', data: '2026-12-21', novita: [
         'La tessera colorata a sinistra è la tua sessione: ha il suo titolo («Sessione Chiaro di Luna»), i nomi, l\'ora a cui è iniziata e due pulsanti, «Modifica sessione» e «Concludi sessione».',
         'Concludere è una domanda breve: non devi scaricare nulla. Se ti serve, il resoconto si apre quando vuoi con il pulsante «Resoconto», anche mentre ti alleni.',

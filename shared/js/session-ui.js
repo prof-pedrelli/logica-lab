@@ -127,9 +127,7 @@ LogicaLab.sessionUI = (function () {
       ? 'Sessione iniziata: ancora nessuna sfida.'
       : 'In questa sessione: ' + s.solved + (s.solved === 1 ? ' sfida risolta' : ' sfide risolte') + ' su ' + s.total +
         (s.total === 1 ? ' esaminata.' : ' esaminate.');
-    const g = S().goalStatus(s);
-    if (g.text) t += ' Obiettivo: ' + g.text + (g.reached ? ', raggiunto!' : '.');
-    node.textContent = t;
+    node.textContent = t;      /* l'obiettivo sta già nel riquadro della tessera: qui non si ripete */
   }
 
   /* ---------- La scheda «Il mio allenamento di oggi» ----------

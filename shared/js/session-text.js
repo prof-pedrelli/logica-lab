@@ -96,6 +96,8 @@ LogicaLab.sessionText = (function () {
     /* La tessera colorata a sinistra e le due zone sotto: «l'allenamento» (modifica, concludi) e il «mondo reale» (resoconto, altre sessioni). */
     tessera: {
       iniziata: ora => 'Iniziata alle ' + ora,
+      libero: 'Le sfide che voglio, finché voglio.',
+      guidaTempo: n => n + (n === 1 ? ' minuto' : ' minuti') + ', come guida',
       modifica: 'Modifica sessione',
       concludi: 'Concludi sessione',
       fuori: 'Fuori dall\u2019allenamento',
@@ -198,6 +200,8 @@ LogicaLab.sessionText = (function () {
     /* La tessera colorata a sinistra e le due zone sotto: «l'allenamento» (modifica, concludi) e il «mondo reale» (resoconto, altre sessioni). */
     tessera: {
       iniziata: ora => 'Iniziata alle ' + ora,
+      libero: 'Le sfide che vogliamo, finché vogliamo.',
+      guidaTempo: n => n + (n === 1 ? ' minuto' : ' minuti') + ', come guida',
       modifica: 'Modifica sessione',
       concludi: 'Concludi sessione',
       fuori: 'Fuori dall\u2019allenamento',

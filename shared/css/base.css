@@ -490,6 +490,20 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 .tiles__head:not(.tiles__head--vuota) { padding: .75rem .85rem .85rem; line-height: 1.4; }
 .tiles__head:not(.tiles__head--vuota) .tiles__title { font-size: 1.1rem; margin-bottom: .15rem; }
 .tiles__who { display: block; font-size: .95rem; margin-bottom: .2rem; }
+/* Il riquadro «come» e «cosa» dentro la tessera: due scelte consapevoli, con il loro spazio */
+.tiles__box { margin-top: .65rem; padding: .6rem .7rem; background: var(--surface); color: var(--text); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: .6rem; }
+.tiles__row { display: flex; flex-direction: column; gap: .2rem; }
+.tiles__lab { font-size: .75rem; font-weight: 600; letter-spacing: .02em; color: var(--text-soft); }
+.tiles__mode { display: flex; align-items: center; gap: .6rem; }
+.tiles__badge {
+  flex: none; box-sizing: border-box; min-width: 2.75rem; height: 2.75rem; padding: 0 .4rem; border-radius: .6rem;
+  display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1;
+  background: var(--sess); color: var(--sess-on); font-size: 1.15rem; font-weight: 700;
+}
+.tiles__modetxt { display: flex; flex-direction: column; min-width: 0; }
+.tiles__modename { font-size: .98rem; line-height: 1.25; }
+.tiles__modedet { font-size: .85rem; color: var(--text-soft); line-height: 1.3; }
+.tiles__intent { font-size: .95rem; line-height: 1.3; }
 .tiles__act { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .65rem; }
 .tiles__btn {
   font: inherit; font-size: .85rem; font-weight: 600; line-height: 1.2; cursor: pointer;
