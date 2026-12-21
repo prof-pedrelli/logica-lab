@@ -93,6 +93,9 @@ a:hover { color: var(--brand-dark); }
   flex: 1;
 }
 
+/* Pagine di gioco: più larghe, così le tre fasce (sessione, schema, azioni) respirano sugli schermi grandi */
+body[data-app] .container, body[data-app] .ll-header__inner { max-width: 1560px; }
+
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -250,10 +253,13 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
    Telefono e schermi stretti (≤ 860 px): una sola colonna, schema in alto, pannello sotto. */
 /* Le tre schede (fascia della sessione, schema, pannello) hanno la stessa cornice sottile neutra e gli stessi angoli;
    le colonne laterali si dividono lo spazio che avanza, così le schede stanno vicine e al centro. */
-:root { --col-gioco: min(680px, max(440px, calc(100vh - 440px))); }   /* larghezza della scheda dello schema */
+:root {
+  --col-gioco: min(680px, max(440px, calc(100vh - 440px)));   /* larghezza della scheda dello schema */
+  --col-lato: clamp(316px, 24vw, 380px);                      /* le due fasce laterali (sessione a sinistra, azioni a destra) hanno la stessa larghezza */
+}
 .play-layout--3 > .rules-panel, .play-layout--3 > .session-banner { grid-column: 1 / -1; }
 @media (min-width: 861px) {
-  .play-layout--3 { grid-template-columns: minmax(0, 1fr) minmax(0, var(--col-gioco)) minmax(260px, 340px) minmax(0, 1fr); gap: .75rem; }
+  .play-layout--3 { grid-template-columns: minmax(0, 1fr) minmax(0, var(--col-gioco)) minmax(260px, 340px) minmax(0, 1fr); gap: .75rem; }   /* schermi medi: schema e azioni; la sessione è una barra sopra */
   .play-layout--3 > .rules-panel, .play-layout--3 > .session-banner { grid-column: 2 / -2; }      /* larghe quanto le tre schede insieme */
   .play-layout--3 > .game-col { grid-column: 2; }
   .play-layout--3 > .side-panel { grid-column: 3; }
@@ -496,14 +502,25 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 .tiles__more { align-self: center; color: var(--text-soft); }
 .tiles__caption { margin: 0 0 .3rem; font-size: .9rem; color: var(--text-soft); }
 .tiles__caption[hidden] { display: none; }
-/* Schermo largo: scheda a sinistra dello schema, larga circa due terzi del pannello a destra; tessere in griglia */
-@media (min-width: 861px) {
-  .play-layout--3.play-layout--tiles { grid-template-columns: minmax(0, 1fr) minmax(9rem, 14rem) minmax(0, var(--col-gioco)) minmax(260px, 340px) minmax(0, 1fr); }
+/* Schermi medi (861-1199 px): la sessione è una barra sopra lo schema (larga quanto schema e azioni),
+   con l'intestazione, le tessere in fila e, sotto, la riga della sessione che si apre sui dettagli. */
+@media (min-width: 861px) and (max-width: 1199px) {
+  .play-layout--tiles > .tiles { grid-column: 2 / -2; margin: 0; display: grid; grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr); align-items: center; column-gap: .75rem; }
+  .play-layout--tiles > .game-col { grid-column: 2; }
+  .play-layout--tiles > .side-panel { grid-column: 3; }
+  .play-layout--tiles .tiles__head { grid-column: 1; grid-row: 1; }
+  .play-layout--tiles .tiles__list { grid-column: 2; grid-row: 1; }
+  .play-layout--tiles .tiles__start { grid-column: 2; grid-row: 1; justify-self: start; width: auto; }
+  .play-layout--tiles .tiles__slot { grid-column: 1 / -1; grid-row: 2; }
+}
+/* Schermo largo (da 1200 px): tre fasce, le due laterali larghe uguali: la sessione a sinistra, lo schema al centro, le azioni a destra */
+@media (min-width: 1200px) {
+  .play-layout--3.play-layout--tiles { grid-template-columns: minmax(0, 1fr) var(--col-lato) minmax(0, var(--col-gioco)) var(--col-lato) minmax(0, 1fr); }
   .play-layout--tiles > .rules-panel, .play-layout--tiles > .session-banner { grid-column: 2 / -2; }
-  .play-layout--tiles > .tiles { grid-column: 2; position: sticky; top: 1rem; align-self: start; margin: 0; max-height: calc(100vh - 2rem); }
+  .play-layout--tiles > .tiles { grid-column: 2; position: sticky; top: 1rem; align-self: start; margin: 0; max-height: calc(100vh - 2rem); overflow-y: auto; }
   .play-layout--tiles > .game-col { grid-column: 3; }
   .play-layout--tiles > .side-panel { grid-column: 4; }
-  .play-layout--tiles .tiles__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr)); min-height: 0; }
+  .play-layout--tiles .tiles__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr)); min-height: 0; overflow-y: visible; }
   .play-layout--tiles .tile__btn, .play-layout--tiles .tile__txt { width: 100%; min-width: 0; }
 }
 /* Scelta del colore nella finestra della sessione */

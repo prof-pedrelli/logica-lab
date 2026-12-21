@@ -14,14 +14,19 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.21.0',
-      data: '2026-12-20',
+      versione: '1.22.0',
+      data: '2026-12-21',
       novita: [
+        'La sessione ha più spazio: sta tutta nella fascia a sinistra, sotto il nome. Il nome, il titolo e l\'obiettivo, la riga «In questa sessione», il resoconto e i passi sono lì.',
+        'Le fasce a sinistra e a destra dello schema sono larghe uguali, e sugli schermi grandi la pagina usa più spazio.',
+        'A destra restano solo le azioni di gioco. Sugli schermi medi la sessione diventa una barra sopra lo schema; sul telefono resta come prima.'
+      ],
+      storia: [
+        { versione: '1.21.0', data: '2026-12-20', novita: [
         'In Impostazioni c\'è la scheda «Chi si allena»: scrivi il nome di uno studente oppure scegli «Una coppia» e scrivi i due nomi.',
         'Lo stesso blocco compare quando inizi una sessione, nel pannello della sessione e nel resoconto: i nomi stanno nella sessione e spariscono con lei.',
         'Per una coppia il resoconto e i Traguardi parlano al plurale («hanno lavorato», «hanno raggiunto»).'
-      ],
-      storia: [
+        ] },
         { versione: '1.20.0', data: '2026-12-20', novita: [
         'Seconda app Sudoku: «Sudoku: puzzle delle regioni». Il Sudoku 6 × 6 è tagliato in sei regioni: rimetti i pezzi al loro posto, toccandoli o trascinandoli, e controlla quando hai finito.',
         'L\'aiuto per riconoscere i numeri (pari e dispari, o un colore per ogni numero) vale anche per i pezzi.'

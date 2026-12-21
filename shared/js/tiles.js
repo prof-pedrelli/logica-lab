@@ -1,6 +1,6 @@
 /* Logica Lab – percorso a tessere: la sessione vista come una fila di tappe.
    - La logica (build, frase) sta in tiles-core.js, che va caricato prima.
-   - mount(): disegna la scheda della sessione (sempre presente; senza sessione invita a iniziarne una) e si aggiorna da sola quando la sessione cambia
+   - mount(): disegna la scheda della sessione e vi porta la riga «Sessione» (.ses-details) (sempre presente; senza sessione invita a iniziarne una) e si aggiorna da sola quando la sessione cambia
      (evento «logicalab:session»). Nessun codice nelle singole app.
      Schermo largo: scheda a sinistra dello schema (colonna in più di .play-layout--3), tessere in griglia.
      Schermo stretto (≤ 860 px) o pagina senza .play-layout: striscia orizzontale sopra lo schema.
@@ -36,7 +36,8 @@ LogicaLab.tiles = (function () {
   function render(root, caption) {
     const sum = LogicaLab.session && LogicaLab.session.summary();
     root.hidden = false;
-    root.textContent = '';
+    const slot = root.querySelector('.tiles__slot');        /* la sessione (riga di riepilogo) non si ridisegna: resta dov'è */
+    Array.prototype.slice.call(root.children).forEach(function (c) { if (c !== slot) root.removeChild(c); });
     caption.textContent = '';
     if (!sum) {                                   /* la scheda c'è sempre: senza sessione invita a iniziarne una */
       caption.hidden = true;
@@ -47,7 +48,8 @@ LogicaLab.tiles = (function () {
       const b = el('button', 'btn tiles__start', 'Inizia una sessione');
       b.type = 'button';
       b.addEventListener('click', function () { if (LogicaLab.sessionUI && LogicaLab.sessionUI.startDialog) LogicaLab.sessionUI.startDialog(); });
-      root.append(head, b);
+      root.insertBefore(head, slot);
+      root.insertBefore(b, slot);
       return;
     }
     caption.hidden = false;
@@ -58,7 +60,7 @@ LogicaLab.tiles = (function () {
     head.appendChild(el('strong', 'tiles__title', sum.name || 'La tua sessione'));
     if (sum.title) head.appendChild(el('small', 'tiles__goal', sum.title));
     head.appendChild(el('small', 'tiles__goal', g.text || 'Allenamento libero'));
-    root.appendChild(head);
+    root.insertBefore(head, slot);
     const list = el('ol', 'tiles__list');
     caption.textContent = '';
     if (r.hidden) list.appendChild(el('li', 'tiles__more', '…'));
@@ -105,6 +107,19 @@ LogicaLab.tiles = (function () {
     if (layout) layout.classList.add('play-layout--tiles');
     if (layout) layout.insertBefore(root, col);       /* colonna a sinistra (o striscia sopra, su schermi stretti) */
     else col.insertBefore(root, col.firstChild);
+    /* La sessione (riga di riepilogo che si apre sui dettagli: nome, titolo, obiettivo, resoconto, altre sessioni)
+       sta in questa scheda, sotto l'intestazione. Su schermi stretti (≤ 860 px, una colonna) torna in fondo al pannello
+       delle azioni, come prima, per non spingere in basso lo schema. */
+    const slot = el('div', 'tiles__slot');
+    root.appendChild(slot);
+    const det = document.querySelector('.side-panel .ses-details');
+    const panel = det ? det.parentNode : null;
+    if (det && panel) {
+      const stretto = window.matchMedia('(max-width: 860px)');
+      const sposta = function () { if (stretto.matches) panel.appendChild(det); else slot.appendChild(det); };
+      if (stretto.addEventListener) stretto.addEventListener('change', sposta); else stretto.addListener(sposta);
+      sposta();
+    }
     const redraw = function () { render(root, caption); };
     document.addEventListener('logicalab:session', redraw);
     redraw();
