@@ -635,7 +635,7 @@
       try { p = Regioni.generate(lvl.id, step, Math.floor(Math.random() * 2147483647)); }
       catch (e) { /* un altro seme */ }
     }
-    if (!p) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Nuovo schema».'); return; }
+    if (!p) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Nuova sfida».'); return; }
     puzzle = p;
     applyNames();
     slots = {}; history = []; selected = null; wrongCells = []; hinted = null;

@@ -430,7 +430,7 @@ LogicaLab.hashiApp = (function () {
         try { puzzle = Hashi.generate(lvl.id, step, Math.floor(Math.random() * 2147483647), wantValid); }
         catch (e) { /* un altro seme */ }
       }
-      if (!puzzle) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Nuovo schema».'); return; }
+      if (!puzzle) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Nuova sfida».'); return; }
       applyNames();
       result = Hashi.evaluate(puzzle);
       marks = new Set();

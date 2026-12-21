@@ -446,8 +446,7 @@ LogicaLab.sessionUI = (function () {
       if (s) {
         const g = S().goalStatus(s);
         if (g.reached && !s.goalSeen) {
-          show('Obiettivo raggiunto: ' + g.text + '. Bel lavoro! Puoi scaricare il resoconto oppure continuare ad allenarti.', [
-            btn('Scarica il resoconto', 'btn btn--primary', () => { S().markGoalSeen(s.id); LogicaLab.certificate.open({ id: s.id }); }),
+          show('Obiettivo raggiunto: ' + g.text + '. Bel lavoro! Puoi concludere la sessione oppure continuare ad allenarti.', [
             btn('Concludi la sessione', 'btn', () => { S().markGoalSeen(s.id); concludeDialog(s.id); }),
             btn('Continua', 'btn', () => S().markGoalSeen(s.id))
           ]);
