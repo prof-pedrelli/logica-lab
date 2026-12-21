@@ -1,4 +1,5 @@
 /* Logica Lab – sessioni di allenamento (condivise da tutte le app).
+   - Parole: la suite può dare un nome diverso all'unità contata con LogicaLab.lessico (vedi goalStatus); senza, «schema/schemi».
    - Una sessione parte da sola quando si conclude il primo schema (o si scrive il nome), oppure con start().
    - Attraversa più app: ogni schema concluso viene aggiunto con LogicaLab.session.record().
    - Conta il "tempo di esercizio" solo quando la pagina è visibile e si sta usando.
@@ -371,8 +372,10 @@ LogicaLab.session = (function () {
     const g = (sum && sum.goal) || { type: 'libera' };
     if (g.type === 'schemi' && g.n > 0) {
       const cur = sum.total;
+      /* Il nome dell'unità lo può cambiare la suite con LogicaLab.lessico.conta(n) → «5 sfide»; senza, «5 schemi». */
+      const conta = LogicaLab.lessico && LogicaLab.lessico.conta ? LogicaLab.lessico.conta : (n => n + (n === 1 ? ' schema' : ' schemi'));
       return { type: g.type, n: g.n, current: cur, reached: cur >= g.n,
-               text: Math.min(cur, g.n) + ' di ' + g.n + (g.n === 1 ? ' schema' : ' schemi') };
+               text: Math.min(cur, g.n) + ' di ' + conta(g.n) };
     }
     if (g.type === 'minuti' && g.n > 0) {
       const cur = Math.floor(sum.activeMs / 60000);

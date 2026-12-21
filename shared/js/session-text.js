@@ -18,7 +18,7 @@ LogicaLab.sessionText = (function () {
     { id: 'i3', uno: 'Consolidare ciò che so già fare.', coppia: 'Consolidare ciò che sappiamo già fare.' },
     { id: 'i4', uno: 'Usare bene l\u2019aiuto, quando serve.', coppia: 'Usare bene l\u2019aiuto, quando serve.' },
     { id: 'i5', uno: 'Capire dai miei errori.', coppia: 'Capire dai nostri errori.' },
-    { id: 'i6', uno: 'Non arrendermi davanti a uno schema difficile.', coppia: 'Non arrenderci davanti a uno schema difficile.' },
+    { id: 'i6', uno: 'Non arrendermi davanti a una sfida difficile.', coppia: 'Non arrenderci davanti a una sfida difficile.' },
     { id: 'strada', uno: 'Decidere strada facendo.', coppia: 'Decidere strada facendo.' }
   ];
 
@@ -256,6 +256,24 @@ LogicaLab.sessionText = (function () {
     if (!tt) return '';
     return sum.titleAuto ? tt : 'Sessione ' + tt;
   }
+
+  /* Le parole che il nucleo comune (session.js, tiles-core.js, messages.js) legge da qui: in Logica Lab ciò che si conta è la «sfida»
+     (un esercizio da fare); lo «schema» resta il disegno che si ha davanti. Senza questo oggetto (come in Circuiti) il nucleo dice «schema/schemi». */
+  LogicaLab.lessico = {
+    conta: n => n + (n === 1 ? ' sfida' : ' sfide'),
+    fatte: n => n + (n === 1 ? ' sfida fatta' : ' sfide fatte'),
+    messaggi: {
+      'suggerisci-su': {
+        guidata: 'Le ultime sfide di {fascia} ti sono andate bene. Ti va di provare {prossima}?',
+        libera:  'Le ultime sfide di {fascia} sono andate bene. Se vuoi, c\u2019è anche {prossima}.'
+      },
+      'maestro-benvenuto': {
+        guidata: 'Benvenuto in Maestro! Qui ti aspettano sfide più grandi e più impegnative: prenditi tutto il tempo che ti serve.',
+        libera:  'Benvenuto in Maestro: sfide più grandi e impegnative. Nessuna fretta.'
+      }
+    },
+    elementi: { 'schemi-avanzato': 'risolvere qualche sfida in più di livello Avanzato' }
+  };
 
   return { PRESET_SFIDE, PRESET_MINUTI, INTENTI, t, intentText, intentLine, titleLabel };
 })();

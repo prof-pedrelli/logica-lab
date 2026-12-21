@@ -17,11 +17,11 @@
     return n;
   }
 
-  /* «Hai risolto 3 schemi», «Hai provato 2 schemi», «Non l'hai ancora provata» */
+  /* «Hai risolto 3 sfide», «Hai provato 2 sfide», «Non l'hai ancora provata» */
   function testoProgressi(id) {
     const p = LogicaLab.progress ? LogicaLab.progress.get(id) : { tried: 0, solved: 0 };
-    if (p.solved > 0) return 'Hai risolto ' + p.solved + (p.solved === 1 ? ' schema' : ' schemi');
-    if (p.tried > 0) return 'Hai provato ' + p.tried + (p.tried === 1 ? ' schema' : ' schemi');
+    if (p.solved > 0) return 'Hai risolto ' + p.solved + (p.solved === 1 ? ' sfida' : ' sfide');
+    if (p.tried > 0) return 'Hai provato ' + p.tried + (p.tried === 1 ? ' sfida' : ' sfide');
     return 'Non l\u2019hai ancora provata';
   }
   function daRiprendere(id) {

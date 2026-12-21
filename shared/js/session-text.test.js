@@ -3,6 +3,7 @@
    Controlla i testi della scheda «Il mio allenamento di oggi»: le due voci (tu / voi) hanno le stesse chiavi,
    nessun testo è vuoto, le frasi dell'intenzione escono giuste. */
 global.window = global; global.document = undefined;
+require('./messages.js');
 require('./session-text.js');
 const X = LogicaLab.sessionText;
 let ko = 0, n = 0;
@@ -65,6 +66,17 @@ ck(X.t(false).tessera.iniziata('10:15') === 'Iniziata alle 10:15', 'Iniziata all
 ck(X.t(false).tessera.altre(0) === 'Altre sessioni sul dispositivo' && X.t(false).tessera.altre(2) === 'Altre sessioni sul dispositivo (2)', 'conteggio altre sessioni');
 ck(X.t(false).concludi.domanda('15:40').indexOf('15:40') > 0 && X.t(true).concludi.fatto('15:40').indexOf('15:40') > 0, 'orario nei testi di conclusione');
 ck(/Avete/.test(X.t(true).concludi.domanda('15:40')) && /Hai /.test(X.t(false).concludi.domanda('15:40')), 'conclusione: tu e voi');
+
+/* Il lessico per il nucleo comune: «sfide». */
+const Lx = LogicaLab.lessico, M = LogicaLab.messages;
+ck(Lx.conta(1) === '1 sfida' && Lx.conta(30) === '30 sfide', 'conta');
+ck(Lx.fatte(1) === '1 sfida fatta' && Lx.fatte(3) === '3 sfide fatte', 'fatte');
+ck(M.say('suggerisci-su', 'guidata', { fascia: 'Base', prossima: 'Intermedio' }) === 'Le ultime sfide di Base ti sono andate bene. Ti va di provare Intermedio?', 'messaggio «su» con il lessico: ' + M.say('suggerisci-su', 'guidata', { fascia: 'Base', prossima: 'Intermedio' }));
+ck(/sfide/.test(M.say('maestro-benvenuto', 'libera')) && !/schem/.test(M.say('maestro-benvenuto', 'guidata')), 'benvenuto in Maestro con «sfide»');
+ck(M.say('maestro-manca', 'guidata', { mancano: ['schemi-avanzato'] }) === 'Per entrare in Maestro manca ancora: risolvere qualche sfida in più di livello Avanzato.', 'elemento di Maestro');
+ck(/schem/.test(M.say('livello-forzato', 'guidata', { fascia: 'A', consigliata: 'B' })) === false, 'gli altri messaggi restano');
+/* nessuna parola «schema/schemi» nei testi della scheda (si parla di sfide) tranne «lo schema» come disegno */
+[X.t(false), X.t(true)].forEach(v => ck(!/schemi\b|\bun schema|\buno schema/i.test(JSON.stringify(v)), 'nessun «schemi» / «uno schema» nei testi della scheda'));
 
 console.log(ko ? ko + ' da correggere su ' + n : 'OK: ' + n + ' controlli');
 process.exit(ko ? 1 : 0);

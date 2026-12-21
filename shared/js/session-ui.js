@@ -1,7 +1,7 @@
 /* Logica Lab – interfaccia delle sessioni di allenamento (condivisa da tutte le app).
    - Riquadro in cima alla pagina: propone di iniziare una sessione, o di riprendere quella in pausa;
      annuncia l'obiettivo raggiunto e porta all'attestato. È discreto e si chiude con «Più tardi».
-   - Dettagli della sessione (mountPanel), nella riga che si apre sotto la tessera: gli schemi per app e i Traguardi.
+   - Dettagli della sessione (mountPanel), nella riga che si apre sotto la tessera: le sfide per app e i Traguardi.
    - concludeDialog(id): la domanda «Concludere la sessione?», staccata dal resoconto. openOthers(): l'elenco delle altre sessioni
      del dispositivo (riprendi, resoconto, cancella, nuova sessione). Li apre la tessera a sinistra (tiles.js).
    - La scheda «Il mio allenamento di oggi» (startDialog): cinque linguette per iniziare una sessione o rivederla.
@@ -124,9 +124,9 @@ LogicaLab.sessionUI = (function () {
     const s = S().summary();
     if (!s) { node.textContent = 'Nessuna sessione in corso.'; return; }
     let t = s.total === 0
-      ? 'Sessione iniziata: ancora nessuno schema.'
-      : 'In questa sessione: ' + s.solved + (s.solved === 1 ? ' risolto' : ' risolti') + ' su ' + s.total +
-        (s.total === 1 ? ' esaminato.' : ' esaminati.');
+      ? 'Sessione iniziata: ancora nessuna sfida.'
+      : 'In questa sessione: ' + s.solved + (s.solved === 1 ? ' sfida risolta' : ' sfide risolte') + ' su ' + s.total +
+        (s.total === 1 ? ' esaminata.' : ' esaminate.');
     const g = S().goalStatus(s);
     if (g.text) t += ' Obiettivo: ' + g.text + (g.reached ? ', raggiunto!' : '.');
     node.textContent = t;
@@ -459,7 +459,7 @@ LogicaLab.sessionUI = (function () {
       if (isOff()) { box.hidden = true; return; }
       const inPausa = S().list().filter(x => x.status === 'in pausa')[0];
       if (inPausa) {
-        show('Hai una sessione in pausa: ' + etichetta(inPausa) + ' (' + plural(inPausa.total, 'schema', 'schemi') + '). Vuoi riprenderla?', [
+        show('Hai una sessione in pausa: ' + etichetta(inPausa) + ' (' + plural(inPausa.total, 'sfida', 'sfide') + '). Vuoi riprenderla?', [
           btn('Riprendila', 'btn btn--primary', () => S().switchTo(inPausa.id)),
           btn('Nuova sessione', 'btn', () => startDialog()),
           btn('Più tardi', 'btn', laterOff)
@@ -532,7 +532,7 @@ LogicaLab.sessionUI = (function () {
         if (x.status === 'conclusa') stato = 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
         else if (x.status === 'in pausa') stato = 'in pausa · si cancella alle ' + S().clockText(x.expiresAt);
         else stato = 'aperta in un\'altra scheda';
-        li.appendChild(el('div', 'ses-note', plural(x.total, 'schema', 'schemi') + ' · ' + stato));
+        li.appendChild(el('div', 'ses-note', plural(x.total, 'sfida', 'sfide') + ' · ' + stato));
         const r = el('div', 'row ses-others__row');
         if (x.status !== 'conclusa') {
           r.appendChild(btn(x.status === 'attiva' ? 'Passa a questa' : 'Riprendi', 'btn', () => { dlg.close(); S().switchTo(x.id); }));
@@ -551,13 +551,13 @@ LogicaLab.sessionUI = (function () {
   }
 
   /* ---------- Dettagli della sessione (nella riga che si apre, sotto la tessera) ----------
-     Quello che si è fatto finora: gli schemi per app e i Traguardi. Le azioni sulla sessione (modifica, concludi) stanno nella
+     Quello che si è fatto finora: le sfide per app e i Traguardi. Le azioni sulla sessione (modifica, concludi) stanno nella
      tessera colorata; resoconto e altre sessioni nei due pulsanti in fondo alla fascia (tiles.js). */
   function mountPanel(root) {
     root.classList.add('stack');
     const meta = el('p', 'ses-meta');
     const tragBox = el('div', 'stack');
-    const empty = el('p', 'ses-note', 'Quando concludi uno schema, qui vedrai il riepilogo della tua sessione.');
+    const empty = el('p', 'ses-note', 'Quando concludi una sfida, qui vedrai il riepilogo della tua sessione.');
     const list = el('ul', 'ses-list');
     root.append(meta, empty, list, tragBox);
 
@@ -578,7 +578,7 @@ LogicaLab.sessionUI = (function () {
       }
       list.textContent = '';
       s.apps.forEach(function (a) {
-        const li = el('li', '', a.title + ': ' + plural(a.tried, 'schema esaminato', 'schemi esaminati') + ', ' + plural(a.solved, 'risolto', 'risolti'));
+        const li = el('li', '', a.title + ': ' + plural(a.tried, 'sfida esaminata', 'sfide esaminate') + ', ' + plural(a.solved, 'risolta', 'risolte'));
         const lv = el('div', 'ses-note', Object.keys(a.levels).map(k => k + ' ' + a.levels[k]).join(' · '));
         li.appendChild(lv);
         list.appendChild(li);
@@ -627,7 +627,7 @@ LogicaLab.sessionUI = (function () {
         if (x.status === 'conclusa') stato = 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
         else if (x.status === 'in pausa') stato = 'in pausa · si cancella alle ' + S().clockText(x.expiresAt);
         else stato = x.inQuestaScheda ? 'in corso' : 'aperta in un\'altra scheda';
-        let t = plural(x.total, 'schema', 'schemi') + ' · ' + stato;
+        let t = plural(x.total, 'sfida', 'sfide') + ' · ' + stato;
         if (g.text) t += ' · obiettivo: ' + g.text + (g.reached ? ' (raggiunto)' : '');
         li.appendChild(el('div', 'ses-note', t));
         const trH = S().traguardi(x.id);

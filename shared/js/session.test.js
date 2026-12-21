@@ -28,6 +28,7 @@ function scheda(local) {
   vm.createContext(ctx);
   ['apps.js', 'levels.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), ctx, { filename: f }));
   vm.runInContext(codice, ctx, { filename: 'session.js' });
+  scheda.ultimo = ctx;                       // per i test che vogliono toccare LogicaLab (es. il lessico)
   return ctx.LogicaLab.session;
 }
 
@@ -147,6 +148,12 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   rec(S, 'hashi', true); rec(S, 'hashi', false);
   const g = S.goalStatus(S.summary());
   ok(g.reached && g.text === '2 di 2 schemi', 'obiettivo a schemi raggiunto');
+  /* una suite può cambiare il nome dell'unità (Logica Lab: «sfide»); senza lessico resta «schemi» (Circuiti) */
+  const LL = scheda.ultimo.LogicaLab;
+  LL.lessico = { conta: n => n + (n === 1 ? ' sfida' : ' sfide') };
+  ok(S.goalStatus(S.summary()).text === '2 di 2 sfide', 'obiettivo con il lessico: sfide');
+  delete LL.lessico;
+  ok(S.goalStatus(S.summary()).text === '2 di 2 schemi', 'senza lessico: schemi');
   S.markGoalSeen(id);
   ok(S.summary().goalSeen === true, 'messaggio dell\'obiettivo già mostrato');
   S.setDetails(id, { title: 'Star Battle', goal: { type: 'minuti', n: 20 } });

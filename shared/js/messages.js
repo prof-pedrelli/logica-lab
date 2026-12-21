@@ -1,7 +1,9 @@
 /* Logica Lab – la voce del «bot gentile»: tutti i testi dei suggerimenti in un solo posto.
    Due toni: 'guidata' (sessione con un obiettivo) e 'libera' (nessun vincolo). Parlano dello schema,
    mai dello studente; niente rosso, niente giudizi. Per cambiare voce basta cambiare questo file.
-   `{x}` viene sostituito con i valori passati a say(). */
+   `{x}` viene sostituito con i valori passati a say().
+   Una suite può cambiare alcune parole senza toccare questo file: LogicaLab.lessico.messaggi = { chiave: { guidata, libera } }
+   e LogicaLab.lessico.elementi = { 'schemi-avanzato': '…' } (Logica Lab lo fa in session-text.js: «sfide»). */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.messages = (function () {
@@ -45,10 +47,12 @@ LogicaLab.messages = (function () {
 
   /* say('suggerisci-su', 'guidata', { fascia: 'Base', prossima: 'Intermedio' }) */
   function say(chiave, tonoSessione, valori) {
-    const t = TESTI[chiave];
+    const lex = LogicaLab.lessico || {};
+    const t = TESTI[chiave] && Object.assign({}, TESTI[chiave], lex.messaggi && lex.messaggi[chiave]);   // la suite può cambiare le parole
     if (!t) return '';
     const v = Object.assign({}, valori);
-    if (Array.isArray(v.mancano)) v.mancano = v.mancano.map(k => ELEMENTI[k] || k).join(', ');
+    const elementi = Object.assign({}, ELEMENTI, lex.elementi);
+    if (Array.isArray(v.mancano)) v.mancano = v.mancano.map(k => elementi[k] || k).join(', ');
     return riempi(t[tono(tonoSessione)], v);
   }
   return { say, chiavi, TONI: ['guidata', 'libera'] };

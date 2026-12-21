@@ -12,6 +12,11 @@ let r = T.build({ goal: { type: 'schemi', n: 4 }, path: P('r', 'a', 'e') });
 ck(kinds(r) === 'risolto,aiutato,esaminato,corso', 'schemi 4, 3 fatti: ' + kinds(r));
 ck(!r.plus && r.total === 4 && r.done === 3, 'totali schemi');
 ck(T.frase(r) === '3 schemi fatti su 4', 'frase: ' + T.frase(r));
+/* con il lessico di una suite le parole cambiano (Logica Lab: «sfide»), senza restano quelle di prima */
+LogicaLab.lessico = { fatte: n => n + (n === 1 ? ' sfida fatta' : ' sfide fatte') };
+ck(T.frase(r) === '3 sfide fatte su 4' && T.frase(T.build({ goal: { type: 'libera' }, path: P('r') })) === '1 sfida fatta', 'frase con il lessico: ' + T.frase(r));
+delete LogicaLab.lessico;
+ck(T.frase(r) === '3 schemi fatti su 4', 'senza lessico: come prima');
 r = T.build({ goal: { type: 'schemi', n: 2 }, path: P('r', 'r', 'r') });
 ck(kinds(r) === 'risolto,risolto,risolto,corso', 'oltre l\'obiettivo la fila si allunga: ' + kinds(r));
 r = T.build({ goal: { type: 'minuti', n: 15 }, path: P('r') });

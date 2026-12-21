@@ -346,10 +346,10 @@ LogicaLab.hashiApp = (function () {
       return newBest;
     }
 
-    /* Dopo qualche schema, un messaggio gentile: fermarsi va benissimo. */
+    /* Dopo qualche sfida, un messaggio gentile: fermarsi va benissimo. */
     function pauseNote() {
       if (sessionDone > 0 && sessionDone % PAUSE_EVERY === 0) {
-        return '<p>Hai fatto ' + sessionDone + ' schemi: è un ottimo allenamento. Se ti va, puoi fermarti qui: ' +
+        return '<p>Hai fatto ' + sessionDone + ' sfide: è un ottimo allenamento. Se ti va, puoi fermarti qui: ' +
                'quando torni ritrovi tutto com\'era.</p>';
       }
       return '';

@@ -38,7 +38,8 @@ LogicaLab.tilesCore = (function () {
   /* Frase per chi usa un lettore di schermo (e come titolo della striscia). */
   function frase(r) {
     const d = r.done;
-    const base = d + (d === 1 ? ' schema fatto' : ' schemi fatti');
+    /* come sopra: LogicaLab.lessico.fatte(d) → «3 sfide fatte»; senza, «3 schemi fatti» */
+    const base = LogicaLab.lessico && LogicaLab.lessico.fatte ? LogicaLab.lessico.fatte(d) : d + (d === 1 ? ' schema fatto' : ' schemi fatti');
     return r.total > 0 ? base + ' su ' + r.total : base;
   }
 
