@@ -3,7 +3,8 @@
      annuncia l'obiettivo raggiunto e porta all'attestato. È discreto e si chiude con «Più tardi».
    - Pannello in fondo alla colonna di destra (mountPanel): la sessione di questa scheda, le altre sessioni
      del dispositivo (riprendi, attestato, cancella) e le azioni (attestato, concludi, modifica, nuova).
-   - Finestra «Inizia una sessione» (nome, titolo, obiettivo), usata anche per modificarli.
+   - La scheda «Il mio allenamento di oggi» (startDialog): cinque linguette per iniziare una sessione o rivederla.
+     I suoi testi stanno in session-text.js.
    - Riga di riepilogo (renderLine) nella riga che apre il pannello.
    Tutto ciò che scrive l'utente (nome, titolo) entra nella pagina solo come testo. Il modello è in session.js. */
 window.LogicaLab = window.LogicaLab || {};
@@ -126,92 +127,292 @@ LogicaLab.sessionUI = (function () {
     node.textContent = t;
   }
 
-  /* ---------- Finestra «Inizia una sessione» / «Modifica la sessione» ---------- */
+  /* ---------- La scheda «Il mio allenamento di oggi» ----------
+     Una grande finestra a cinque linguette (Come ci alleniamo · Chi si allena · Cosa voglio allenare · Come mi voglio allenare ·
+     Il mio allenamento) per iniziare una sessione, oppure per rivederla (opts.edit = id della sessione). Tutti i testi stanno in
+     session-text.js, al singolare («tu») e al plurale («voi») appena si sceglie «Una coppia».
+     opts = { edit?: id, tab?: 0..4 (linguetta da aprire) }. Nessuna delle quattro modalità è già scelta: la scelta è dello studente.
+     Il colore scelto tinge subito la scheda; se si annulla, torna quello di prima. */
+  const SENSO_KEY = 'logicalab.ui.senso';        // localStorage: su questo dispositivo la prima linguetta è già stata mostrata
+  function mk(tag, attrs) {
+    const e = document.createElement(tag);
+    const a = attrs || {};
+    Object.keys(a).forEach(function (k) {
+      const v = a[k];
+      if (v == null || v === false) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'checked' || k === 'value') e[k] = v;
+      else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    Array.prototype.slice.call(arguments, 2).forEach(function add(c) {
+      if (c == null || c === false) return;
+      if (Array.isArray(c)) c.forEach(function (x) { add(x); });
+      else e.append(c.nodeType ? c : document.createTextNode(c));
+    });
+    return e;
+  }
+
   function startDialog(opts) {
-    const edit = opts && opts.edit;                       // id della sessione da modificare
+    opts = opts || {};
+    const edit = opts.edit;
     const cur = edit ? S().summary(edit) : null;
     if (edit && !cur) return;
+    const X = LogicaLab.sessionText;
+    const g0 = cur ? cur.goal : null;
+    const st = {
+      who: puliti(cur ? cur.who : S().getWho()),
+      intentId: cur && cur.intent ? cur.intent.id : 'strada',
+      intentFree: cur && cur.intent && cur.intent.id === 'mia' ? cur.intent.free : '',
+      goal: !g0 ? null : g0.type === 'schemi' ? 'sfide' : g0.type === 'minuti' ? 'tempo' : 'libera',
+      nSfide: g0 && g0.type === 'schemi' ? g0.n : null,
+      nMinuti: g0 && g0.type === 'minuti' ? g0.n : null,
+      title: cur && !cur.titleAuto ? cur.title : '',
+      color: cur ? cur.color : 'blu',
+      tab: 1, visited: new Set(), status: ''
+    };
+    const proposto = cur ? cur.title : S().peekTitle();       // il titolo che resta se non se ne scrive uno
+    let visto = false;
+    try { visto = localStorage.getItem(SENSO_KEY) === '1'; } catch (e) { /* ignora */ }
+    st.tab = typeof opts.tab === 'number' ? opts.tab : (edit ? 4 : (visto ? 1 : 0));
+    if (st.tab === 0) { try { localStorage.setItem(SENSO_KEY, '1'); } catch (e) { /* ignora */ } }
+    st.visited.add(st.tab);
+    if (edit) [0, 1, 2, 3, 4].forEach(i => st.visited.add(i));
 
-    const form = el('form', 'stack');
-    form.noValidate = true;
+    const V = () => X.t(st.who.pair);
+    const clamp = (n, max) => Math.max(1, Math.min(max, Math.round(Number(n)) || 1));
+    const goalOk = () => st.goal === 'libera' || (st.goal === 'sfide' && st.nSfide >= 1) || (st.goal === 'tempo' && st.nMinuti >= 1);
+    const done = i => st.visited.has(i) && i !== st.tab && (i !== 3 || goalOk());
+    function goalText() {                                     // [testo, ancora da scegliere?]
+      const r = V().riepilogo;
+      if (st.goal === 'libera') return [r.libera, false];
+      if (st.goal === 'sfide' && st.nSfide >= 1) return [r.sfide(st.nSfide), false];
+      if (st.goal === 'tempo' && st.nMinuti >= 1) return [r.tempo(st.nMinuti), false];
+      return [r.daScegliere, true];
+    }
+    function intentValue() {
+      if (st.intentId === 'mia' && !st.intentFree.trim()) return { id: 'strada' };
+      return { id: st.intentId, free: st.intentFree };
+    }
+    function chiText() {
+      const n = st.who.names.map(x => x.trim());
+      if (st.who.pair) return n[0] && n[1] ? [n[0] + ' e ' + n[1], false] : (n[0] || n[1] ? [n[0] || n[1], false] : [V().riepilogo.chiVuoto, true]);
+      return n[0] ? [n[0], false] : [V().riepilogo.chiVuoto, true];
+    }
 
-    const who = whoBlock({ idp: 'sd', value: cur ? cur.who : S().getWho() });
+    const root = mk('div', { class: 'sc-card' });
+    let dlg = null;
+    const sr = t => mk('span', { class: 'visually-hidden' }, t);
+    const rad = (name, value, checked, k, onchange) => mk('input', { type: 'radio', name: name, value: value, checked: checked, 'data-k': k, onchange: onchange });
 
-    const fTitle = el('div', 'field');
-    const lTitle = el('label', '', 'Titolo della sessione (facoltativo)');
-    lTitle.htmlFor = 'sd-title';
-    const iTitle = el('input', 'text-input');
-    iTitle.type = 'text'; iTitle.id = 'sd-title'; iTitle.maxLength = 50;
-    iTitle.placeholder = 'Per esempio: Hashi di oggi';
-    iTitle.value = cur ? cur.title : '';
-    fTitle.append(lTitle, iTitle);
-
-    const colSet = el('fieldset', 'sess-colors');
-    colSet.append(el('legend', '', 'Colore della sessione'));
-    const colRow = el('div', 'sess-colors__row');
-    const colore = (cur && cur.color) || 'blu';
-    S().colori.forEach(function (c) {
-      const lab = el('label', 'sess-colors__opt');
-      const r = el('input');
-      r.type = 'radio'; r.name = 'sd-color'; r.value = c.id; r.checked = c.id === colore;
-      const sw = el('span', 'sess-sw');
-      sw.setAttribute('data-sessione', c.id);
-      sw.setAttribute('aria-hidden', 'true');
-      lab.append(r, sw, el('span', 'sess-colors__name', c.nome));
-      colRow.appendChild(lab);
+    const who = whoBlock({
+      idp: 'sc', value: st.who, legend: 'Chi si allena', help: X.t(false).chi.help,
+      onChange: function (w) {
+        const era = st.who.pair;
+        st.who = puliti(w);
+        if (st.who.pair !== era) {                            // cambia la voce («tu» / «voi»): si ridisegna tutto
+          renderAll();
+          const r = who.el.querySelector('input[type="radio"]:checked');
+          if (r) r.focus();
+        }
+      }
     });
-    colSet.append(colRow, el('p', 'field__help', 'Colora la cornice, la fascia a sinistra e le tessere della sessione. Si può cambiare quando vuoi.'));
 
-    const goal = (cur && cur.goal) || { type: 'libera' };
-    const set = el('fieldset', 'goal-options');
-    set.append(el('legend', '', 'Obiettivo'));
-    function option(value, labelText, extra) {
-      const row = el('div', 'goal-option');
-      const lab = el('label');
-      const r = el('input');
-      r.type = 'radio'; r.name = 'sd-goal'; r.value = value; r.checked = goal.type === value;
-      lab.append(r, document.createTextNode(' ' + labelText));
-      row.appendChild(lab);
-      if (extra) row.append.apply(row, extra(r));
-      set.appendChild(row);
-      return r;
+    function pane(i, title, leads, body) {
+      return mk('section', { class: 'sc-pane', id: 'sc-pane-' + i, role: 'tabpanel', 'aria-labelledby': 'sc-tab-' + i, hidden: i !== st.tab },
+        mk('div', { class: 'sc-pane__intro' },
+          mk('p', { class: 'sc-pane__count' }, (i + 1) + ' di 5 \u00b7 ' + V().tabs[i]),
+          mk('h2', { id: 'sc-h-' + i, tabindex: '-1' }, title),
+          leads.map(t => mk('p', { class: 'sc-pane__lead' }, t))),
+        mk('div', { class: 'sc-pane__body' }, body));
     }
-    function numero(id, def, max, label) {
-      const n = el('input', 'text-input goal-number');
-      n.type = 'number'; n.id = id; n.min = 1; n.max = max; n.value = def;
-      n.setAttribute('aria-label', label);
-      return n;
-    }
-    const nSchemi = numero('sd-n-schemi', goal.type === 'schemi' ? goal.n : 5, 99, 'Numero di schemi');
-    const nMinuti = numero('sd-n-minuti', goal.type === 'minuti' ? goal.n : 20, 180, 'Numero di minuti');
-    option('libera', 'Allenamento libero');
-    const rSchemi = option('schemi', 'Un numero di schemi:', r => { nSchemi.addEventListener('input', () => { r.checked = true; }); return [nSchemi]; });
-    const rMinuti = option('minuti', 'Circa questi minuti:', r => { nMinuti.addEventListener('input', () => { r.checked = true; }); return [nMinuti]; });
-    set.appendChild(el('p', 'field__help', 'È solo una guida, non un timer: puoi cambiarla quando vuoi.'));
 
-    const row = el('div', 'row');
-    const ok = el('button', 'btn btn--primary', edit ? 'Salva' : 'Inizia');
-    ok.type = 'submit';
-    const no = btn('Annulla', 'btn', () => dlg.close());
-    row.append(ok, no);
-    form.append(who.el, fTitle, set, colSet, row);
-
-    function scelto() {
-      const clamp = (inp, max) => Math.max(1, Math.min(max, Math.round(Number(inp.value)) || 1));
-      if (rSchemi.checked) return { type: 'schemi', n: clamp(nSchemi, 99) };
-      if (rMinuti.checked) return { type: 'minuti', n: clamp(nMinuti, 180) };
-      return { type: 'libera' };
+    /* 1 – Come ci alleniamo */
+    function pane1() {
+      const T = V().senso;
+      return pane(0, T.title, [T.lead], mk('div', { class: 'sc-ideas' }, T.idee.map(x => mk('div', { class: 'sc-idea' }, mk('h3', {}, x.t), mk('p', {}, x.d)))));
     }
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      const pick = form.querySelector('input[name="sd-color"]:checked');
-      const f = { who: puliti(who.get()), title: iTitle.value.trim(), goal: scelto(), color: pick ? pick.value : 'blu' };
-      if (edit) S().setDetails(edit, f); else S().start(f);
+
+    /* 2 – Chi si allena (il blocco «Chi si allena» è lo stesso delle impostazioni e del resoconto) */
+    function pane2() {
+      const T = V().chi;
+      return pane(1, T.title, T.leads, who.el);
+    }
+
+    /* 3 – Cosa voglio allenare */
+    function pane3() {
+      const T = V().cosa;
+      const scelte = X.INTENTI.map(function (f) {
+        return mk('label', { class: 'sc-opt' + (f.id === 'strada' ? ' sc-opt--full' : '') },
+          rad('sc-intent', f.id, st.intentId === f.id, 'int-' + f.id, () => { st.intentId = f.id; }),
+          mk('span', { class: 'sc-opt__title' }, st.who.pair ? f.coppia : f.uno));
+      });
+      const mia = mk('label', { class: 'sc-opt sc-opt--full' },
+        rad('sc-intent', 'mia', st.intentId === 'mia', 'int-mia', () => { st.intentId = 'mia'; }),
+        mk('span', { class: 'sc-opt__title' }, T.miaTitolo),
+        mk('span', { class: 'sc-opt__ctl sc-opt__ctl--wide' },
+          mk('span', { class: 'sc-opt__prefix' }, T.miaPrefisso),
+          mk('input', {
+            class: 'text-input', type: 'text', maxlength: 80, value: st.intentFree, autocomplete: 'off',
+            'aria-label': T.miaAria, placeholder: T.miaEsempio,
+            onfocus: e => { e.target.closest('label').querySelector('input[type="radio"]').checked = true; st.intentId = 'mia'; },
+            oninput: e => { st.intentFree = e.target.value; }
+          })));
+      return pane(2, T.title, T.leads, mk('fieldset', { class: 'sc-opts sc-opts--2' }, mk('legend', { class: 'visually-hidden' }, T.title), scelte, mia));
+    }
+
+    /* 4 – Come mi voglio allenare: quattro modi alla pari, nessuno già scelto */
+    function chips(goal, key, valori, T, unita) {
+      const testa = () => root.querySelector('input[name="sc-goal"][value="' + goal + '"]');
+      const campo = mk('input', {
+        class: 'text-input', type: 'number', min: 1, max: goal === 'sfide' ? 99 : 180, inputmode: 'numeric', id: 'sc-altro-' + goal,
+        value: st[key] == null || valori.indexOf(st[key]) >= 0 ? '' : st[key],
+        onfocus: () => { st.goal = goal; testa().checked = true; syncFoot(); },
+        oninput: function (e) {
+          const v = parseInt(e.target.value, 10);
+          st[key] = v >= 1 ? v : null; st.goal = goal; testa().checked = true;
+          root.querySelectorAll('input[name="sc-chip-' + goal + '"]').forEach(r => { r.checked = false; });
+          syncFoot();
+        }
+      });
+      return mk('div', { class: 'sc-chips', role: 'group', 'aria-label': T.gruppo },
+        valori.map(v => mk('label', { class: 'sc-chip' },
+          mk('input', {
+            type: 'radio', name: 'sc-chip-' + goal, value: v, checked: st[key] === v, 'aria-label': T.aria(v),
+            onchange: () => { st[key] = v; st.goal = goal; campo.value = ''; testa().checked = true; syncFoot(); }
+          }),
+          mk('span', {}, unita ? v + ' ' + unita : String(v)))),
+        mk('span', { class: 'sc-chips__other' }, mk('label', { for: 'sc-altro-' + goal }, V().come.altro), campo));
+    }
+    function mode(goal, T, ctl) {
+      return mk('div', { class: 'sc-mode' },
+        mk('label', { class: 'sc-mode__head' },
+          rad('sc-goal', goal, st.goal === goal, 'goal-' + goal, function () {
+            st.goal = goal;
+            if (goal === 'sfide' && st.nSfide == null) st.nSfide = X.PRESET_SFIDE[1];     // la scelta rapida parte da 20
+            if (goal === 'tempo' && st.nMinuti == null) st.nMinuti = X.PRESET_MINUTI[1];
+            if (goalOk()) st.status = '';
+            renderAll('goal-' + goal);
+          }),
+          mk('span', { class: 'sc-opt__title' }, T.t),
+          mk('span', { class: 'sc-opt__desc' }, T.d)),
+        ctl);
+    }
+    function pane4() {
+      const T = V().come;
+      const punti = mk('div', { class: 'sc-mode sc-mode--off' },
+        mk('div', { class: 'sc-mode__head' },
+          mk('input', { type: 'radio', disabled: true, 'aria-label': T.punti.t + ' (' + T.punti.tag + ')' }),
+          mk('span', { class: 'sc-opt__title' }, T.punti.t, mk('span', { class: 'sc-tag' }, T.punti.tag)),
+          mk('span', { class: 'sc-opt__desc' }, T.punti.d)));
+      return pane(3, T.title, T.leads, mk('fieldset', { class: 'sc-modes' },
+        mk('legend', { class: 'visually-hidden' }, T.title),
+        mode('libera', T.libera, null),
+        mode('sfide', T.sfide, chips('sfide', 'nSfide', X.PRESET_SFIDE, T.sfide, '')),
+        mode('tempo', T.tempo, chips('tempo', 'nMinuti', X.PRESET_MINUTI, T.tempo, T.tempo.unita)),
+        punti));
+    }
+
+    /* 5 – Il mio allenamento di oggi (+ titolo e colore) */
+    function pane5() {
+      const R = V().riepilogo;
+      const [chi, chiVuoto] = chiText();
+      const [come, comeVuoto] = goalText();
+      const intento = X.intentText({ id: st.intentId, free: st.intentFree }, st.who.pair, { minuscola: true }) || X.intentText({ id: 'strada' }, st.who.pair, { minuscola: true });
+      const righe = [[R.chi, chi, chiVuoto, 1], [R.voglio, intento, false, 2], [R.alleno, come, comeVuoto, 3]];
+      const dl = mk('dl', {}, righe.map(r => [
+        mk('dt', {}, r[0]), mk('dd', { class: r[2] ? 'is-empty' : '' }, r[1]),
+        mk('button', { type: 'button', class: 'btn btn--link', 'aria-label': R.cambia + ': ' + r[0], onclick: () => goTo(r[3], true) }, R.cambia)
+      ]));
+      const colori = mk('fieldset', { class: 'sc-swatches' }, mk('legend', {}, R.colore),
+        COLORI_SESSIONE().map(c => mk('label', { class: 'sc-swatch' },
+          rad('sc-color', c.id, st.color === c.id, 'col-' + c.id, function () { st.color = c.id; document.documentElement.setAttribute('data-sessione', c.id); }),
+          mk('span', { class: 'sess-sw sc-sw', 'data-sessione': c.id, 'aria-hidden': 'true' }), c.nome)));
+      return pane(4, R.title, [R.lead], [
+        mk('div', { class: 'sc-promise' }, mk('p', { class: 'sc-promise__big' }, R.big), dl, mk('p', { class: 'sc-promise__close' }, R.chiusura)),
+        mk('h3', {}, R.tua),
+        mk('p', { class: 'sc-pane__small' }, R.tuaHelp),
+        mk('div', { class: 'sc-fieldrow' },
+          mk('label', { for: 'sc-titolo' }, R.titolo),
+          mk('input', {
+            class: 'text-input', id: 'sc-titolo', type: 'text', maxlength: 50, value: st.title, autocomplete: 'off',
+            placeholder: proposto, 'aria-describedby': 'sc-titolo-aiuto', oninput: e => { st.title = e.target.value; }
+          }),
+          mk('p', { class: 'sc-pane__small', id: 'sc-titolo-aiuto' }, R.titoloAiuto)),
+        colori
+      ]);
+    }
+    function COLORI_SESSIONE() { return S().colori; }
+
+    function syncFoot() {
+      const ok = goalOk();
+      if (ok) st.status = '';
+      const s = root.querySelector('#sc-stato'); if (s) s.textContent = st.status || (ok ? '' : V().piede.hint);
+      const b = root.querySelector('#sc-ok'); if (b) { if (ok) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true'); }
+    }
+
+    function finish() {
+      if (!goalOk()) { goTo(3, true); st.status = V().piede.manca; syncFoot(); return; }
+      const goal = st.goal === 'sfide' ? { type: 'schemi', n: clamp(st.nSfide, 99) }
+        : st.goal === 'tempo' ? { type: 'minuti', n: clamp(st.nMinuti, 180) } : { type: 'libera' };
+      const f = { who: puliti(who.get()), title: st.title.trim(), color: st.color, intent: intentValue() };
+      if (edit) {
+        if (!(cur.goal.type === goal.type && cur.goal.n === goal.n)) f.goal = goal;   // cambiare l'obiettivo lo rimette «da raggiungere»: solo se è cambiato davvero
+        S().setDetails(edit, f);
+      } else { f.goal = goal; S().start(f); }
       dlg.close();
-    });
+    }
 
-    const dlg = LogicaLab.ui.dialog(edit ? 'Modifica la sessione' : 'Inizia una sessione', form);
-    who.focus();
+    function renderAll(focusKey) {
+      const T = V();
+      const tabs = mk('div', { class: 'sc-tabs', role: 'tablist', 'aria-label': T.tabsLabel, onkeydown: tabKeys },
+        T.tabs.map((label, i) => mk('button', {
+          type: 'button', class: 'sc-tab', role: 'tab', id: 'sc-tab-' + i, 'aria-controls': 'sc-pane-' + i,
+          'aria-selected': i === st.tab ? 'true' : 'false', tabindex: i === st.tab ? '0' : '-1', 'data-done': done(i) ? 'true' : 'false',
+          onclick: () => goTo(i, false)
+        },
+          mk('span', { class: 'sc-tab__n', 'aria-hidden': 'true' }, done(i) ? '\u2713' : String(i + 1)),
+          mk('span', { class: 'sc-tab__label' }, label),
+          done(i) ? sr(T.visited) : null)));
+      const foot = mk('div', { class: 'sc-foot' },
+        btn(T.piede.annulla, 'btn btn--link', () => dlg.close()),
+        mk('p', { class: 'sc-foot__status', role: 'status', id: 'sc-stato' }, st.status || (goalOk() ? '' : T.piede.hint)),
+        mk('div', { class: 'sc-foot__grp' },
+          st.tab > 0 ? btn(T.piede.indietro, 'btn', () => goTo(st.tab - 1, true)) : null,
+          st.tab < 4 ? btn(T.piede.avanti, 'btn btn--outline', () => goTo(st.tab + 1, true)) : null,
+          mk('button', { type: 'button', id: 'sc-ok', class: 'btn btn--primary btn--big', 'aria-disabled': goalOk() ? null : 'true', onclick: finish },
+            edit ? T.piede.salva : T.piede.comincia)));
+      root.replaceChildren(
+        mk('p', { class: 'sc-sub' }, T.cardSub), tabs,
+        mk('div', { class: 'sc-panes' }, pane1(), pane2(), pane3(), pane4(), pane5()), foot);
+      const h = dlg && dlg.querySelector('.ll-dialog__head h2');
+      if (h) h.textContent = T.cardTitle;
+      if (dlg) dlg.setAttribute('aria-label', T.cardTitle);
+      if (focusKey) { const el0 = root.querySelector('[data-k="' + focusKey + '"]'); if (el0) el0.focus(); }
+    }
+
+    function goTo(i, focusHeading) {
+      st.tab = i; st.visited.add(i); st.status = '';
+      renderAll();
+      const t = root.querySelector(focusHeading ? '#sc-h-' + i : '#sc-tab-' + i);
+      if (t) t.focus();
+    }
+    function tabKeys(e) {
+      let n = null;
+      if (e.key === 'ArrowRight') n = Math.min(4, st.tab + 1);
+      else if (e.key === 'ArrowLeft') n = Math.max(0, st.tab - 1);
+      else if (e.key === 'Home') n = 0;
+      else if (e.key === 'End') n = 4;
+      if (n === null) return;
+      e.preventDefault();
+      if (n !== st.tab) goTo(n, false);
+    }
+
+    document.documentElement.setAttribute('data-sessione', st.color);    // il colore tinge subito la scheda
+    dlg = LogicaLab.ui.dialog(V().cardTitle, root, { full: true, noBackdropClose: true, onClose: applyColor });
+    renderAll();
+    const h0 = root.querySelector('#sc-h-' + st.tab);
+    if (h0) h0.focus();
   }
 
   /* ---------- Riquadro in cima alla pagina ---------- */
@@ -285,6 +486,7 @@ LogicaLab.sessionUI = (function () {
     const title = el('h3', 'ses-title');
     const meta = el('p', 'ses-meta');
     const goal = el('p', 'ses-meta');
+    const intento = el('p', 'ses-meta');
     const who = whoBlock({ idp: 'ses', onChange: w => S().setWho(w) });
     const tragBox = el('div', 'stack');
     const empty = el('p', 'ses-note', 'Quando concludi uno schema, qui vedrai il riepilogo della tua sessione.');
@@ -296,10 +498,10 @@ LogicaLab.sessionUI = (function () {
     );
     const actions2 = el('div', 'row');
     actions2.append(
-      btn('Titolo e obiettivo', 'btn btn--ghost', () => { const s = S().summary(); if (s) startDialog({ edit: s.id }); }),
+      btn('Rivedi la sessione', 'btn btn--ghost', () => { const s = S().summary(); if (s) startDialog({ edit: s.id }); }),
       btn('Nuova sessione', 'btn btn--ghost', () => startDialog())
     );
-    ses.append(title, meta, goal, who.el, empty, list, tragBox, actions, actions2);
+    ses.append(title, meta, goal, intento, who.el, empty, list, tragBox, actions, actions2);
 
     /* Altre sessioni su questo dispositivo */
     const othersBox = el('div', 'stack');
@@ -355,6 +557,9 @@ LogicaLab.sessionUI = (function () {
         meta.textContent = t;
         const g = S().goalStatus(s);
         goal.textContent = g.text ? 'Obiettivo: ' + g.text + (g.reached ? ' (raggiunto)' : '') : 'Allenamento libero';
+        const riga = LogicaLab.sessionText ? LogicaLab.sessionText.intentLine(s.intent, s.who.pair) : '';
+        intento.textContent = riga;
+        intento.hidden = !riga;
         empty.hidden = s.total > 0;
         const tr = S().traguardi(s.id);
         tragBox.textContent = '';

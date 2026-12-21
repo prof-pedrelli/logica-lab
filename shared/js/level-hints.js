@@ -74,7 +74,7 @@
   }
   function scegliObiettivo() {
     const s = S.summary();
-    if (window.LogicaLab.sessionUI) LogicaLab.sessionUI.startDialog(s ? { edit: s.id } : undefined);
+    if (window.LogicaLab.sessionUI) LogicaLab.sessionUI.startDialog(s ? { edit: s.id, tab: 3 } : { tab: 3 });
   }
   if (maestroId) {
     sel.addEventListener('focusin', function () { prev = sel.value; etichettaMaestro(); });

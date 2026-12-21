@@ -324,5 +324,72 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(S5.summary() === null, 'nessun nome: non nasce nessuna sessione');
 }
 
+/* 11. Titolo automatico, intenzione e tempi */
+{
+  const due = n => (n < 10 ? '0' : '') + n;
+  const dm = ts => { const d = new Date(ts); return due(d.getDate()) + '/' + due(d.getMonth() + 1); };
+  const attesoOggi = n => 'Allenamento ' + n + ' di oggi ' + dm(clock.now);
+  const local = new Store();
+  const S = scheda(local), S2 = scheda(local);
+  ok(S.peekTitle() === attesoOggi(1), 'il titolo proposto per la prima sessione del giorno');
+  const a = S.start({});
+  ok(S.summary(a).title === attesoOggi(1) && S.summary(a).titleAuto === true, 'senza titolo: Allenamento 1 di oggi GG/MM, segnato come automatico');
+  ok(S.peekTitle() === attesoOggi(2), 'guardare il titolo proposto non consuma il numero');
+  const b = S2.start({ who: { pair: false, names: ['Anna', ''] } });
+  ok(S2.summary(b).title === attesoOggi(2), 'la seconda sessione del giorno (altra scheda) è la numero 2');
+  S.remove(a); S2.remove(b);
+  const c = S.start({});
+  ok(S.summary(c).title === attesoOggi(3), 'se le sessioni si cancellano il numero non riparte da 1');
+  const d = S.start({ title: '  Hashi di oggi ' });
+  ok(S.summary(d).title === 'Hashi di oggi' && S.summary(d).titleAuto === false, 'un titolo scelto resta com\'è (senza spazi attorno)');
+  ok(S.peekTitle() === attesoOggi(4), 'un titolo scelto non consuma il numero automatico');
+
+  S.setDetails(d, { title: '   ' });
+  ok(S.summary(d).title === 'Hashi di oggi', 'il titolo non può restare vuoto');
+  S.setDetails(d, { title: 'Star Battle' });
+  ok(S.summary(d).title === 'Star Battle' && S.summary(d).titleAuto === false, 'cambiare il titolo');
+  S.setDetails(c, { title: S.summary(c).title });
+  ok(S.summary(c).titleAuto === true, 'salvare di nuovo lo stesso titolo automatico non lo fa diventare «scelto»');
+
+  // una sessione che nasce da sola (primo schema concluso) ha anch'essa un titolo
+  const S3 = scheda(new Store());
+  rec(S3, 'hashi-errori', true);
+  ok(S3.summary().title === attesoOggi(1) && S3.summary().titleAuto, 'anche la sessione nata dal primo schema ha un titolo');
+
+  // sessioni salvate prima del titolo automatico
+  const vecchio = new Store();
+  vecchio.setItem('logicalab.sessions.v2', JSON.stringify({ last: 'v', sessions: [{ id: 'v', name: 'Vecchia', title: '', goal: { type: 'libera' }, startedAt: clock.now, lastActive: clock.now, activeMs: 0, concludedAt: null, entries: [] }] }));
+  const S4 = scheda(vecchio);
+  ok(S4.list()[0].title === attesoOggi(1) && S4.list()[0].titleAuto, 'una sessione senza titolo ne riceve uno');
+
+  // intenzione
+  const i1 = S.start({ intent: { id: 'i1', free: 'ignorato' } });
+  ok(S.summary(i1).intent.id === 'i1' && S.summary(i1).intent.free === '', 'intenzione: una frase proposta');
+  S.setDetails(i1, { intent: { id: 'mia', free: '  guardare tutto lo schema  ' } });
+  ok(S.summary(i1).intent.id === 'mia' && S.summary(i1).intent.free === 'guardare tutto lo schema', 'intenzione: testo libero, senza spazi attorno');
+  S.setDetails(i1, { intent: { id: 'a<b>c d' } });
+  ok(S.summary(i1).intent.id === 'abcd', 'intenzione: l\'id si ripulisce');
+  S.setDetails(i1, { intent: null });
+  ok(S.summary(i1).intent === null, 'intenzione: si può togliere');
+  ok(S.summary(c).intent === null, 'senza intenzione resta vuota');
+
+  // giorno dopo: la numerazione riparte da 1 (prova a parte: dopo 24 ore le sessioni sono comunque scadute)
+  const S6 = scheda(new Store());
+  S6.start({});
+  const ieri = clock.now;
+  clock.now += 24 * ORA;
+  ok(S6.peekTitle() === 'Allenamento 1 di oggi ' + dm(clock.now), 'il giorno dopo la numerazione riparte da 1');
+  clock.now = ieri;
+
+  // tempi: inizio al «Comincio», fine solo se si conclude
+  const t0 = clock.now;
+  const k = S.start({});
+  ok(S.summary(k).startedAt === t0 && S.summary(k).concludedAt === null, 'inizio al momento in cui si comincia, nessuna fine');
+  clock.now = t0 + 10 * MIN;
+  S.conclude(k);
+  ok(S.summary(k).concludedAt === t0 + 10 * MIN && S.summary(k).startedAt === t0, 'la fine si registra solo quando si conclude');
+  clock.now = t0;
+}
+
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);

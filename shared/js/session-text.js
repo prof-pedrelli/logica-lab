@@ -1,0 +1,193 @@
+/* Logica Lab – i testi della scheda «Il mio allenamento di oggi» (shared/js/session-ui.js).
+   Tutti i testi stanno qui, in due voci: `uno` (si dà del «tu», un solo studente) e `coppia` (si dà del «voi»).
+   Per cambiare una frase basta cambiarla qui: non serve toccare il resto del codice.
+   Voce di fondo: il «bot gentile» della suite. Niente voti, niente giudizi, niente tempo che corre.
+   La voce al plurale vale appena si sceglie «Una coppia» (anche prima di aver scritto i nomi). */
+window.LogicaLab = window.LogicaLab || {};
+
+LogicaLab.sessionText = (function () {
+  /* Bottoni rapidi dei due modi con un numero. Il campo «oppure scrivi tu» copre ogni altro valore. */
+  const PRESET_SFIDE = [10, 20, 30, 40, 50];
+  const PRESET_MINUTI = [10, 20, 30, 40];
+
+  /* Che cosa voglio allenare. L'id è quello che la sessione ricorda (intent.id); 'mia' è la frase libera.
+     Sono infiniti: dopo «Voglio» / «Vogliamo» si leggono di seguito. */
+  const INTENTI = [
+    { id: 'i1', uno: 'Ragionare con calma prima di toccare.', coppia: 'Ragionare con calma prima di toccare.' },
+    { id: 'i2', uno: 'Provare un livello nuovo.', coppia: 'Provare un livello nuovo.' },
+    { id: 'i3', uno: 'Consolidare ciò che so già fare.', coppia: 'Consolidare ciò che sappiamo già fare.' },
+    { id: 'i4', uno: 'Usare bene l\u2019aiuto, quando serve.', coppia: 'Usare bene l\u2019aiuto, quando serve.' },
+    { id: 'i5', uno: 'Capire dai miei errori.', coppia: 'Capire dai nostri errori.' },
+    { id: 'i6', uno: 'Non arrendermi davanti a uno schema difficile.', coppia: 'Non arrenderci davanti a uno schema difficile.' },
+    { id: 'strada', uno: 'Decidere strada facendo.', coppia: 'Decidere strada facendo.' }
+  ];
+
+  const uno = {
+    cardTitle: 'Il mio allenamento di oggi',
+    cardSub: 'Fermati un momento: qui decidi tu come ti alleni.',
+    tabs: ['Come ci alleniamo', 'Chi si allena', 'Cosa voglio allenare', 'Come mi voglio allenare', 'Il mio allenamento'],
+    tabsLabel: 'Passi della scheda',
+    visited: ' (già vista)',
+
+    senso: {
+      title: 'Qui ti alleni tu.',
+      lead: 'Prima di cominciare, quattro idee su come funziona questo posto.',
+      idee: [
+        { t: 'Decidi tu.', d: 'Scegli che cosa allenare e per quanto. Troverai dei suggerimenti, ma l\u2019ultima parola è tua.' },
+        { t: 'Sbagliare fa parte dell\u2019allenamento.', d: 'Un errore ti mostra dove guardare. Non ci sono voti, punteggi o vite da perdere.' },
+        { t: 'Il tempo non corre.', d: 'Prenditi quello che ti serve. Se ti blocchi puoi chiedere un aiuto: saperlo usare bene è parte dell\u2019allenamento.' },
+        { t: 'Alla fine c\u2019è il tuo Resoconto.', d: 'Dice che cosa hai fatto, senza voti. Lo porti via tu.' }
+      ]
+    },
+
+    chi: {
+      title: 'Chi si allena oggi?',
+      leads: ['Scrivi il tuo nome, così il Resoconto sarà tuo.', 'Se preferisci, puoi lasciare vuoto.'],
+      help: 'I nomi restano solo su questo computer e si cancellano da soli dopo circa quattro ore dall\u2019ultima attività.'
+    },
+
+    cosa: {
+      title: 'Che cosa voglio allenare oggi?',
+      leads: ['Scegli la frase che ti assomiglia di più, oppure scrivine una tua. Ti resterà accanto mentre ti alleni.',
+              'Non devi scegliere per forza: puoi anche decidere strada facendo.'],
+      miaTitolo: 'Oppure scrivi tu',
+      miaPrefisso: 'Oggi voglio',
+      miaAria: 'Oggi voglio\u2026',
+      miaEsempio: 'per esempio: guardare tutto lo schema prima di decidere'
+    },
+
+    come: {
+      title: 'Come mi voglio allenare oggi?',
+      leads: ['Scegli il modo che preferisci: sono tutti allenamento, nessuno vale più degli altri.', 'Lo puoi cambiare quando vuoi.'],
+      libera: { t: 'Allenamento libero', d: 'Faccio le sfide che voglio, finché voglio.' },
+      sfide: { t: 'Allenamento per numero di sfide', d: 'Scelgo quante sfide fare.', gruppo: 'Quante sfide', aria: n => n + ' sfide' },
+      tempo: { t: 'Allenamento a tempo', d: 'Scelgo per quanto tempo allenarmi. È solo una guida: non c\u2019è nessun conto alla rovescia.',
+               gruppo: 'Quanti minuti', unita: 'minuti', aria: n => n + ' minuti' },
+      punti: { t: 'Allenamento a punti', tag: 'In preparazione', d: 'Sarà disponibile più avanti.' },
+      altro: 'oppure scrivi tu'
+    },
+
+    riepilogo: {
+      title: 'Ecco il mio allenamento di oggi.',
+      lead: 'Rileggilo con calma. Se qualcosa non ti convince, cambialo: è tuo.',
+      big: 'Oggi mi alleno.',
+      chi: 'Chi', voglio: 'Voglio', alleno: 'Mi alleno', cambia: 'Cambia',
+      chiVuoto: 'senza nome (lo puoi scrivere quando vuoi)',
+      daScegliere: '(ancora da scegliere)',
+      libera: 'liberamente.',
+      sfide: n => 'per ' + n + (n === 1 ? ' sfida.' : ' sfide.'),
+      tempo: n => 'per circa ' + n + ' minuti.',
+      chiusura: 'Quando avrai finito, ti aiuterò a raccontare come è andata.',
+      tua: 'Rendila tua',
+      tuaHelp: 'Un titolo e un colore, se ti va.',
+      titolo: 'Titolo',
+      titoloAiuto: 'Se non ne scrivi uno, resta questo.',
+      colore: 'Colore del mio allenamento'
+    },
+
+    piede: {
+      annulla: 'Annulla', indietro: 'Indietro', avanti: 'Avanti', comincia: 'Comincio', salva: 'Salva',
+      manca: 'Manca ancora una scelta: come ti vuoi allenare.',
+      hint: 'Per cominciare manca una scelta: come ti vuoi allenare.'
+    },
+
+    fascia: { oggiVoglio: 'Oggi voglio: ' }
+  };
+
+  const coppia = {
+    cardTitle: 'Il nostro allenamento di oggi',
+    cardSub: 'Fermatevi un momento: qui decidete voi come vi allenate.',
+    tabs: ['Come ci alleniamo', 'Chi si allena', 'Cosa vogliamo allenare', 'Come ci vogliamo allenare', 'Il nostro allenamento'],
+    tabsLabel: 'Passi della scheda',
+    visited: ' (già vista)',
+
+    senso: {
+      title: 'Qui vi allenate voi.',
+      lead: 'Prima di cominciare, quattro idee su come funziona questo posto.',
+      idee: [
+        { t: 'Decidete voi.', d: 'Scegliete che cosa allenare e per quanto. Troverete dei suggerimenti, ma l\u2019ultima parola è vostra.' },
+        { t: 'Sbagliare fa parte dell\u2019allenamento.', d: 'Un errore vi mostra dove guardare. Non ci sono voti, punteggi o vite da perdere.' },
+        { t: 'Il tempo non corre.', d: 'Prendetevi quello che vi serve. Se vi bloccate potete chiedere un aiuto: saperlo usare bene è parte dell\u2019allenamento.' },
+        { t: 'Alla fine c\u2019è il vostro Resoconto.', d: 'Dice che cosa avete fatto, senza voti. Lo portate via voi.' }
+      ]
+    },
+
+    chi: {
+      title: 'Chi si allena oggi?',
+      leads: ['Scrivete i vostri nomi, così il Resoconto sarà vostro.', 'Se preferite, potete lasciare vuoto.'],
+      help: uno.chi.help
+    },
+
+    cosa: {
+      title: 'Che cosa vogliamo allenare oggi?',
+      leads: ['Scegliete la frase che vi assomiglia di più, oppure scrivetene una vostra. Vi resterà accanto mentre vi allenate.',
+              'Non dovete scegliere per forza: potete anche decidere strada facendo.'],
+      miaTitolo: 'Oppure scrivete voi',
+      miaPrefisso: 'Oggi vogliamo',
+      miaAria: 'Oggi vogliamo\u2026',
+      miaEsempio: uno.cosa.miaEsempio
+    },
+
+    come: {
+      title: 'Come ci vogliamo allenare oggi?',
+      leads: ['Scegliete il modo che preferite: sono tutti allenamento, nessuno vale più degli altri.', 'Lo potete cambiare quando volete.'],
+      libera: { t: 'Allenamento libero', d: 'Facciamo le sfide che vogliamo, finché vogliamo.' },
+      sfide: { t: 'Allenamento per numero di sfide', d: 'Scegliamo quante sfide fare.', gruppo: 'Quante sfide', aria: n => n + ' sfide' },
+      tempo: { t: 'Allenamento a tempo', d: 'Scegliamo per quanto tempo allenarci. È solo una guida: non c\u2019è nessun conto alla rovescia.',
+               gruppo: 'Quanti minuti', unita: 'minuti', aria: n => n + ' minuti' },
+      punti: { t: 'Allenamento a punti', tag: 'In preparazione', d: 'Sarà disponibile più avanti.' },
+      altro: 'oppure scrivete voi'
+    },
+
+    riepilogo: {
+      title: 'Ecco il nostro allenamento di oggi.',
+      lead: 'Rileggetelo con calma. Se qualcosa non vi convince, cambiatelo: è vostro.',
+      big: 'Oggi ci alleniamo.',
+      chi: 'Chi', voglio: 'Vogliamo', alleno: 'Ci alleniamo', cambia: 'Cambia',
+      chiVuoto: 'senza nomi (potete scriverli quando volete)',
+      daScegliere: '(ancora da scegliere)',
+      libera: 'liberamente.',
+      sfide: uno.riepilogo.sfide,
+      tempo: uno.riepilogo.tempo,
+      chiusura: 'Quando avrete finito, vi aiuterò a raccontare come è andata.',
+      tua: 'Rendetela vostra',
+      tuaHelp: 'Un titolo e un colore, se vi va.',
+      titolo: 'Titolo',
+      titoloAiuto: 'Se non ne scrivete uno, resta questo.',
+      colore: 'Colore del nostro allenamento'
+    },
+
+    piede: {
+      annulla: 'Annulla', indietro: 'Indietro', avanti: 'Avanti', comincia: 'Cominciamo', salva: 'Salva',
+      manca: 'Manca ancora una scelta: come vi volete allenare.',
+      hint: 'Per cominciare manca una scelta: come vi volete allenare.'
+    },
+
+    fascia: { oggiVoglio: 'Oggi vogliamo: ' }
+  };
+
+  /* I testi nella voce giusta. `pair` = true quando si è scelto «Una coppia». */
+  function t(pair) { return pair ? coppia : uno; }
+
+  /* La frase dell'intenzione, per la scheda e per la fascia a sinistra.
+     intent = { id, free } come lo conserva la sessione. Con { minuscola: true } e/o { senzaPunto: true } si adatta alla riga
+     in cui viene letta di seguito a «Voglio» o a «Oggi voglio:». Senza intenzione: ''. */
+  function intentText(intent, pair, opt) {
+    opt = opt || {};
+    if (!intent || !intent.id) return '';
+    let s;
+    if (intent.id === 'mia') s = String(intent.free || '').trim();
+    else { const f = INTENTI.filter(x => x.id === intent.id)[0]; s = f ? (pair ? f.coppia : f.uno) : ''; }
+    if (!s) return '';
+    if (opt.minuscola && intent.id !== 'mia') s = s.charAt(0).toLowerCase() + s.slice(1);
+    if (opt.senzaPunto) s = s.replace(/[.\s]+$/, '');
+    return s;
+  }
+  /* «Oggi voglio: ragionare con calma prima di toccare» (o ''): la riga nella fascia a sinistra. */
+  function intentLine(intent, pair) {
+    const s = intentText(intent, pair, { minuscola: true, senzaPunto: true });
+    return s ? t(pair).fascia.oggiVoglio + s : '';
+  }
+
+  return { PRESET_SFIDE, PRESET_MINUTI, INTENTI, t, intentText, intentLine };
+})();

@@ -1,0 +1,59 @@
+'use strict';
+/* Uso: node shared/js/session-text.test.js
+   Controlla i testi della scheda «Il mio allenamento di oggi»: le due voci (tu / voi) hanno le stesse chiavi,
+   nessun testo è vuoto, le frasi dell'intenzione escono giuste. */
+global.window = global; global.document = undefined;
+require('./session-text.js');
+const X = LogicaLab.sessionText;
+let ko = 0, n = 0;
+function ck(c, m) { n++; if (!c) { ko++; console.log('KO:', m); } }
+
+/* Le due voci hanno la stessa forma: stesse chiavi, stessa lunghezza degli elenchi, tipi uguali. */
+function forma(a, b, p) {
+  const ka = Object.keys(a).sort().join(','), kb = Object.keys(b).sort().join(',');
+  ck(ka === kb, 'stesse chiavi in ' + (p || 'radice') + ': ' + ka + ' ≠ ' + kb);
+  Object.keys(a).forEach(k => {
+    if (!(k in b)) return;
+    const x = a[k], y = b[k], q = (p ? p + '.' : '') + k;
+    ck(typeof x === typeof y, 'stesso tipo in ' + q);
+    if (Array.isArray(x)) { ck(Array.isArray(y) && x.length === y.length, 'stessa lunghezza in ' + q); x.forEach((e, i) => { if (e && typeof e === 'object') forma(e, y[i] || {}, q + '[' + i + ']'); else ck(typeof e === 'string' && e.trim() !== '' && typeof y[i] === 'string' && y[i].trim() !== '', 'testo vuoto in ' + q + '[' + i + ']'); }); }
+    else if (x && typeof x === 'object') forma(x, y, q);
+    else if (typeof x === 'string') ck(x.trim() !== '' && y.trim() !== '', 'testo vuoto in ' + q);
+    else if (typeof x === 'function') ck(typeof x(20) === 'string' && typeof y(20) === 'string' && x(20) !== '' && y(20) !== '', 'funzione senza testo in ' + q);
+  });
+}
+forma(X.t(false), X.t(true), '');
+
+ck(X.t(false) !== X.t(true), 'due voci diverse');
+ck(X.t(false).tabs.length === 5 && X.t(true).tabs.length === 5, 'cinque linguette');
+ck(X.t(false).senso.idee.length === 4, 'quattro idee');
+ck(/tu|ti /i.test(X.t(false).senso.title) && /voi|vi /i.test(X.t(true).senso.title + X.t(true).cardSub), 'tu e voi');
+ck(X.t(false).piede.comincia === 'Comincio' && X.t(true).piede.comincia === 'Cominciamo', 'Comincio / Cominciamo');
+ck(X.t(false).come.sfide.t === 'Allenamento per numero di sfide', 'titolo sfide');
+ck(X.t(false).come.punti.tag === 'In preparazione', 'punti in preparazione');
+
+/* Nessun colore tra le parole, niente «schemi» o «vite» come minaccia: la suite non ha rossi né punteggi. */
+ck(JSON.stringify([X.t(false), X.t(true)].map(v => v.senso)).indexOf('timer') < 0, 'niente timer nei testi');
+
+/* Bottoni rapidi. */
+ck(X.PRESET_SFIDE.join() === '10,20,30,40,50', 'preset sfide');
+ck(X.PRESET_MINUTI.join() === '10,20,30,40', 'preset minuti');
+
+/* Intenzioni: id unici, frase in entrambe le voci. */
+const ids = X.INTENTI.map(i => i.id);
+ck(new Set(ids).size === ids.length && ids.indexOf('strada') >= 0, 'id intenzione unici');
+X.INTENTI.forEach(i => ck(i.uno && i.coppia && /[.]$/.test(i.uno) && /[.]$/.test(i.coppia), 'frase ' + i.id));
+ck(X.intentText(null, false) === '', 'senza intenzione: vuoto');
+ck(X.intentText({ id: 'xx' }, false) === '', 'id sconosciuto: vuoto');
+ck(X.intentText({ id: 'i1' }, false) === 'Ragionare con calma prima di toccare.', 'frase intera');
+ck(X.intentText({ id: 'i1' }, false, { minuscola: true, senzaPunto: true }) === 'ragionare con calma prima di toccare', 'minuscola e senza punto');
+ck(X.intentText({ id: 'i5' }, false) === 'Capire dai miei errori.' && X.intentText({ id: 'i5' }, true) === 'Capire dai nostri errori.', 'miei / nostri');
+ck(X.intentText({ id: 'mia', free: '  Imparare i ponti  ' }, false, { minuscola: true, senzaPunto: true }) === 'Imparare i ponti', 'frase libera: si lascia com\'è scritta');
+ck(X.intentText({ id: 'mia', free: '   ' }, false) === '', 'frase libera vuota');
+ck(X.intentLine({ id: 'i1' }, false) === 'Oggi voglio: ragionare con calma prima di toccare', 'riga a sinistra, uno');
+ck(X.intentLine({ id: 'i3' }, true) === 'Oggi vogliamo: consolidare ciò che sappiamo già fare', 'riga a sinistra, coppia');
+ck(X.intentLine({ id: 'strada' }, true) === 'Oggi vogliamo: decidere strada facendo', 'decidere strada facendo');
+ck(X.intentLine(null, true) === '', 'riga vuota senza intenzione');
+
+console.log(ko ? ko + ' da correggere su ' + n : 'OK: ' + n + ' controlli');
+process.exit(ko ? 1 : 0);

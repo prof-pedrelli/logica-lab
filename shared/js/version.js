@@ -14,14 +14,20 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.22.0',
+      versione: '1.23.0',
       data: '2026-12-21',
       novita: [
+        '«Inizia una sessione» è ora una scheda ampia, «Il mio allenamento di oggi», divisa in cinque linguette: come ci alleniamo, chi si allena, che cosa voglio allenare, come mi voglio allenare e il riepilogo, dove scegli anche titolo e colore.',
+        'Sei tu a decidere come ti alleni: allenamento libero, per numero di sfide, a tempo (solo una guida, senza conto alla rovescia) oppure, più avanti, a punti. Nessuna scelta è già fatta e nessuna vale più delle altre.',
+        'Dici anche che cosa vuoi allenare oggi, con una frase tua o scelta tra quelle proposte: resta scritta nella fascia a sinistra. Se vi allenate in coppia la scheda vi dà del «voi».',
+        'Ogni sessione ha sempre un titolo: se non ne scegli uno compare «Allenamento 1 di oggi 21/12». La sessione ricorda anche quando è cominciata.'
+      ],
+      storia: [
+        { versione: '1.22.0', data: '2026-12-21', novita: [
         'La sessione ha più spazio: sta tutta nella fascia a sinistra, sotto il nome. Il nome, il titolo e l\'obiettivo, la riga «In questa sessione», il resoconto e i passi sono lì.',
         'Le fasce a sinistra e a destra dello schema sono larghe uguali, e sugli schermi grandi la pagina usa più spazio.',
         'A destra restano solo le azioni di gioco. Sugli schermi medi la sessione diventa una barra sopra lo schema; sul telefono resta come prima.'
-      ],
-      storia: [
+        ] },
         { versione: '1.21.0', data: '2026-12-20', novita: [
         'In Impostazioni c\'è la scheda «Chi si allena»: scrivi il nome di uno studente oppure scegli «Una coppia» e scrivi i due nomi.',
         'Lo stesso blocco compare quando inizi una sessione, nel pannello della sessione e nel resoconto: i nomi stanno nella sessione e spariscono con lei.',

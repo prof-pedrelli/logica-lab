@@ -60,6 +60,8 @@ LogicaLab.tiles = (function () {
     head.appendChild(el('strong', 'tiles__title', sum.name || 'La tua sessione'));
     if (sum.title) head.appendChild(el('small', 'tiles__goal', sum.title));
     head.appendChild(el('small', 'tiles__goal', g.text || 'Allenamento libero'));
+    const intento = LogicaLab.sessionText && LogicaLab.sessionText.intentLine(sum.intent, sum.who && sum.who.pair);
+    if (intento) head.appendChild(el('small', 'tiles__goal', intento));
     root.insertBefore(head, slot);
     const list = el('ol', 'tiles__list');
     caption.textContent = '';

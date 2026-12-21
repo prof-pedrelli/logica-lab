@@ -4,11 +4,12 @@ window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.ui = (function () {
   /* Apre una finestra modale con titolo e contenuto (un nodo DOM).
-     Si chiude con ✕, con Esc o cliccando fuori. Restituisce l'elemento <dialog>. */
+     Si chiude con ✕, con Esc o cliccando fuori. Restituisce l'elemento <dialog>.
+   options: { wide, full (quasi a schermo intero), noBackdropClose, onClose }. */
   function dialog(title, bodyNode, options) {
     const opts = options || {};
     const d = document.createElement('dialog');
-    d.className = 'll-dialog' + (opts.wide ? ' ll-dialog--wide' : '');
+    d.className = 'll-dialog' + (opts.wide ? ' ll-dialog--wide' : '') + (opts.full ? ' ll-dialog--full' : '');
     d.setAttribute('aria-label', title);
 
     const head = document.createElement('div');
@@ -28,7 +29,7 @@ LogicaLab.ui = (function () {
     body.appendChild(bodyNode);
 
     d.append(head, body);
-    d.addEventListener('click', e => { if (e.target === d) d.close(); });   // clic sullo sfondo
+    d.addEventListener('click', e => { if (e.target === d && !opts.noBackdropClose) d.close(); });   // clic sullo sfondo (non per le schede in cui si scrive)
     d.addEventListener('close', () => { d.remove(); if (opts.onClose) opts.onClose(); });
 
     document.body.appendChild(d);
