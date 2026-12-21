@@ -78,6 +78,7 @@ LogicaLab.sessionText = (function () {
       sfide: n => 'per ' + n + (n === 1 ? ' sfida.' : ' sfide.'),
       tempo: n => 'per circa ' + n + ' minuti.',
       chiusura: 'Quando avrai finito, ti aiuterò a raccontare come è andata.',
+      pausaAvviso: t => '«' + t + '» va in pausa: la ritrovi in «Altre sessioni sul dispositivo» e la riprendi quando vuoi.',
       tua: 'Rendila tua',
       tuaHelp: 'Un titolo e un colore, se ti va.',
       titolo: 'Titolo',
@@ -99,6 +100,7 @@ LogicaLab.sessionText = (function () {
       libero: 'Le sfide che voglio, finché voglio.',
       guidaTempo: n => n + (n === 1 ? ' minuto' : ' minuti') + ', come guida',
       modifica: 'Modifica sessione',
+      pausa: 'Metti in pausa',
       concludi: 'Concludi sessione',
       fuori: 'Fuori dall\u2019allenamento',
       resoconto: 'Resoconto',
@@ -121,6 +123,8 @@ LogicaLab.sessionText = (function () {
     altre: {
       titolo: 'Altre sessioni su questo dispositivo',
       nessuna: 'Non ci sono altre sessioni su questo dispositivo.',
+      scambio: t => 'Riprendendo un\u2019altra sessione, «' + t + '» va in pausa.',
+      pausaDalle: ora => 'in pausa dalle ' + ora,
       nuova: 'Nuova sessione',
       nota: 'Le sessioni si cancellano da sole 4 ore dopo l\u2019ultima attività. Se più persone usano questo computer, scarica il resoconto e concludi la sessione prima di lasciare il posto.'
     }
@@ -182,6 +186,7 @@ LogicaLab.sessionText = (function () {
       sfide: uno.riepilogo.sfide,
       tempo: uno.riepilogo.tempo,
       chiusura: 'Quando avrete finito, vi aiuterò a raccontare come è andata.',
+      pausaAvviso: t => '«' + t + '» va in pausa: la ritrovate in «Altre sessioni sul dispositivo» e la riprendete quando volete.',
       tua: 'Rendetela vostra',
       tuaHelp: 'Un titolo e un colore, se vi va.',
       titolo: 'Titolo',
@@ -203,6 +208,7 @@ LogicaLab.sessionText = (function () {
       libero: 'Le sfide che vogliamo, finché vogliamo.',
       guidaTempo: n => n + (n === 1 ? ' minuto' : ' minuti') + ', come guida',
       modifica: 'Modifica sessione',
+      pausa: 'Metti in pausa',
       concludi: 'Concludi sessione',
       fuori: 'Fuori dall\u2019allenamento',
       resoconto: 'Resoconto',
@@ -225,6 +231,8 @@ LogicaLab.sessionText = (function () {
     altre: {
       titolo: 'Altre sessioni su questo dispositivo',
       nessuna: 'Non ci sono altre sessioni su questo dispositivo.',
+      scambio: t => 'Riprendendo un\u2019altra sessione, «' + t + '» va in pausa.',
+      pausaDalle: ora => 'in pausa dalle ' + ora,
       nuova: 'Nuova sessione',
       nota: 'Le sessioni si cancellano da sole 4 ore dopo l\u2019ultima attività. Se più persone usano questo computer, scarica il resoconto e concludi la sessione prima di lasciare il posto.'
     }

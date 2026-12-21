@@ -14,13 +14,18 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.25.0',
+      versione: '1.26.0',
       data: '2026-12-21',
       novita: [
-        'Nella tessera colorata c\'è un riquadro con le due scelte che hai fatto: «Come mi voglio allenare» (libero, per numero di sfide o a tempo, con un segno grande a sinistra) e «Cosa voglio allenare».',
-        'Se siete in coppia le etichette parlano al plurale. Il tempo è solo una guida: non c\'è nessun conto alla rovescia.'
+        'Puoi mettere in pausa la sessione con il pulsante «Metti in pausa» nella tessera colorata: nessuna domanda, e la riprendi quando vuoi dall\'avviso in alto o da «Altre sessioni sul dispositivo».',
+        'Se cominci una nuova sessione mentre ne hai una in corso, quella precedente va in pausa da sola e la puoi riprendere più tardi. Il computer ricorda a che ora hai fatto pausa e a che ora sei ripartito.',
+        'Una sessione in pausa si cancella da sola 4 ore dopo l\'ultima volta che l\'hai usata, come tutte le altre.'
       ],
       storia: [
+        { versione: '1.25.0', data: '2026-12-21', novita: [
+        'Nella tessera colorata c\'è un riquadro con le due scelte che hai fatto: «Come mi voglio allenare» (libero, per numero di sfide o a tempo, con un segno grande a sinistra) e «Cosa voglio allenare».',
+        'Se siete in coppia le etichette parlano al plurale. Il tempo è solo una guida: non c\'è nessun conto alla rovescia.'
+        ] },
         { versione: '1.24.1', data: '2026-12-21', novita: [
         'Ciò che fai e conti nella sessione ora si chiama «sfida»: «3 di 30 sfide», «Sfida 2» nelle tessere, «sfide risolte» nel resoconto e nei messaggi dei livelli.',
         '«Schema» resta per il disegno che hai davanti (per esempio «Nuovo schema» e «Controlla lo schema»).'

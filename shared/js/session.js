@@ -5,7 +5,8 @@
    - Conta il "tempo di esercizio" solo quando la pagina è visibile e si sta usando.
    - Possono esistere più sessioni insieme (elenco in localStorage). Ogni scheda del browser lavora su UNA
      sessione, ricordata in sessionStorage; se la scheda non ne ha una usa l'ultima sessione attiva.
-   - Stati: «attiva»; «in pausa» dopo 40 minuti senza attività (resta salvata); «conclusa» con conclude().
+   - Stati: «attiva»; «in pausa» dopo 40 minuti senza attività oppure con pause() (resta salvata; si riprende con switchTo(), che registra ogni pausa
+     in `pauses`); «conclusa» con conclude(). Iniziare o riprendere un'altra sessione mette in pausa quella attiva.
      Ogni sessione si cancella da sola 4 ore dopo l'ultima attività: pensato per computer condivisi.
    - «Attestato scaricato»: segno per sapere se chi conclude ha già scaricato l'attestato.
    - Ogni sessione ha sempre un titolo: quello scelto dallo studente, altrimenti «Allenamento N di oggi GG/MM» (titleAuto: true).
@@ -86,7 +87,7 @@ LogicaLab.session = (function () {
       id: now + '-' + Math.random().toString(36).slice(2, 6),
       name: '', title: '', titleAuto: false, intent: null, goal: { type: 'libera' }, color: COLORI[0].id,
       startedAt: now, lastActive: now, activeMs: 0, entries: [],
-      concludedAt: null, certDownloaded: false, goalSeen: false
+      concludedAt: null, pausedAt: null, pauses: [], certDownloaded: false, goalSeen: false
     }, fields);
   }
 
@@ -153,6 +154,7 @@ LogicaLab.session = (function () {
 
   function status(s) {
     if (s.concludedAt) return 'conclusa';
+    if (s.pausedAt) return 'in pausa';                      // messa in pausa da chi si allena
     return Date.now() - s.lastActive > PAUSE_MS ? 'in pausa' : 'attiva';
   }
   function find(db, id) { return id ? db.sessions.find(x => x.id === id) || null : null; }
@@ -276,6 +278,7 @@ LogicaLab.session = (function () {
      Senza titolo se ne dà uno automatico. startedAt è il momento in cui si comincia. */
   function start(f) {
     f = f || {};
+    pausaDiQuestaScheda();                         // in questa scheda una sola sessione alla volta: la precedente va in pausa e si può riprendere
     const w = f.who ? normWho(f.who) : (f.name ? normWho({ pair: false, names: [f.name, ''] }) : normWho(mem));
     const s = create(Object.assign(whoFields(w), {
       title: String(f.title || '').trim(), color: coloreValido(f.color), intent: normIntent(f.intent),
@@ -287,12 +290,40 @@ LogicaLab.session = (function () {
     return s.id;
   }
 
-  /* Passa a un'altra sessione di questa scheda; se era in pausa riprende da ora. false se non esiste o è conclusa. */
+  /* La sessione attiva che questa scheda ha scelto (non quella di un'altra scheda) va in pausa; `tranne` = una sessione da lasciare com'è. */
+  function pausaDiQuestaScheda(tranne) {
+    const tid = tabId();
+    const s = tid && find(readDb(), tid);
+    if (s && s.id !== tranne && status(s) === 'attiva') pause(s.id);
+  }
+
+  /* Mette in pausa una sessione (default: quella di questa scheda). Esce dalla scheda e si riprende con switchTo().
+     Il limite di 4 ore dall'ultima attività resta: la pausa non lo allunga (computer condivisi). false se non c'è, è conclusa o è già in pausa voluta. */
+  function pause(id) {
+    id = id || (current() || {}).id;
+    let fatto = false;
+    const s = id && update(id, function (x) {
+      if (x.concludedAt || x.pausedAt) return;
+      x.pausedAt = Date.now(); x.lastActive = x.pausedAt; fatto = true;
+    });
+    if (!s || !fatto) return false;
+    if (tabId() === id) { setTab(null); clearMem(); }
+    notify();
+    return true;
+  }
+
+  /* Passa a un'altra sessione di questa scheda (la sessione attiva, se diversa, va in pausa); se era in pausa riprende da ora.
+     Ogni pausa viene registrata in `pauses` ({ from, to, auto }): auto = la sessione era ferma da più di 40 minuti, non messa in pausa.
+     false se non esiste o è conclusa. */
   function switchTo(id) {
+    pausaDiQuestaScheda(id);
     const db = readDb();
     const s = find(db, id);
     if (!s || s.concludedAt) return false;
-    s.lastActive = Date.now();
+    const now = Date.now();
+    if (s.pausedAt) { (s.pauses = s.pauses || []).push({ from: s.pausedAt, to: now, auto: false }); s.pausedAt = null; }
+    else if (now - s.lastActive > PAUSE_MS) { (s.pauses = s.pauses || []).push({ from: s.lastActive, to: now, auto: true }); }
+    s.lastActive = now;
     db.last = s.id;
     writeDb(db);
     setTab(s.id);
@@ -398,7 +429,7 @@ LogicaLab.session = (function () {
     return {
       id: s.id, name: s.name, pair: isPair(whoOf(s)), who: whoOf(s), title: s.title, titleAuto: !!s.titleAuto, intent: normIntent(s.intent), goal: s.goal, color: coloreValido(s.color),
       status: status(s), startedAt: s.startedAt, lastActive: s.lastActive,
-      concludedAt: s.concludedAt, expiresAt: s.lastActive + KEEP_MS, certDownloaded: !!s.certDownloaded, goalSeen: !!s.goalSeen,
+      concludedAt: s.concludedAt, pausedAt: s.pausedAt || null, pauses: (s.pauses || []).slice(), expiresAt: s.lastActive + KEEP_MS, certDownloaded: !!s.certDownloaded, goalSeen: !!s.goalSeen,
       activeMs: s.activeMs,
       total: s.entries.length, solved: s.entries.filter(e => e.solved).length,
       apps: apps, single: apps.length === 1 ? apps[0] : null,
@@ -551,6 +582,6 @@ LogicaLab.session = (function () {
   }
 
   return { colori: COLORI, maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, getName, setName, getWho, setWho, end, summary, approxText, clockText, mountPanel,
-           start, switchTo, conclude, remove, markCertDownloaded, list,
+           start, pause, switchTo, conclude, remove, markCertDownloaded, list,
            setDetails, rename, markGoalSeen, goalStatus, peekTitle };
 })();

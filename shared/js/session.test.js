@@ -398,5 +398,49 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   clock.now = t0;
 }
 
+/* 12. Pausa voluta, nuova sessione, ripresa */
+{
+  const S = scheda(new Store());
+  const a = S.start({ name: 'Anna', title: 'Chiaro di Luna', goal: { type: 'schemi', n: 5 } });
+  rec(S, 'hashi', true); rec(S, 'hashi', false);
+  clock.now += 10 * MIN;
+  ok(S.pause() === true && S.current() === null && S.summary() === null, 'pausa: la scheda non ha più la sessione');
+  const p = S.summary(a);
+  ok(p.status === 'in pausa' && p.pausedAt === clock.now && p.total === 2 && p.pauses.length === 0, 'in pausa subito (non dopo 40 minuti), con i suoi schemi');
+  ok(S.pause(a) === false, 'già in pausa: niente di nuovo');
+  ok(p.expiresAt === clock.now + 4 * ORA, 'il limite delle 4 ore parte dalla pausa');
+  clock.now += 30 * MIN;
+  ok(S.summary(a).status === 'in pausa', 'resta in pausa anche se passa poco tempo');
+  /* una nuova sessione, poi si riprende la prima */
+  const b = S.start({ name: 'Anna', title: 'Seconda', goal: { type: 'libera' } });
+  ok(S.summary().id === b && S.list().length === 2, 'seconda sessione iniziata');
+  clock.now += 5 * MIN;
+  ok(S.switchTo(a) === true, 'ripresa della prima');
+  ok(S.summary().id === a && S.summary(b).status === 'in pausa' && S.summary(b).pausedAt, 'la seconda è andata in pausa da sola (scambio)');
+  const r = S.summary(a);
+  ok(r.status === 'attiva' && r.pausedAt === null && r.pauses.length === 1 && r.pauses[0].auto === false && r.pauses[0].to === clock.now && r.pauses[0].to - r.pauses[0].from === 35 * MIN, 'pausa registrata: da, a, non automatica');
+  ok(r.startedAt < r.pauses[0].from && r.total === 2, 'ora di inizio e schemi restano');
+  /* conclusa: non si riprende, non si mette in pausa */
+  S.conclude(a);
+  ok(S.pause(a) === false && S.switchTo(a) === false, 'una sessione conclusa non si mette in pausa né si riprende');
+}
+
+/* 13. La pausa automatica (40 minuti fermi) viene registrata alla ripresa; due schede non si mettono in pausa a vicenda */
+{
+  const local = new Store();
+  const A = scheda(local), B = scheda(local);
+  const a = A.start({ name: 'Anna', title: 'Hashi' });
+  const b = B.start({ name: 'Bruno', title: 'Star' });
+  ok(A.summary().status === 'attiva' && A.summary(a).status === 'attiva' && B.summary(b).status === 'attiva', 'la scheda B non mette in pausa la sessione della scheda A');
+  const c = A.start({ name: 'Anna', title: 'Terza' });
+  ok(A.summary(a).status === 'in pausa' && B.summary(b).status === 'attiva' && A.summary().id === c, 'in A la nuova sessione mette in pausa la precedente di A, non quella di B');
+  clock.now += 50 * MIN;
+  ok(B.summary(b).status === 'in pausa', 'ferma da più di 40 minuti: in pausa da sola');
+  B.switchTo(b);
+  const rb = B.summary(b);
+  ok(rb.status === 'attiva' && rb.pauses.length === 1 && rb.pauses[0].auto === true, 'pausa automatica registrata con auto: true');
+  ok(A.pause(a) === false, 'A non rimette in pausa ciò che è già in pausa');
+}
+
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);

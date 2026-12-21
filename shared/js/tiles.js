@@ -2,7 +2,7 @@
    - La logica (build, frase) sta in tiles-core.js, che va caricato prima.
    - mount(): disegna la scheda della sessione: la tessera colorata (titolo «Sessione …», nomi, orario di inizio, un riquadro con
      «come ci alleniamo» e «cosa vogliamo allenare»,
-     «Modifica sessione» e «Concludi sessione»), la riga che si apre sui dettagli (.ses-details), le tessere e, in fondo e staccati,
+     «Modifica sessione», «Metti in pausa» e «Concludi sessione»), la riga che si apre sui dettagli (.ses-details), le tessere e, in fondo e staccati,
      «Resoconto» e «Altre sessioni sul dispositivo». Sempre presente: senza sessione invita a iniziarne una. Si aggiorna da sola quando la sessione cambia
      (evento «logicalab:session»). Nessun codice nelle singole app.
      Schermo largo: scheda a sinistra dello schema (colonna in più di .play-layout--3), tessere in griglia.
@@ -110,7 +110,10 @@ LogicaLab.tiles = (function () {
     const bFine = el('button', 'tiles__btn tiles__btn--line', tx.tessera.concludi);
     bFine.type = 'button';
     bFine.addEventListener('click', function () { if (ui && ui.concludeDialog) ui.concludeDialog(sum.id); });
-    azioni.append(bMod, bFine);
+    const bPausa = el('button', 'tiles__btn tiles__btn--line', tx.tessera.pausa);
+    bPausa.type = 'button';
+    bPausa.addEventListener('click', function () { if (ui && ui.pauseSession) ui.pauseSession(sum.id); });
+    azioni.append(bMod, bPausa, bFine);
     head.appendChild(azioni);
     root.insertBefore(head, slot);
     const list = el('ol', 'tiles__list');

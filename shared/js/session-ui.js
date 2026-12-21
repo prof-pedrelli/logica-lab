@@ -2,7 +2,7 @@
    - Riquadro in cima alla pagina: propone di iniziare una sessione, o di riprendere quella in pausa;
      annuncia l'obiettivo raggiunto e porta all'attestato. È discreto e si chiude con «Più tardi».
    - Dettagli della sessione (mountPanel), nella riga che si apre sotto la tessera: le sfide per app e i Traguardi.
-   - concludeDialog(id): la domanda «Concludere la sessione?», staccata dal resoconto. openOthers(): l'elenco delle altre sessioni
+   - pauseSession(id): mette in pausa (senza domande). concludeDialog(id): la domanda «Concludere la sessione?», staccata dal resoconto. openOthers(): l'elenco delle altre sessioni
      del dispositivo (riprendi, resoconto, cancella, nuova sessione). Li apre la tessera a sinistra (tiles.js).
    - La scheda «Il mio allenamento di oggi» (startDialog): cinque linguette per iniziare una sessione o rivederla.
      I suoi testi stanno in session-text.js.
@@ -331,8 +331,10 @@ LogicaLab.sessionUI = (function () {
         COLORI_SESSIONE().map(c => mk('label', { class: 'sc-swatch' },
           rad('sc-color', c.id, st.color === c.id, 'col-' + c.id, function () { st.color = c.id; document.documentElement.setAttribute('data-sessione', c.id); }),
           mk('span', { class: 'sess-sw sc-sw', 'data-sessione': c.id, 'aria-hidden': 'true' }), c.nome)));
+      const inCorso = !edit && S().summary();
       return pane(4, R.title, [R.lead], [
         mk('div', { class: 'sc-promise' }, mk('p', { class: 'sc-promise__big' }, R.big), dl, mk('p', { class: 'sc-promise__close' }, R.chiusura)),
+        inCorso ? mk('p', { class: 'sc-pane__small sc-pane__pausa', role: 'note' }, R.pausaAvviso(X.titleLabel(inCorso))) : null,
         mk('h3', {}, R.tua),
         mk('p', { class: 'sc-pane__small' }, R.tuaHelp),
         mk('div', { class: 'sc-fieldrow' },
@@ -474,6 +476,19 @@ LogicaLab.sessionUI = (function () {
     update();
   }
 
+  /* ---------- Mettere in pausa ----------
+     Un gesto semplice, senza domande: la sessione esce dalla tessera e si riprende dall'avviso in alto o da «Altre sessioni». */
+  function pauseSession(id) {
+    try { sessionStorage.removeItem(BANNER_OFF); } catch (e) { /* ignora */ }   // prima della pausa: l'avviso «in pausa» deve ricomparire anche dopo un «Più tardi»
+    if (!S().pause(id)) return false;
+    const aggiorna = function () {
+      const b = document.querySelector('.session-banner .btn--primary') || document.querySelector('.tiles__start');
+      if (b) b.focus();
+    };
+    setTimeout(aggiorna, 0);
+    return true;
+  }
+
   /* ---------- Concludere la sessione ----------
      Una domanda breve, staccata dal resoconto: il resoconto non è obbligatorio e si può avere anche dopo (finché la sessione non si cancella).
      Dopo la conclusione si può, se si vuole, aprire il resoconto. */
@@ -517,10 +532,14 @@ LogicaLab.sessionUI = (function () {
     const list = el('ul', 'ses-list ses-others');
     let dlg;
     top.appendChild(btn(tx.nuova, 'btn btn--primary', () => { dlg.close(); startDialog(); }));
-    wrap.append(top, list, el('p', 'ses-note', tx.nota));
+    const scambio = el('p', 'ses-note');
+    wrap.append(top, scambio, list, el('p', 'ses-note', tx.nota));
 
     function fill() {
       const altre = S().list().filter(x => !x.inQuestaScheda);
+      const incorso = S().summary();
+      scambio.textContent = incorso && altre.some(x => x.status !== 'conclusa') ? tx.scambio(LogicaLab.sessionText.titleLabel(incorso)) : '';
+      scambio.hidden = !scambio.textContent;
       list.textContent = '';
       if (!altre.length) list.appendChild(el('li', '', tx.nessuna));
       altre.forEach(function (x) {
@@ -528,7 +547,7 @@ LogicaLab.sessionUI = (function () {
         li.appendChild(el('div', '', etichetta(x)));
         let stato;
         if (x.status === 'conclusa') stato = 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
-        else if (x.status === 'in pausa') stato = 'in pausa · si cancella alle ' + S().clockText(x.expiresAt);
+        else if (x.status === 'in pausa') stato = (x.pausedAt ? tx.pausaDalle(S().clockText(x.pausedAt)) : 'in pausa') + ' · si cancella alle ' + S().clockText(x.expiresAt);
         else stato = 'aperta in un\'altra scheda';
         li.appendChild(el('div', 'ses-note', plural(x.total, 'sfida', 'sfide') + ' · ' + stato));
         const r = el('div', 'row ses-others__row');
@@ -655,5 +674,5 @@ LogicaLab.sessionUI = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBanner);
   else initBanner();
 
-  return { mountPanel, mountHomeList, renderLine, startDialog, whoBlock, concludeDialog, openOthers };
+  return { mountPanel, mountHomeList, renderLine, startDialog, whoBlock, concludeDialog, pauseSession, openOthers };
 })();
