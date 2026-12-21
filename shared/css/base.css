@@ -265,13 +265,19 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
   .play-layout--3 > .side-panel { grid-column: 3; }
 }
 
+/* Le tre schede (sessione, schema, azioni) hanno la stessa distanza del contenuto dalla cornice sottile: --scheda-pad.
+   Dentro la scheda dello schema la didascalia della sessione (.tiles__caption, nascosta su schermi larghi) è il primo figlio:
+   quello che la segue non deve ricevere il margine della colonna (.stack), altrimenti lo schema resta più in basso. */
+:root { --scheda-pad: .75rem 1rem; }
+.game-col > .tiles__caption + * { margin-top: 0; }
+
 /* Scheda dello schema: la griglia e i comandi hanno la stessa larghezza.
    Al massimo 680 px, ma non più alta dello schermo (lo schema è quadrato; sotto ci sono i pulsanti, sopra la riga delle regole). */
 .game-col, .tiles, .side-panel {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
 }
-.game-col { width: min(100%, var(--col-gioco)); margin: 0 auto; padding: .75rem 1rem; }
-.side-panel { padding: .75rem 1rem; }
+.game-col { width: min(100%, var(--col-gioco)); margin: 0 auto; padding: var(--scheda-pad); }
+.side-panel { padding: var(--scheda-pad); }
 @media (min-width: 861px) { .play-layout--3 > .game-col { width: auto; margin: 0; } }
 
 /* Pannello a destra */
@@ -479,7 +485,7 @@ details.rules-panel li + li { margin-top: 0; }
 html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 
 /* ---------- Scheda della sessione (tiles.js): chi gioca e il percorso a tessere ---------- */
-.tiles { margin: 0 0 .5rem; padding: .5rem; display: flex; flex-direction: column; gap: .5rem; }
+.tiles { margin: 0 0 .5rem; padding: var(--scheda-pad); display: flex; flex-direction: column; gap: .5rem; }
 .tiles[hidden] { display: none; }
 .tiles__head { background: var(--sess); color: var(--sess-on); padding: .4rem .65rem; line-height: 1.3; overflow-wrap: anywhere; border-radius: var(--radius-sm); }
 .tiles__head--vuota { background: var(--surface-2); color: var(--text); }
@@ -532,6 +538,7 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 .tiles__more { align-self: center; color: var(--text-soft); }
 .tiles__caption { margin: 0 0 .3rem; font-size: .9rem; color: var(--text-soft); }
 .tiles__caption[hidden] { display: none; }
+.tiles__caption:empty { margin: 0; }          /* vuota (zona che annuncia): non occupa spazio sopra lo schema */
 /* Schermi medi (861-1199 px): la sessione è una barra sopra lo schema (larga quanto schema e azioni),
    con l'intestazione, le tessere in fila e, sotto, la riga della sessione che si apre sui dettagli. */
 @media (min-width: 861px) and (max-width: 1199px) {

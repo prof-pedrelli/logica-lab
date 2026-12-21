@@ -82,7 +82,7 @@ LogicaLab.tiles = (function () {
       caption.hidden = true;
       root.setAttribute('aria-label', 'Sessione di allenamento: nessuna sessione in corso');
       const head = el('div', 'tiles__head tiles__head--vuota');
-      head.appendChild(el('strong', 'tiles__title', 'Nessuna sessione'));
+      head.appendChild(el('strong', 'tiles__title', 'Nessuna sessione in corso'));
       head.appendChild(el('small', 'tiles__goal', 'Inizia una sessione per tenere traccia delle tue sfide.'));
       const b = el('button', 'btn tiles__start', 'Inizia una sessione');
       b.type = 'button';

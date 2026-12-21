@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.27.0',
+      versione: '1.27.1',
       data: '2026-12-21',
       novita: [
-        'Nelle Impostazioni c\'è «Suoni leggeri della sessione»: è spento, lo accendi tu. Un breve suono dolce ti accompagna quando inizi, metti in pausa, riprendi o concludi una sessione.',
-        'I suoni non ci sono mai per gli errori e non sono l\'unico segnale: tutto ciò che senti compare anche scritto sullo schermo.'
+        'Le tre schede (la sessione a sinistra, lo schema al centro, i pulsanti a destra) ora hanno la stessa distanza dalla loro cornice sottile.',
+        'Senza sessione la tessera dice «Nessuna sessione in corso».'
       ],
       storia: [
+        { versione: '1.27.0', data: '2026-12-21', novita: [
+        'Nelle Impostazioni c\'è «Suoni leggeri della sessione»: è spento, lo accendi tu. Un breve suono dolce ti accompagna quando inizi, metti in pausa, riprendi o concludi una sessione.',
+        'I suoni non ci sono mai per gli errori e non sono l\'unico segnale: tutto ciò che senti compare anche scritto sullo schermo.'
+        ] },
         { versione: '1.26.1', data: '2026-12-21', novita: [
         'I pulsanti per passare a un altro esercizio ora si chiamano «Nuova sfida» e «Prossima sfida», come le sfide che conti nella sessione.',
         'Quando raggiungi l\'obiettivo, l\'avviso ti propone solo «Concludi la sessione» o «Continua». Il resoconto lo apri quando vuoi dal pulsante «Resoconto».'
