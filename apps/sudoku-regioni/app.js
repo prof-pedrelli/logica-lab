@@ -677,7 +677,7 @@
   LEVELS.forEach(l => {
     const opt = document.createElement('option');
     opt.value = l.id;
-    opt.textContent = l.name + ' (' + l.pieces + (l.pieces === 1 ? ' pezzo)' : ' pezzi)');
+    opt.textContent = l.name;
     levelEl.appendChild(opt);
   });
 

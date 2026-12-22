@@ -25,6 +25,19 @@ apps.filter(a => a.status !== 'soon').forEach(a => {
   liv.forEach(l => ok(sorgente.indexOf("'" + l + "'") >= 0 || sorgente.indexOf(l + ':') >= 0 || sorgente.indexOf('id: ' + l) >= 0, a.id + ': il livello «' + l + '» non si trova nell\'app'));
 });
 
+/* Scheda del grado sotto il selettore (grade-info.js): ogni app descrive tutti e quattro i gradi. */
+apps.filter(a => a.status !== 'soon').forEach(a => {
+  ['base', 'intermedio', 'avanzato', 'maestro'].forEach(k => {
+    const f = a.fasce[k], d = f && f.dettagli;
+    ok(Array.isArray(d) && d.length >= 2 && d.length <= 4 && d.every(t => typeof t === 'string' && t.length > 20 && t.length < 190),
+      a.id + ': ' + k + ': servono da 2 a 4 righe di dettaglio, né troppo corte né troppo lunghe');
+    const testo = [f && f.significato].concat(d || []).concat(a.passi || []).join(' ');
+    ok(!/livell|sfid/i.test(testo), a.id + ': ' + k + ': nei testi del grado non vanno «livello» né «sfida»');
+    ok(!/\(max|\(\d/.test(f.significato), a.id + ': ' + k + ': il significato non è una voce del selettore');
+  });
+  ok(a.passi === undefined || (typeof a.passi === 'string' && a.passi.length > 20), a.id + ': «passi» è una frase');
+});
+
 const bene = { risolto: true, senzaAiuti: true }, aiuto = { risolto: true, senzaAiuti: false }, no = { risolto: false, senzaAiuti: false };
 ok(L.suggerimento('base', [bene, bene, bene, bene]) === null, 'meno di 5 schemi: nessun suggerimento');
 ok(L.suggerimento('base', [bene, bene, bene, bene, no]) === 'su', '4 su 5 senza aiuti: su');

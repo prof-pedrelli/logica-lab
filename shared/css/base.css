@@ -478,6 +478,33 @@ details.rules-panel li + li { margin-top: 0; }
 }
 .level-note p, .level-suggest p { margin: 0; flex: 1 1 14rem; }
 
+/* Scheda del grado di difficoltà (shared/js/grade-info.js): sotto il selettore, richiudibile */
+.grade-info {
+  background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .1rem .75rem;
+}
+.grade-info[hidden] { display: none; }
+.grade-info > summary {
+  display: flex; align-items: center; gap: .5rem;
+  min-height: 40px; cursor: pointer; list-style: none;
+}
+.grade-info > summary::-webkit-details-marker { display: none; }
+.grade-info > summary::before { content: "\25B8"; flex: none; }   /* ▸ */
+.grade-info[open] > summary::before { content: "\25BE"; }          /* ▾ */
+.grade-info__sintesi { color: var(--text-soft); }
+.grade-info__sintesi::before { content: "\00B7"; margin: 0 .45rem; }
+.grade-info__corpo { padding: .1rem 0 .6rem; font-size: .95rem; }
+.grade-info__lista { margin: 0; padding-left: 1.1rem; }
+.grade-info__lista li { margin: 0 0 .3rem; }
+.grade-info__passi { margin: .4rem 0 0; color: var(--text-soft); font-size: .9rem; }
+.grade-info__patto {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem;
+  margin: .6rem 0 0; padding: .5rem .75rem;
+  background: var(--brand-soft); color: var(--text);
+  border-left: 4px solid var(--brand); border-radius: var(--radius-sm);
+}
+.grade-info__patto p { margin: 0; flex: 1 1 14rem; }
+
 /* Benvenuto in Maestro: una comparsa morbida, che sparisce con «niente movimento» */
 .level-note--maestro { animation: maestro-in .6s ease-out; border-left-color: var(--brand-dark); }
 @keyframes maestro-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }

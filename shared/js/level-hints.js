@@ -4,8 +4,9 @@
       selettore. Una sola volta per sessione e per fascia. Il livello scelto parte comunque.
    2. Suggerimento a fine schema: se gli ultimi schemi sono andati bene (o male) compare, sotto il messaggio,
       l'invito a provare un livello più alto (o più facile), con un pulsante. Decide sempre lo studente.
-   3. Maestro: è l'unico livello che si apre con un patto (vedi levels.js). Se mancano i requisiti il livello non
-      parte: resta quello di prima e una nota dice che cosa manca, con il pulsante per scegliere un obiettivo.
+   3. Leggenda (internamente «maestro»): è l'unico grado che si apre con un patto (vedi levels.js). Se mancano i
+      requisiti il grado non parte: resta quello di prima e la scheda sotto il selettore (grade-info.js) descrive la
+      Leggenda e dice che cosa manca, con il pulsante per scegliere un obiettivo. Nelle voci del selettore c'è solo il nome.
    I testi sono in messages.js (tono guidata o libera, secondo la sessione); fasce e soglie in levels.js. */
 (function () {
   const sel = document.getElementById('level');
@@ -56,24 +57,16 @@
     nota.appendChild(ok);
     riga.parentNode.insertBefore(nota, riga.nextSibling);
   }
-  /* Maestro: l'etichetta nel selettore dice che si apre con un patto; il livello non parte finché non è aperto. */
+  /* Leggenda: il grado non parte finché il patto non è completo. */
   const maestroId = L.livelloDiFascia(app, 'maestro');
-  const maestroOpt = maestroId ? Array.prototype.filter.call(sel.options, x => x.value === maestroId)[0] : null;
-  let maestroTesto = null, prev = '';
-  function etichettaMaestro() {
-    const o = Array.prototype.filter.call(sel.options, x => x.value === maestroId)[0];
-    if (!o) return;
-    if (maestroTesto === null) maestroTesto = o.textContent;
-    o.textContent = S.maestroMancano(appId).length ? 'Leggenda · si apre con un patto' : maestroTesto;
-  }
+  let prev = '';
   function scegliObiettivo() {
     const s = S.summary();
     if (window.LogicaLab.sessionUI) LogicaLab.sessionUI.startDialog(s ? { edit: s.id, tab: 3 } : { tab: 3 });
   }
   if (maestroId) {
-    sel.addEventListener('focusin', function () { prev = sel.value; etichettaMaestro(); });
-    sel.addEventListener('mousedown', function () { prev = sel.value; etichettaMaestro(); });
-    document.addEventListener('logicalab:session', etichettaMaestro);
+    sel.addEventListener('focusin', function () { prev = sel.value; });
+    sel.addEventListener('mousedown', function () { prev = sel.value; });
   }
 
   sel.addEventListener('change', function (e) {
@@ -83,6 +76,7 @@
       if (mancano.length) {
         e.stopImmediatePropagation();                       // l'app non prepara nessuno schema
         sel.value = prev || L.livelloDiFascia(app, 'base');
+        if (LogicaLab.gradeInfo) { LogicaLab.gradeInfo.mostraChiuso(); return; }   // la scheda sotto il selettore
         mostraNota(M.say('maestro-manca', S.tone(), { mancano: mancano }),
           mancano.indexOf('obiettivo') >= 0 ? { testo: 'Scegli un obiettivo', fai: scegliObiettivo } : null);
         return;

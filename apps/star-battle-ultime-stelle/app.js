@@ -1,5 +1,5 @@
 /* Star Battle: le ultime stelle – logica dell'interfaccia.
-   Lo schema è quasi completo: mancano 1, 2 o 3 stelle (a seconda del livello).
+   Lo schema è quasi completo: mancano da 1 a 4 stelle (a seconda del grado di difficoltà).
    La generazione e gli aiuti stanno in puzzles.js, i progressi in shared/js/progress.js,
    la sessione e il certificato in shared/js/session.js e certificate.js. */
 (function () {
@@ -493,7 +493,7 @@
   LEVELS.forEach(l => {
     const opt = document.createElement('option');
     opt.value = l.id;
-    opt.textContent = l.name + ' (' + (l.k === 1 ? 'manca 1 stella' : 'mancano ' + l.k + ' stelle') + ')';
+    opt.textContent = l.name;
     levelEl.appendChild(opt);
   });
 

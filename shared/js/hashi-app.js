@@ -566,7 +566,7 @@ LogicaLab.hashiApp = (function () {
     LEVELS.forEach(l => {
       const opt = document.createElement('option');
       opt.value = l.id;
-      opt.textContent = l.name + ' (max ' + l.errors + (l.errors === 1 ? ' errore)' : ' errori)');
+      opt.textContent = l.name;
       levelEl.appendChild(opt);
     });
 
