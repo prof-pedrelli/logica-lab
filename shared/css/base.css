@@ -557,7 +557,9 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 .tiles__real[hidden], .tiles__rbtn[hidden] { display: none; }
 .tiles__rbtn { width: 100%; }
 .tiles__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; overflow-y: auto; }
-.tile { margin: 0; }
+.tile { margin: 0; display: flex; flex-direction: column; align-items: stretch; gap: .15rem; }
+.tile__n { display: block; text-align: center; font-size: .72rem; line-height: 1.1; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+.tile--corso .tile__n { color: var(--text); font-weight: 700; }
 .tile__btn, .tile__txt {
   display: flex; align-items: center; justify-content: center;
   min-width: 2rem; height: 2rem; padding: 0 .25rem; box-sizing: border-box;

@@ -24,11 +24,19 @@
   const fb = document.getElementById('feedback');
   const nuovo = document.getElementById('btn-new');
 
-  /* Schema concluso: «Cambia schema» diventa il pulsante principale; quando il messaggio sparisce o cambia, torna normale. */
+  /* Schema concluso: «Cambia schema» diventa il pulsante principale; quando il messaggio sparisce o cambia, torna normale.
+     Lo stesso segnale è detto anche al resto della pagina: <html data-schema-concluso="true|false"> e l'evento «logicalab:schema»
+     (lo usa tiles.js: finché lo schema concluso è sulla scacchiera, la tessera successiva non è ancora «in corso»). */
+  let ultimo = null;
   function evidenziaNuovo() {
     if (!nuovo) return;
     const concluso = !!fb && !fb.hidden && (fb.classList.contains('feedback--ok') || fb.classList.contains('feedback--fine'));
     nuovo.classList.toggle('btn--primary', concluso);
+    if (concluso !== ultimo) {
+      ultimo = concluso;
+      document.documentElement.dataset.schemaConcluso = concluso ? 'true' : 'false';
+      document.dispatchEvent(new CustomEvent('logicalab:schema', { detail: { concluso: concluso } }));
+    }
   }
   if (fb && nuovo && 'MutationObserver' in window) {
     new MutationObserver(evidenziaNuovo)

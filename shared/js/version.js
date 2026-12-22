@@ -14,14 +14,19 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.31.0',
+      versione: '1.32.0',
       data: '2026-12-22',
       novita: [
+        'Nella fila delle tessere il numero sta sotto ogni tessera e non sparisce più quando la prova è finita.',
+        'Dentro la tessera ci sono segni: ✓ per le prove risolte (più tenue se hai usato un aiuto), ○ per quelle solo esaminate, ▶ per quella che stai facendo.',
+        'Quando concludi uno schema la tessera dopo resta vuota e si evidenzia solo quando premi «Cambia schema».'
+      ],
+      storia: [
+        { versione: '1.31.0', data: '2026-12-22', novita: [
         'Le tre schede (sessione, schema e pulsanti) restano ferme in alto mentre scorri la pagina, tutte allo stesso modo.',
         'La scheda del grado di difficoltà parte aperta solo sugli schermi larghi e alti; sugli altri parte chiusa, così lo schema entra per intero. Se la apri o la chiudi tu, resta come l\'hai lasciata.',
         'Se lo schermo è basso, la fascia dei pulsanti scorre al suo interno senza uscire dalla finestra.'
-      ],
-      storia: [
+        ] },
         { versione: '1.30.0', data: '2026-12-22', novita: [
         'La fascia di destra ha un ordine nuovo: in alto i comandi (Annulla, Ricomincia, Fornisci aiuto), sotto le tue risposte (Zero errori, N errori, Cambia schema).',
         'Il pulsante «? errori» diventa «1 errore», «2 errori»… secondo quello che segni sullo schema.',

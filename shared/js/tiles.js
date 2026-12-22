@@ -8,10 +8,12 @@
      Schermo largo: scheda a sinistra dello schema (colonna in più di .play-layout--3), tessere in griglia.
      Schermo stretto (≤ 860 px) o pagina senza .play-layout: striscia orizzontale sopra lo schema.
      Toccando una tessera, la sua descrizione compare in una riga piccola in cima alla colonna dello schema.
-   Stati (si riconoscono dalla forma e dal segno, non solo dal colore):
-     risolto   = piena con ✓          aiutato   = risolto con un aiuto: tenue con •
-     esaminato = esaminato, non risolto: tenue con •   corso = la tappa di adesso: bordo spesso
-     fare      = ancora da fare: tratteggiata          piu   = tessera «+» (sessione libera: la fila continua)
+   Stati (si riconoscono dalla forma e dal segno, non solo dal colore; il NUMERO sta sempre sotto la tessera, piccolo):
+     risolto   = piena con ✓          aiutato   = risolto con un aiuto: tenue con ✓
+     esaminato = esaminato, non risolto: tenue con ○   corso = la prova di adesso: bordo spesso con ▶
+     fare      = ancora da fare: tratteggiata e vuota  piu   = tessera «+» (sessione libera: la fila continua)
+   Con lo schema concluso ancora sulla scacchiera (html[data-schema-concluso="true"], da layout.js) la tessera dopo non è «in corso»:
+   resta «da fare» finché non si preme «Cambia schema».
    Non c'è percentuale e non c'è rosso: la fila mostra il lavoro fatto e quello che resta. */
 window.LogicaLab = window.LogicaLab || {};
 
@@ -31,7 +33,10 @@ LogicaLab.tiles = (function () {
     if (t.appTitle) parti.push(t.appTitle.replace(/:.*$/, ''));
     return parti.join(' · ') + ' · ' + stato;
   }
-  const SEGNO = { risolto: '✓', aiutato: '•', esaminato: '•' };
+  /* Dentro la tessera solo il segno (il numero sta sotto, sempre visibile): ✓ fatta, ✓ su fondo tenue fatta con un aiuto,
+     ○ esaminata e non risolta, ▶ la prova di adesso; la tessera «da fare» è vuota. */
+  const SEGNO = { risolto: '✓', aiutato: '✓', esaminato: '○' };
+  const SEGNO_ORA = '▶';
 
   function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
 
@@ -93,6 +98,11 @@ LogicaLab.tiles = (function () {
     }
     caption.hidden = false;
     const r = build(sum, { defaultCount: Number(root.getAttribute('data-default-count')) || 0 });
+    /* Schema concluso e ancora sulla scacchiera (layout.js): la prova nuova non è iniziata, la tessera dopo resta «da fare»
+       e diventa «in corso» solo con «Cambia schema». */
+    if (document.documentElement.dataset.schemaConcluso === 'true') {
+      r.tiles.forEach(function (t) { if (t.kind === 'corso') t.kind = 'fare'; });
+    }
     root.setAttribute('aria-label', 'Percorso della sessione: ' + frase(r));
     const g = LogicaLab.session.goalStatus(sum);
     const ST = LogicaLab.sessionText;
@@ -122,7 +132,7 @@ LogicaLab.tiles = (function () {
     r.tiles.forEach(function (t) {
       const li = el('li', 'tile tile--' + t.kind);
       const label = etichetta(t);
-      const inner = SEGNO[t.kind] ? SEGNO[t.kind] : String(t.n);
+      const inner = SEGNO[t.kind] ? SEGNO[t.kind] : (t.kind === 'corso' ? SEGNO_ORA : '');
       if (SEGNO[t.kind]) {
         const b = el('button', 'tile__btn', inner);
         b.type = 'button';
@@ -134,11 +144,15 @@ LogicaLab.tiles = (function () {
         li.setAttribute('aria-label', label);
         if (t.kind === 'corso') li.setAttribute('aria-current', 'step');
       }
+      const num = el('small', 'tile__n', String(t.n));          /* il numero: fuori dalla tessera, per tutte */
+      num.setAttribute('aria-hidden', 'true');
+      li.appendChild(num);
       list.appendChild(li);
     });
     if (r.plus) {
       const li = el('li', 'tile tile--piu');
       li.appendChild(el('span', 'tile__txt', '+'));
+      li.appendChild(el('small', 'tile__n', ' '));
       li.setAttribute('aria-label', 'La fila continua finché vuoi');
       list.appendChild(li);
     }
@@ -210,6 +224,7 @@ LogicaLab.tiles = (function () {
     }
     const redraw = function () { render(root, caption, real); };
     document.addEventListener('logicalab:session', redraw);
+    document.addEventListener('logicalab:schema', redraw);
     redraw();
   }
 
