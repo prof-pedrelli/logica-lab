@@ -570,6 +570,8 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 .tile--aiutato .tile__btn, .tile--esaminato .tile__btn { background: var(--sess-soft); border: 2px solid var(--sess); color: var(--text); }
 .tile--corso .tile__txt { background: var(--surface); border: 3px solid var(--sess); color: var(--text); }
 .tile--fare .tile__txt, .tile--piu .tile__txt { background: var(--surface); border: 2px dashed var(--control-line); color: var(--text-soft); font-weight: 500; }
+.tile--piu { opacity: .6; }                     /* la fila che continua: due tessere che sfumano */
+.tile--piu + .tile--piu { opacity: .3; }
 .tile__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .tiles__more { align-self: center; color: var(--text-soft); }
 .tiles__caption { margin: 0 0 .3rem; font-size: .9rem; color: var(--text-soft); }

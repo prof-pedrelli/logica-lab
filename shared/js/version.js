@@ -14,14 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.32.0',
+      versione: '1.32.1',
       data: '2026-12-22',
       novita: [
+        'Nella sessione libera la fila delle tessere non finisce più con un «+»: dopo la prova in corso ci sono due tessere vuote che sfumano, per dire che la fila continua finché vuoi.'
+      ],
+      storia: [
+        { versione: '1.32.0', data: '2026-12-22', novita: [
         'Nella fila delle tessere il numero sta sotto ogni tessera e non sparisce più quando la prova è finita.',
         'Dentro la tessera ci sono segni: ✓ per le prove risolte (più tenue se hai usato un aiuto), ○ per quelle solo esaminate, ▶ per quella che stai facendo.',
         'Quando concludi uno schema la tessera dopo resta vuota e si evidenzia solo quando premi «Cambia schema».'
-      ],
-      storia: [
+        ] },
         { versione: '1.31.0', data: '2026-12-22', novita: [
         'Le tre schede (sessione, schema e pulsanti) restano ferme in alto mentre scorri la pagina, tutte allo stesso modo.',
         'La scheda del grado di difficoltà parte aperta solo sugli schermi larghi e alti; sugli altri parte chiusa, così lo schema entra per intero. Se la apri o la chiudi tu, resta come l\'hai lasciata.',

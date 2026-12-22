@@ -11,7 +11,7 @@
    Stati (si riconoscono dalla forma e dal segno, non solo dal colore; il NUMERO sta sempre sotto la tessera, piccolo):
      risolto   = piena con ✓          aiutato   = risolto con un aiuto: tenue con ✓
      esaminato = esaminato, non risolto: tenue con ○   corso = la prova di adesso: bordo spesso con ▶
-     fare      = ancora da fare: tratteggiata e vuota  piu   = tessera «+» (sessione libera: la fila continua)
+     fare      = ancora da fare: tratteggiata e vuota  piu   = due tessere vuote che sfumano (sessione libera: la fila continua)
    Con lo schema concluso ancora sulla scacchiera (html[data-schema-concluso="true"], da layout.js) la tessera dopo non è «in corso»:
    resta «da fare» finché non si preme «Cambia schema».
    Non c'è percentuale e non c'è rosso: la fila mostra il lavoro fatto e quello che resta. */
@@ -150,11 +150,15 @@ LogicaLab.tiles = (function () {
       list.appendChild(li);
     });
     if (r.plus) {
-      const li = el('li', 'tile tile--piu');
-      li.appendChild(el('span', 'tile__txt', '+'));
-      li.appendChild(el('small', 'tile__n', ' '));
-      li.setAttribute('aria-label', 'La fila continua finché vuoi');
-      list.appendChild(li);
+      /* La fila continua finché si vuole: due tessere vuote che sfumano, senza numero e senza segno (non sono un pulsante) */
+      for (let k = 0; k < 2; k++) {
+        const li = el('li', 'tile tile--piu');
+        li.appendChild(el('span', 'tile__txt', ''));
+        li.appendChild(el('small', 'tile__n', ' '));
+        if (k === 0) li.setAttribute('aria-label', 'La fila continua finché vuoi');
+        else li.setAttribute('aria-hidden', 'true');
+        list.appendChild(li);
+      }
     }
     root.insertBefore(list, real.el.parentNode === root ? real.el : null);
     /* Fascia lunga: resta nell'altezza dello schermo e scorre da sola fino alla tappa in corso */
