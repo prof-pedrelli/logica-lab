@@ -8,7 +8,7 @@
      - Leggenda ancora chiusa: la scheda la descrive e dice che si apre con un patto, che cosa manca e
        con il pulsante per scegliere un obiettivo (level-hints.js la chiama quando si prova a sceglierla).
    Aperta o chiusa: la scelta dell'utente resta (logicalab.gradeinfo.v1); finché non ha scelto, la scheda è aperta
-   sugli schermi larghi e chiusa su quelli stretti. */
+   sugli schermi larghi e alti (almeno 861 × 900 px) e chiusa sugli altri. */
 (function () {
   const sel = document.getElementById('level');
   const appId = document.body.dataset.app;
@@ -46,7 +46,7 @@
   det.appendChild(sum); det.appendChild(corpo);
 
   const scelta = leggiScelta();
-  det.open = scelta === null ? !window.matchMedia('(max-width: 860px)').matches : scelta;
+  det.open = scelta === null ? window.matchMedia('(min-width: 861px) and (min-height: 900px)').matches : scelta;
   let atteso = null;                                   // apertura fatta dal programma: non è una scelta dell'utente
   det.addEventListener('toggle', function () {
     if (atteso !== null) { const t = atteso; atteso = null; if (det.open === t) return; }

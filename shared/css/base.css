@@ -281,7 +281,10 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 @media (min-width: 861px) { .play-layout--3 > .game-col { width: auto; margin: 0; } }
 
 /* Pannello a destra */
-.side-panel { position: sticky; top: 1rem; }
+/* Le tre fasce stanno ferme in alto mentre si scorre la pagina (come la sessione a sinistra).
+   La fascia delle azioni non supera mai la finestra: se serve, scorre al suo interno. Lo schema non ha scorrimento interno. */
+.side-panel { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow-y: auto; }
+@media (min-width: 861px) { .play-layout--3 > .game-col { position: sticky; top: 1rem; align-self: start; } }
 .side-panel__new { width: 100%; }
 /* Righe di pulsanti (schema e pannello). Nel pannello a due colonne, ma vanno a capo se il testo è grande. */
 .btn-row { display: grid; gap: .5rem; }
@@ -305,7 +308,7 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 .side-panel .feedback { box-shadow: none; }
 @media (max-width: 860px) {
   .play-layout--3 { grid-template-columns: 1fr; }
-  .side-panel { position: static; }
+  .side-panel { position: static; max-height: none; overflow: visible; }
 }
 
 /* «Prossimo schema» a fine schema (shared/js/layout.js) */
