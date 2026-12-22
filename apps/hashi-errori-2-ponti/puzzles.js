@@ -27,7 +27,7 @@
   const LEVEL_ORDER = ['esploratore', 'avventuriero', 'esperto', 'maestro'];
   const LEVELS = {
     esploratore: {
-      name: 'Esploratore', errors: 1, steps: [
+      name: 'Passeggiata', errors: 1, steps: [
         { n: 6, k: 8,  extra: 0.25, double: 0.30, kinds: ['storto', 'triplo', 'conteggio2'] },
         { n: 6, k: 9,  extra: 0.30, double: 0.35, kinds: ['storto', 'triplo', 'conteggio2', 'incrocio'] },
         { n: 7, k: 11, extra: 0.30, double: 0.35, kinds: ['triplo', 'conteggio', 'incrocio'] },
@@ -35,7 +35,7 @@
       ]
     },
     avventuriero: {
-      name: 'Avventuriero', errors: 2, steps: [
+      name: 'Sfida', errors: 2, steps: [
         { n: 6, k: 9,  extra: 0.30, double: 0.35, kinds: ['storto', 'triplo', 'conteggio2', 'incrocio'] },
         { n: 7, k: 12, extra: 0.30, double: 0.35, kinds: ['triplo', 'conteggio', 'conteggio2', 'incrocio', 'storto'] },
         { n: 8, k: 16, extra: 0.35, double: 0.40, kinds: ['conteggio', 'incrocio', 'triplo'] },
@@ -43,7 +43,7 @@
       ]
     },
     esperto: {
-      name: 'Esperto', errors: 3, steps: [
+      name: 'Impresa', errors: 3, steps: [
         { n: 7, k: 12, extra: 0.30, double: 0.35, kinds: ['conteggio', 'incrocio', 'triplo', 'storto'] },
         { n: 8, k: 16, extra: 0.35, double: 0.40, kinds: ['conteggio', 'incrocio', 'triplo', 'gruppi'] },
         { n: 9, k: 20, extra: 0.35, double: 0.40, kinds: ['conteggio', 'incrocio', 'triplo', 'gruppi'] },
@@ -51,7 +51,7 @@
       ]
     },
     maestro: {
-      name: 'Maestro', errors: 4, steps: [
+      name: 'Leggenda', errors: 4, steps: [
         { n: 8, k: 16, extra: 0.35, double: 0.40, kinds: ['conteggio', 'incrocio', 'triplo', 'gruppi', 'storto'] },
         { n: 9, k: 20, extra: 0.35, double: 0.45, kinds: ['conteggio', 'incrocio', 'triplo', 'gruppi'] },
         { n: 9, k: 23, extra: 0.40, double: 0.45, kinds: ['conteggio', 'incrocio', 'triplo', 'gruppi'] },

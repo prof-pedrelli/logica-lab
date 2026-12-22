@@ -13,29 +13,29 @@ LogicaLab.messages = (function () {
       libera:  'Gli ultimi schemi di {fascia} sono andati bene. Se vuoi, c\'è anche {prossima}.'
     },
     'suggerisci-giu': {
-      guidata: 'Questa difficoltà sembra ancora impegnativa. Vuoi provarne una più facile, {precedente}?',
-      libera:  'Se questa difficoltà ti sembra dura, puoi sempre passare a {precedente}.'
+      guidata: 'Questo grado di difficoltà sembra ancora impegnativo. Vuoi provarne uno più facile, {precedente}?',
+      libera:  'Se questo grado di difficoltà ti sembra duro, puoi sempre passare a {precedente}.'
     },
     'livello-forzato': {
-      guidata: '{fascia} è più avanti di dove sei ora. Puoi provarlo, ma {consigliata} potrebbe essere più adatto.',
-      libera:  '{fascia} è una difficoltà impegnativa. Provala pure: {consigliata} resta sempre lì.'
+      guidata: '{fascia} è più avanti di dove sei ora. Puoi provarla, ma {consigliata} potrebbe essere più adatta.',
+      libera:  '{fascia} è un grado di difficoltà impegnativo. Provalo pure: {consigliata} resta sempre lì.'
     },
     'traguardo-raggiunto': {
       guidata: 'Hai raggiunto il Traguardo {traguardo}! Puoi scaricarlo quando vuoi.',
       libera:  'Ecco un Traguardo: {traguardo}. Lo scarichi quando vuoi.'
     },
     'maestro-benvenuto': {
-      guidata: 'Benvenuto in Maestro! Qui ti aspettano schemi più grandi e più impegnativi: prenditi tutto il tempo che ti serve.',
-      libera:  'Benvenuto in Maestro: schemi più grandi e impegnativi. Nessuna fretta.'
+      guidata: 'Benvenuto nella Leggenda! Qui ti aspettano schemi più grandi e più impegnativi: prenditi tutto il tempo che ti serve.',
+      libera:  'Benvenuto nella Leggenda: schemi più grandi e impegnativi. Nessuna fretta.'
     },
     'maestro-manca': {
-      guidata: 'Per entrare in Maestro manca ancora: {mancano}.',
-      libera:  'Maestro ha un patto d\'ingresso. Ti manca: {mancano}.'
+      guidata: 'Per entrare nella Leggenda manca ancora: {mancano}.',
+      libera:  'La Leggenda ha un patto d\'ingresso. Ti manca: {mancano}.'
     }
   };
   const ELEMENTI = {
     'sessione-guidata': 'portare a termine una sessione con un obiettivo',
-    'schemi-avanzato': 'risolvere qualche schema in più di difficoltà Avanzato',
+    'schemi-avanzato': 'risolvere qualche schema in più al grado di difficoltà Impresa',
     'obiettivo': 'scegliere un obiettivo per questa sessione'
   };
 
@@ -45,7 +45,7 @@ LogicaLab.messages = (function () {
   }
   function chiavi() { return Object.keys(TESTI); }
 
-  /* say('suggerisci-su', 'guidata', { fascia: 'Base', prossima: 'Intermedio' }) */
+  /* say('suggerisci-su', 'guidata', { fascia: 'Passeggiata', prossima: 'Sfida' }) */
   function say(chiave, tonoSessione, valori) {
     const lex = LogicaLab.lessico || {};
     const t = TESTI[chiave] && Object.assign({}, TESTI[chiave], lex.messaggi && lex.messaggi[chiave]);   // la suite può cambiare le parole

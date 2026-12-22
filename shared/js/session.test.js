@@ -150,8 +150,8 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(g.reached && g.text === '2 di 2 schemi', 'obiettivo a schemi raggiunto');
   /* una suite può cambiare il nome dell'unità (Logica Lab: «sfide»); senza lessico resta «schemi» (Circuiti) */
   const LL = scheda.ultimo.LogicaLab;
-  LL.lessico = { conta: n => n + (n === 1 ? ' sfida' : ' sfide') };
-  ok(S.goalStatus(S.summary()).text === '2 di 2 sfide', 'obiettivo con il lessico: sfide');
+  LL.lessico = { conta: n => n + (n === 1 ? ' prova' : ' prove') };
+  ok(S.goalStatus(S.summary()).text === '2 di 2 prove', 'obiettivo con il lessico: prove');
   delete LL.lessico;
   ok(S.goalStatus(S.summary()).text === '2 di 2 schemi', 'senza lessico: schemi');
   S.markGoalSeen(id);
@@ -236,7 +236,7 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(S.traguardi().length === 0, 'con 4 schemi non c\'è ancora il Traguardo (serve la finestra di 5)');
   r('hashi-errori', 'Esploratore', false, false);
   let t = S.traguardi();
-  ok(t.length === 1 && t[0].app === 'hashi-errori' && t[0].fascia === 'base' && t[0].fasciaNome === 'Base', 'Traguardo Base con 4 su 5');
+  ok(t.length === 1 && t[0].app === 'hashi-errori' && t[0].fascia === 'base' && t[0].fasciaNome === 'Passeggiata', 'Traguardo Passeggiata (base) con 4 su 5');
   for (let i = 0; i < 6; i++) r('hashi-errori', 'Esploratore', false, true);
   ok(S.traguardi().length === 1, 'dopo schemi andati male il Traguardo resta');
   for (let i = 0; i < 5; i++) r('hashi-errori', 'Avventuriero', true, true);
@@ -262,7 +262,7 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(S.maestroMancano('hashi-errori').join() === 'obiettivo', 'passando a libera manca l\'obiettivo di questa sessione');
   for (let i = 0; i < 5; i++) r('Maestro', true, false);
   const t = S.traguardi().filter(x => x.fascia === 'maestro');
-  ok(t.length === 1 && t[0].fasciaNome === 'Maestro', 'Traguardo Maestro');
+  ok(t.length === 1 && t[0].fasciaNome === 'Leggenda', 'Traguardo Leggenda (maestro)');
   ok(S.levelInfo('hashi-errori').forzato === false, 'Maestro non conta come livello forzato');
 }
 

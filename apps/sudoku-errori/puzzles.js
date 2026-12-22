@@ -25,7 +25,7 @@
   const C = 'cambio', SR = 'scambio-riga', SC = 'scambio-colonna', SQ = 'scambio-riquadro';
   const LEVELS = {
     esploratore: {
-      name: 'Esploratore', errors: 1, steps: [
+      name: 'Passeggiata', errors: 1, steps: [
         { kinds: [C],               maxSwaps: 0 },
         { kinds: [C, SR],           maxSwaps: 1 },
         { kinds: [C, SR, SC],       maxSwaps: 1 },
@@ -33,7 +33,7 @@
       ]
     },
     avventuriero: {
-      name: 'Avventuriero', errors: 2, steps: [
+      name: 'Sfida', errors: 2, steps: [
         { kinds: [C],               maxSwaps: 0 },
         { kinds: [C, SR],           maxSwaps: 1 },
         { kinds: [C, SR, SC],       maxSwaps: 1 },
@@ -41,7 +41,7 @@
       ]
     },
     esperto: {
-      name: 'Esperto', errors: 3, steps: [
+      name: 'Impresa', errors: 3, steps: [
         { kinds: [C],               maxSwaps: 0 },
         { kinds: [C, SR],           maxSwaps: 1 },
         { kinds: [C, SR, SC],       maxSwaps: 2 },
@@ -50,7 +50,7 @@
     },
     /* Maestro: si apre con un patto (sessione guidata, schemi Avanzato risolti, un obiettivo: vedi levels.js) */
     maestro: {
-      name: 'Maestro', errors: 4, steps: [
+      name: 'Leggenda', errors: 4, steps: [
         { kinds: [C],               maxSwaps: 0 },
         { kinds: [C, SR],           maxSwaps: 1 },
         { kinds: [C, SR, SC],       maxSwaps: 2 },

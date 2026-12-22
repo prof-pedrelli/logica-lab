@@ -47,5 +47,12 @@ M.chiavi().forEach(k => M.TONI.forEach(t => {
 ok(M.say('maestro-manca', 'libera', { mancano: ['sessione-guidata', 'obiettivo'] }).indexOf('una sessione con un obiettivo, scegliere un obiettivo') > 0, 'elenco di ciò che manca a Maestro');
 ok(M.say('inesistente', 'guidata') === '', 'chiave sconosciuta: testo vuoto');
 
+/* La scala dei gradi di difficoltà: stessi nomi in tutte le app; i nomi vecchi e quelli nuovi sono lo stesso grado */
+ok(L.elenco().map(f => f.nome).join() === 'Passeggiata,Sfida,Impresa,Leggenda', 'nomi della scala');
+apps.forEach(a => {
+  ok(L.fasciaDiLivello(a, 'esploratore') === 'base' && L.fasciaDiLivello(a, 'passeggiata') === 'base', a.id + ': Passeggiata = base (anche col nome vecchio)');
+  ok(L.fasciaDiLivello(a, 'sfida') === 'intermedio' && L.fasciaDiLivello(a, 'impresa') === 'avanzato' && L.fasciaDiLivello(a, 'leggenda') === 'maestro', a.id + ': gli altri gradi');
+  ok(L.fasciaDiLivello(a, 'inventato') === null, a.id + ': un nome sconosciuto non è un grado');
+});
 console.log(errori === 0 ? 'OK: ' + n + ' controlli su fasce e messaggi' : errori + ' errori');
 process.exit(errori ? 1 : 0);

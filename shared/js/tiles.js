@@ -25,7 +25,7 @@ LogicaLab.tiles = (function () {
   }
   function etichetta(t) {
     const stato = { risolto: 'risolta', aiutato: 'risolta con un aiuto', esaminato: 'esaminata', corso: 'in corso', fare: 'da fare' }[t.kind] || '';
-    const parti = ['Sfida ' + t.n];
+    const parti = ['Prova ' + t.n];
     const f = nomeFascia(t.fascia);
     if (f) parti.push(f);
     if (t.appTitle) parti.push(t.appTitle.replace(/:.*$/, ''));
@@ -83,7 +83,7 @@ LogicaLab.tiles = (function () {
       root.setAttribute('aria-label', 'Sessione di allenamento: nessuna sessione in corso');
       const head = el('div', 'tiles__head tiles__head--vuota');
       head.appendChild(el('strong', 'tiles__title', 'Nessuna sessione in corso'));
-      head.appendChild(el('small', 'tiles__goal', 'Inizia una sessione per tenere traccia delle tue sfide.'));
+      head.appendChild(el('small', 'tiles__goal', 'Inizia una sessione per tenere traccia delle tue prove.'));
       const b = el('button', 'btn tiles__start', 'Inizia una sessione');
       b.type = 'button';
       b.addEventListener('click', function () { if (LogicaLab.sessionUI && LogicaLab.sessionUI.startDialog) LogicaLab.sessionUI.startDialog(); });

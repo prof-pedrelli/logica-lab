@@ -11,10 +11,10 @@
   // Stessi nomi dei livelli della prima app, tutti sbloccati fin dall'inizio.
   // Qui il livello decide quante stelle mancano (k); la dimensione dello schema è un'impostazione locale.
   const LEVELS = [
-    { id: 'esploratore',  name: 'Esploratore',  k: 1 },
-    { id: 'avventuriero', name: 'Avventuriero', k: 2 },
-    { id: 'esperto',      name: 'Esperto',      k: 3 },
-    { id: 'maestro',      name: 'Maestro',      k: 4 }   // si apre con un patto (levels.js)
+    { id: 'esploratore',  name: 'Passeggiata',  k: 1 },
+    { id: 'avventuriero', name: 'Sfida', k: 2 },
+    { id: 'esperto',      name: 'Impresa',      k: 3 },
+    { id: 'maestro',      name: 'Leggenda',      k: 4 }   // si apre con un patto (levels.js)
   ];
   const PAUSE_EVERY = 5;      // messaggio gentile ogni 5 schemi (come nella prima app)
 
@@ -279,7 +279,7 @@
   /* Dopo qualche sfida, un messaggio gentile: fermarsi va benissimo. */
   function pauseNote() {
     if (sessionDone > 0 && sessionDone % PAUSE_EVERY === 0) {
-      return '<p>Hai fatto ' + sessionDone + ' sfide: è un ottimo allenamento. Se ti va, puoi fermarti qui: ' +
+      return '<p>Hai fatto ' + sessionDone + ' prove: è un ottimo allenamento. Se ti va, puoi fermarti qui: ' +
              'quando torni ritrovi tutto com\'era.</p>';
     }
     return '';

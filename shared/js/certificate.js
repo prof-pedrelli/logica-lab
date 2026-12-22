@@ -20,18 +20,18 @@ LogicaLab.certificate = (function () {
   function bodyLines(sum, pair) {
     if (!sum || sum.total === 0) return [verbo(pair, 'ha iniziato il suo', 'hanno iniziato il loro') + ' allenamento di logica'];
     const n = sum.total;
-    const sfide = n === 1 ? '1 sfida esaminata' : n + ' sfide esaminate';
+    const sfide = n === 1 ? '1 prova esaminata' : n + ' prove esaminate';
     const out = [];
     if (sum.single) {
       const levels = Object.keys(sum.single.levels);
       out.push(verbo(pair, 'ha lavorato', 'hanno lavorato') + ' su «' + sum.single.title + '»');
-      out.push('con ' + sfide + (levels.length === 1 ? ', difficoltà ' + levels[0]
+      out.push('con ' + sfide + (levels.length === 1 ? ', grado di difficoltà ' + levels[0]
         : ' (' + levels.map(k => k + ' ' + sum.single.levels[k]).join(', ') + ')'));
     } else {
       out.push(verbo(pair, 'ha svolto', 'hanno svolto') + ' un allenamento di logica con ' + sum.apps.length + ' attività diverse');
       sum.apps.slice(0, 3).forEach((a, i) => {
         if (i === 2 && sum.apps.length > 3) out.push('e altre ' + (sum.apps.length - 2) + ' attività');
-        else out.push('«' + a.title + '»: ' + a.tried + (a.tried === 1 ? ' sfida' : ' sfide'));
+        else out.push('«' + a.title + '»: ' + a.tried + (a.tried === 1 ? ' prova' : ' prove'));
       });
     }
     if (sum.activeMs >= 5 * 60000) {
@@ -113,7 +113,7 @@ LogicaLab.certificate = (function () {
 
     centered(ctx, verbo(data.pair, 'ha raggiunto', 'hanno raggiunto') + ' il Traguardo ' + (t.fasciaNome || ''), 780, 50, '400', '#1f2430', 1350);
     centered(ctx, 'in «' + (t.appTitle || '') + '»', 850, 50, '400', '#1f2430', 1350);
-    centered(ctx, 'risolvendo con sicurezza e senza aiuti la maggior parte delle ultime sfide', 940, 38, '400', '#5a6275', 1350);
+    centered(ctx, 'risolvendo con sicurezza e senza aiuti la maggior parte delle ultime prove', 940, 38, '400', '#5a6275', 1350);
     centered(ctx, dateText(t.at || Date.now()), 1140, 36, '400', '#5a6275', 900);
   }
 

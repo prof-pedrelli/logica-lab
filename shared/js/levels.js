@@ -1,16 +1,16 @@
-/* Logica Lab – le fasce di livello, uguali in tutte le app (e nelle altre suite).
-   Base, Intermedio e Avanzato sono sempre libere: i livelli sono SUGGERITI, mai bloccati.
-   Maestro è l'unica fascia con un patto d'ingresso (vedi `maestroMancano`).
+/* Logica Lab – la scala dei gradi di difficoltà, uguale in tutte le app (e nelle altre suite).
+   Passeggiata (id 'base'), Sfida ('intermedio') e Impresa ('avanzato') sono sempre libere: i gradi sono SUGGERITI, mai bloccati.
+   Leggenda ('maestro') è l'unica fascia con un patto d'ingresso (vedi `maestroMancano`).
    Ogni app dice, in apps.js (campo `fasce`), quale suo livello corrisponde a ogni fascia e che cosa
    significa per lei. Qui non c'è interfaccia né salvataggio: solo il vocabolario condiviso. */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.levels = (function () {
   const FASCE = [
-    { id: 'base',       nome: 'Base',       ordine: 1, bloccata: false },
-    { id: 'intermedio', nome: 'Intermedio', ordine: 2, bloccata: false },
-    { id: 'avanzato',   nome: 'Avanzato',   ordine: 3, bloccata: false },
-    { id: 'maestro',    nome: 'Maestro',    ordine: 4, bloccata: true }
+    { id: 'base',       nome: 'Passeggiata',ordine: 1, bloccata: false },
+    { id: 'intermedio', nome: 'Sfida',       ordine: 2, bloccata: false },
+    { id: 'avanzato',   nome: 'Impresa',     ordine: 3, bloccata: false },
+    { id: 'maestro',    nome: 'Leggenda',    ordine: 4, bloccata: true }
   ];
   // Soglie di partenza, da provare con i ragazzi (finestra degli ultimi schemi, e quanti ne servono).
   const SOGLIE = { finestra: 5, perSalire: 4, perScendere: 2, avanzatiPerMaestro: 10 };
@@ -22,9 +22,14 @@ LogicaLab.levels = (function () {
 
   /* L'app dichiara le sue fasce in apps.js: { base: { livello, significato }, ... } */
   function appFasce(app) { return (app && app.fasce) || {}; }
+  /* Il grado di difficoltà si può dire con il nome interno dell'app (es. 'esploratore') oppure con il nome della scala
+     (es. 'Passeggiata'): sono lo stesso grado. Così le sessioni salvate con i nomi vecchi continuano a funzionare. */
   function fasciaDiLivello(app, livelloId) {
-    const m = appFasce(app);
-    return Object.keys(m).filter(k => m[k].livello === livelloId)[0] || null;
+    const m = appFasce(app), x = String(livelloId || '').toLowerCase();
+    const k = Object.keys(m).filter(k => m[k].livello === x)[0];
+    if (k) return k;
+    const f = FASCE.filter(f => f.nome.toLowerCase() === x)[0];
+    return f && m[f.id] ? f.id : null;
   }
   function livelloDiFascia(app, fasciaId) { const m = appFasce(app)[fasciaId]; return m ? m.livello : null; }
   function significato(app, fasciaId) { const m = appFasce(app)[fasciaId]; return m ? m.significato : ''; }

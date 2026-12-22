@@ -126,8 +126,8 @@ LogicaLab.sessionUI = (function () {
     const s = S().summary();
     if (!s) { node.textContent = 'Nessuna sessione in corso.'; return; }
     let t = s.total === 0
-      ? 'Sessione iniziata: ancora nessuna sfida.'
-      : 'In questa sessione: ' + s.solved + (s.solved === 1 ? ' sfida risolta' : ' sfide risolte') + ' su ' + s.total +
+      ? 'Sessione iniziata: ancora nessuna prova.'
+      : 'In questa sessione: ' + s.solved + (s.solved === 1 ? ' prova risolta' : ' prove risolte') + ' su ' + s.total +
         (s.total === 1 ? ' esaminata.' : ' esaminate.');
     node.textContent = t;      /* l'obiettivo sta già nel riquadro della tessera: qui non si ripete */
   }
@@ -460,7 +460,7 @@ LogicaLab.sessionUI = (function () {
       if (isOff()) { box.hidden = true; return; }
       const inPausa = S().list().filter(x => x.status === 'in pausa')[0];
       if (inPausa) {
-        show('Hai una sessione in pausa: ' + etichetta(inPausa) + ' (' + plural(inPausa.total, 'sfida', 'sfide') + '). Vuoi riprenderla?', [
+        show('Hai una sessione in pausa: ' + etichetta(inPausa) + ' (' + plural(inPausa.total, 'prova', 'prove') + '). Vuoi riprenderla?', [
           btn('Riprendila', 'btn btn--primary', () => { S().switchTo(inPausa.id); suono('ripresa'); }),
           btn('Nuova sessione', 'btn', () => startDialog()),
           btn('Più tardi', 'btn', laterOff)
@@ -552,7 +552,7 @@ LogicaLab.sessionUI = (function () {
         if (x.status === 'conclusa') stato = 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
         else if (x.status === 'in pausa') stato = (x.pausedAt ? tx.pausaDalle(S().clockText(x.pausedAt)) : 'in pausa') + ' · si cancella alle ' + S().clockText(x.expiresAt);
         else stato = 'aperta in un\'altra scheda';
-        li.appendChild(el('div', 'ses-note', plural(x.total, 'sfida', 'sfide') + ' · ' + stato));
+        li.appendChild(el('div', 'ses-note', plural(x.total, 'prova', 'prove') + ' · ' + stato));
         const r = el('div', 'row ses-others__row');
         if (x.status !== 'conclusa') {
           r.appendChild(btn(x.status === 'attiva' ? 'Passa a questa' : 'Riprendi', 'btn', () => { dlg.close(); S().switchTo(x.id); suono('ripresa'); }));
@@ -577,7 +577,7 @@ LogicaLab.sessionUI = (function () {
     root.classList.add('stack');
     const meta = el('p', 'ses-meta');
     const tragBox = el('div', 'stack');
-    const empty = el('p', 'ses-note', 'Quando concludi una sfida, qui vedrai il riepilogo della tua sessione.');
+    const empty = el('p', 'ses-note', 'Quando concludi una prova, qui vedrai il riepilogo della tua sessione.');
     const list = el('ul', 'ses-list');
     root.append(meta, empty, list, tragBox);
 
@@ -598,7 +598,7 @@ LogicaLab.sessionUI = (function () {
       }
       list.textContent = '';
       s.apps.forEach(function (a) {
-        const li = el('li', '', a.title + ': ' + plural(a.tried, 'sfida esaminata', 'sfide esaminate') + ', ' + plural(a.solved, 'risolta', 'risolte'));
+        const li = el('li', '', a.title + ': ' + plural(a.tried, 'prova esaminata', 'prove esaminate') + ', ' + plural(a.solved, 'risolta', 'risolte'));
         const lv = el('div', 'ses-note', Object.keys(a.levels).map(k => k + ' ' + a.levels[k]).join(' · '));
         li.appendChild(lv);
         list.appendChild(li);
@@ -647,7 +647,7 @@ LogicaLab.sessionUI = (function () {
         if (x.status === 'conclusa') stato = 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
         else if (x.status === 'in pausa') stato = 'in pausa · si cancella alle ' + S().clockText(x.expiresAt);
         else stato = x.inQuestaScheda ? 'in corso' : 'aperta in un\'altra scheda';
-        let t = plural(x.total, 'sfida', 'sfide') + ' · ' + stato;
+        let t = plural(x.total, 'prova', 'prove') + ' · ' + stato;
         if (g.text) t += ' · obiettivo: ' + g.text + (g.reached ? ' (raggiunto)' : '');
         li.appendChild(el('div', 'ses-note', t));
         const trH = S().traguardi(x.id);

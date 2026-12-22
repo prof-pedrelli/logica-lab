@@ -23,16 +23,10 @@
   function salva() { try { sessionStorage.setItem(KEY, JSON.stringify(memo)); } catch (e) { /* ignora */ } }
   function sessioneId() { const s = S.summary(); return s ? s.id : '-'; }
 
-  function nomeLivello(id) {
-    const o = Array.prototype.filter.call(sel.options, x => x.value === id)[0];
-    return o ? o.textContent.split(' (')[0].trim() : '';
-  }
-  /* «Intermedio (Avventuriero)»: la fascia comune e il nome che ha in questa app */
+  /* Il nome del grado di difficoltà è lo stesso in tutte le app («Passeggiata», «Sfida», «Impresa», «Leggenda»). */
   function etichetta(fasciaId) {
     const f = L.fascia(fasciaId);
-    if (!f) return '';
-    const n = nomeLivello(L.livelloDiFascia(app, fasciaId));
-    return f.nome + (n ? ' (' + n + ')' : '');
+    return f ? f.nome : '';
   }
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -70,7 +64,7 @@
     const o = Array.prototype.filter.call(sel.options, x => x.value === maestroId)[0];
     if (!o) return;
     if (maestroTesto === null) maestroTesto = o.textContent;
-    o.textContent = S.maestroMancano(appId).length ? 'Maestro · si apre con un patto' : maestroTesto;
+    o.textContent = S.maestroMancano(appId).length ? 'Leggenda · si apre con un patto' : maestroTesto;
   }
   function scegliObiettivo() {
     const s = S.summary();

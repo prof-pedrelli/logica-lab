@@ -30,14 +30,14 @@ ck(X.t(false).tabs.length === 5 && X.t(true).tabs.length === 5, 'cinque linguett
 ck(X.t(false).senso.idee.length === 4, 'quattro idee');
 ck(/tu|ti /i.test(X.t(false).senso.title) && /voi|vi /i.test(X.t(true).senso.title + X.t(true).cardSub), 'tu e voi');
 ck(X.t(false).piede.comincia === 'Comincio' && X.t(true).piede.comincia === 'Cominciamo', 'Comincio / Cominciamo');
-ck(X.t(false).come.sfide.t === 'Allenamento per numero di sfide', 'titolo sfide');
+ck(X.t(false).come.sfide.t === 'Allenamento per numero di prove', 'titolo prove');
 ck(X.t(false).come.punti.tag === 'In preparazione', 'punti in preparazione');
 
 /* Nessun colore tra le parole, niente «schemi» o «vite» come minaccia: la suite non ha rossi né punteggi. */
 ck(JSON.stringify([X.t(false), X.t(true)].map(v => v.senso)).indexOf('timer') < 0, 'niente timer nei testi');
 
 /* Bottoni rapidi. */
-ck(X.PRESET_SFIDE.join() === '10,20,30,40,50', 'preset sfide');
+ck(X.PRESET_SFIDE.join() === '10,20,30,40,50', 'preset prove');
 ck(X.PRESET_MINUTI.join() === '10,20,30,40', 'preset minuti');
 
 /* Intenzioni: id unici, frase in entrambe le voci. */
@@ -72,11 +72,11 @@ ck(/Avete/.test(X.t(true).concludi.domanda('15:40')) && /Hai /.test(X.t(false).c
 
 /* Il lessico per il nucleo comune: «sfide». */
 const Lx = LogicaLab.lessico, M = LogicaLab.messages;
-ck(Lx.conta(1) === '1 sfida' && Lx.conta(30) === '30 sfide', 'conta');
-ck(Lx.fatte(1) === '1 sfida fatta' && Lx.fatte(3) === '3 sfide fatte', 'fatte');
-ck(M.say('suggerisci-su', 'guidata', { fascia: 'Base', prossima: 'Intermedio' }) === 'Le ultime sfide di Base ti sono andate bene. Ti va di provare Intermedio?', 'messaggio «su» con il lessico: ' + M.say('suggerisci-su', 'guidata', { fascia: 'Base', prossima: 'Intermedio' }));
-ck(/sfide/.test(M.say('maestro-benvenuto', 'libera')) && !/schem/.test(M.say('maestro-benvenuto', 'guidata')), 'benvenuto in Maestro con «sfide»');
-ck(M.say('maestro-manca', 'guidata', { mancano: ['schemi-avanzato'] }) === 'Per entrare in Maestro manca ancora: risolvere qualche sfida in più di difficoltà Avanzato.', 'elemento di Maestro');
+ck(Lx.conta(1) === '1 prova' && Lx.conta(30) === '30 prove', 'conta');
+ck(Lx.fatte(1) === '1 prova fatta' && Lx.fatte(3) === '3 prove fatte', 'fatte');
+ck(M.say('suggerisci-su', 'guidata', { fascia: 'Base', prossima: 'Intermedio' }) === 'Le ultime prove di Base ti sono andate bene. Ti va di provare Intermedio?', 'messaggio «su» con il lessico: ' + M.say('suggerisci-su', 'guidata', { fascia: 'Base', prossima: 'Intermedio' }));
+ck(/prove/.test(M.say('maestro-benvenuto', 'libera')) && !/schem/.test(M.say('maestro-benvenuto', 'guidata')), 'benvenuto nella Leggenda con «prove»');
+ck(M.say('maestro-manca', 'guidata', { mancano: ['schemi-avanzato'] }) === 'Per entrare nella Leggenda manca ancora: risolvere qualche prova in più al grado di difficoltà Impresa.', 'elemento della Leggenda');
 ck(/schem/.test(M.say('livello-forzato', 'guidata', { fascia: 'A', consigliata: 'B' })) === false, 'gli altri messaggi restano');
 /* nessuna parola «schema/schemi» nei testi della scheda (si parla di sfide) tranne «lo schema» come disegno */
 [X.t(false), X.t(true)].forEach(v => ck(!/schemi\b|\bun schema|\buno schema/i.test(JSON.stringify(v)), 'nessun «schemi» / «uno schema» nei testi della scheda'));

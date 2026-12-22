@@ -8,10 +8,10 @@
 
   // Livelli con nomi non giudicanti, tutti sbloccati fin dall'inizio.
   const LEVELS = [
-    { id: 'esploratore',  name: 'Esploratore',  n: 5 },
-    { id: 'avventuriero', name: 'Avventuriero', n: 6 },
-    { id: 'esperto',      name: 'Esperto',      n: 8 },
-    { id: 'maestro',      name: 'Maestro',      n: 9 }   // si apre con un patto (levels.js)
+    { id: 'esploratore',  name: 'Passeggiata',  n: 5 },
+    { id: 'avventuriero', name: 'Sfida', n: 6 },
+    { id: 'esperto',      name: 'Impresa',      n: 8 },
+    { id: 'maestro',      name: 'Leggenda',      n: 9 }   // si apre con un patto (levels.js)
   ];
   const P_VALID = { rara: 0.12, media: 0.25, frequente: 0.4 };   // quanti schemi sono già corretti
   const PAUSE_EVERY = 5;                                          // messaggio gentile ogni 5 schemi
@@ -211,7 +211,7 @@
   /* Dopo qualche sfida, un messaggio gentile: fermarsi va benissimo. */
   function pauseNote() {
     if (sessionDone > 0 && sessionDone % PAUSE_EVERY === 0) {
-      return '<p>Hai fatto ' + sessionDone + ' sfide: è un ottimo allenamento. Se ti va, puoi fermarti qui: ' +
+      return '<p>Hai fatto ' + sessionDone + ' prove: è un ottimo allenamento. Se ti va, puoi fermarti qui: ' +
              'quando torni ritrovi tutto com\'era.</p>';
     }
     return '';

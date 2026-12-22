@@ -14,11 +14,11 @@ LogicaLab.sessionText = (function () {
      Sono infiniti: dopo «Voglio» / «Vogliamo» si leggono di seguito. */
   const INTENTI = [
     { id: 'i1', uno: 'Ragionare con calma prima di toccare.', coppia: 'Ragionare con calma prima di toccare.' },
-    { id: 'i2', uno: 'Provare una difficoltà nuova.', coppia: 'Provare una difficoltà nuova.' },
+    { id: 'i2', uno: 'Provare un grado di difficoltà nuovo.', coppia: 'Provare un grado di difficoltà nuovo.' },
     { id: 'i3', uno: 'Consolidare ciò che so già fare.', coppia: 'Consolidare ciò che sappiamo già fare.' },
     { id: 'i4', uno: 'Usare bene l\u2019aiuto, quando serve.', coppia: 'Usare bene l\u2019aiuto, quando serve.' },
     { id: 'i5', uno: 'Capire dai miei errori.', coppia: 'Capire dai nostri errori.' },
-    { id: 'i6', uno: 'Non arrendermi davanti a una sfida difficile.', coppia: 'Non arrenderci davanti a una sfida difficile.' },
+    { id: 'i6', uno: 'Non arrendermi davanti a una prova difficile.', coppia: 'Non arrenderci davanti a una prova difficile.' },
     { id: 'strada', uno: 'Decidere strada facendo.', coppia: 'Decidere strada facendo.' }
   ];
 
@@ -59,8 +59,8 @@ LogicaLab.sessionText = (function () {
     come: {
       title: 'Come mi voglio allenare oggi?',
       leads: ['Scegli il modo che preferisci: sono tutti allenamento, nessuno vale più degli altri.', 'Lo puoi cambiare quando vuoi.'],
-      libera: { t: 'Allenamento libero', d: 'Faccio le sfide che voglio, finché voglio.' },
-      sfide: { t: 'Allenamento per numero di sfide', d: 'Scelgo quante sfide fare.', gruppo: 'Quante sfide', aria: n => n + ' sfide' },
+      libera: { t: 'Allenamento libero', d: 'Faccio le prove che voglio, finché voglio.' },
+      sfide: { t: 'Allenamento per numero di prove', d: 'Scelgo quante prove fare.', gruppo: 'Quante prove', aria: n => n + ' prove' },
       tempo: { t: 'Allenamento a tempo', d: 'Scelgo per quanto tempo allenarmi. È solo una guida: non c\u2019è nessun conto alla rovescia.',
                gruppo: 'Quanti minuti', unita: 'minuti', aria: n => n + ' minuti' },
       punti: { t: 'Allenamento a punti', tag: 'In preparazione', d: 'Sarà disponibile più avanti.' },
@@ -75,7 +75,7 @@ LogicaLab.sessionText = (function () {
       chiVuoto: 'senza nome (lo puoi scrivere quando vuoi)',
       daScegliere: '(ancora da scegliere)',
       libera: 'liberamente.',
-      sfide: n => 'per ' + n + (n === 1 ? ' sfida.' : ' sfide.'),
+      sfide: n => 'per ' + n + (n === 1 ? ' prova.' : ' prove.'),
       tempo: n => 'per circa ' + n + ' minuti.',
       chiusura: 'Quando avrai finito, ti aiuterò a raccontare come è andata.',
       pausaAvviso: t => '«' + t + '» va in pausa: la ritrovi in «Altre sessioni sul dispositivo» e la riprendi quando vuoi.',
@@ -97,7 +97,7 @@ LogicaLab.sessionText = (function () {
     /* La tessera colorata a sinistra e le due zone sotto: «l'allenamento» (modifica, concludi) e il «mondo reale» (resoconto, altre sessioni). */
     tessera: {
       iniziata: ora => 'Iniziata alle ' + ora,
-      libero: 'Le sfide che voglio, finché voglio.',
+      libero: 'Le prove che voglio, finché voglio.',
       guidaTempo: n => n + (n === 1 ? ' minuto' : ' minuti') + ', come guida',
       modifica: 'Modifica sessione',
       pausa: 'Metti in pausa',
@@ -167,8 +167,8 @@ LogicaLab.sessionText = (function () {
     come: {
       title: 'Come ci vogliamo allenare oggi?',
       leads: ['Scegliete il modo che preferite: sono tutti allenamento, nessuno vale più degli altri.', 'Lo potete cambiare quando volete.'],
-      libera: { t: 'Allenamento libero', d: 'Facciamo le sfide che vogliamo, finché vogliamo.' },
-      sfide: { t: 'Allenamento per numero di sfide', d: 'Scegliamo quante sfide fare.', gruppo: 'Quante sfide', aria: n => n + ' sfide' },
+      libera: { t: 'Allenamento libero', d: 'Facciamo le prove che vogliamo, finché vogliamo.' },
+      sfide: { t: 'Allenamento per numero di prove', d: 'Scegliamo quante prove fare.', gruppo: 'Quante prove', aria: n => n + ' prove' },
       tempo: { t: 'Allenamento a tempo', d: 'Scegliamo per quanto tempo allenarci. È solo una guida: non c\u2019è nessun conto alla rovescia.',
                gruppo: 'Quanti minuti', unita: 'minuti', aria: n => n + ' minuti' },
       punti: { t: 'Allenamento a punti', tag: 'In preparazione', d: 'Sarà disponibile più avanti.' },
@@ -205,7 +205,7 @@ LogicaLab.sessionText = (function () {
     /* La tessera colorata a sinistra e le due zone sotto: «l'allenamento» (modifica, concludi) e il «mondo reale» (resoconto, altre sessioni). */
     tessera: {
       iniziata: ora => 'Iniziata alle ' + ora,
-      libero: 'Le sfide che vogliamo, finché vogliamo.',
+      libero: 'Le prove che vogliamo, finché vogliamo.',
       guidaTempo: n => n + (n === 1 ? ' minuto' : ' minuti') + ', come guida',
       modifica: 'Modifica sessione',
       pausa: 'Metti in pausa',
@@ -272,19 +272,19 @@ LogicaLab.sessionText = (function () {
   /* Le parole che il nucleo comune (session.js, tiles-core.js, messages.js) legge da qui: in Logica Lab ciò che si conta è la «sfida»
      (un esercizio da fare); lo «schema» resta il disegno che si ha davanti. Senza questo oggetto (come in Circuiti) il nucleo dice «schema/schemi». */
   LogicaLab.lessico = {
-    conta: n => n + (n === 1 ? ' sfida' : ' sfide'),
-    fatte: n => n + (n === 1 ? ' sfida fatta' : ' sfide fatte'),
+    conta: n => n + (n === 1 ? ' prova' : ' prove'),
+    fatte: n => n + (n === 1 ? ' prova fatta' : ' prove fatte'),
     messaggi: {
       'suggerisci-su': {
-        guidata: 'Le ultime sfide di {fascia} ti sono andate bene. Ti va di provare {prossima}?',
-        libera:  'Le ultime sfide di {fascia} sono andate bene. Se vuoi, c\u2019è anche {prossima}.'
+        guidata: 'Le ultime prove di {fascia} ti sono andate bene. Ti va di provare {prossima}?',
+        libera:  'Le ultime prove di {fascia} sono andate bene. Se vuoi, c\u2019è anche {prossima}.'
       },
       'maestro-benvenuto': {
-        guidata: 'Benvenuto in Maestro! Qui ti aspettano sfide più grandi e più impegnative: prenditi tutto il tempo che ti serve.',
-        libera:  'Benvenuto in Maestro: sfide più grandi e impegnative. Nessuna fretta.'
+        guidata: 'Benvenuto nella Leggenda! Qui ti aspettano prove più grandi e più impegnative: prenditi tutto il tempo che ti serve.',
+        libera:  'Benvenuto nella Leggenda: prove più grandi e impegnative. Nessuna fretta.'
       }
     },
-    elementi: { 'schemi-avanzato': 'risolvere qualche sfida in più di difficoltà Avanzato' }
+    elementi: { 'schemi-avanzato': 'risolvere qualche prova in più al grado di difficoltà Impresa' }
   };
 
   return { PRESET_SFIDE, PRESET_MINUTI, INTENTI, t, intentText, intentLine, titleLabel };

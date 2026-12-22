@@ -14,12 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.27.2',
+      versione: '1.28.0',
       data: '2026-12-22',
       novita: [
-        'Dove si diceva «livello» ora si dice «difficoltà»: Base, Intermedio e Avanzato (e Maestro) sono la difficoltà dello schema. La parola «livello» resta libera per quando penseremo a un vero avanzamento di competenze.'
+        'Ciò che si conta ora si chiama «prova» (prima «sfida»): «Nuova prova», «Prossima prova», «3 di 30 prove».',
+        'Il selettore si chiama «Grado di difficoltà» e ha una scala sola, uguale in tutte le app: Passeggiata, Sfida, Impresa e Leggenda. La Leggenda è il grado che si apre con un patto (prima Maestro).'
       ],
       storia: [
+        { versione: '1.27.2', data: '2026-12-22', novita: [
+        'Dove si diceva «livello» ora si dice «difficoltà»: Base, Intermedio e Avanzato (e Maestro) sono la difficoltà dello schema. La parola «livello» resta libera per quando penseremo a un vero avanzamento di competenze.'
+        ] },
         { versione: '1.27.1', data: '2026-12-21', novita: [
         'Le tre schede (la sessione a sinistra, lo schema al centro, i pulsanti a destra) ora hanno la stessa distanza dalla loro cornice sottile.',
         'Senza sessione la tessera dice «Nessuna sessione in corso».'

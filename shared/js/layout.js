@@ -33,7 +33,7 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn btn--primary btn-next';
-    b.textContent = 'Prossima sfida \u2794';
+    b.textContent = 'Prossima prova \u2794';
     b.addEventListener('click', function () { nuovo.click(); });
     riga.appendChild(b);
     fb.appendChild(riga);

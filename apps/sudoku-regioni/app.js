@@ -28,7 +28,7 @@
   LogicaLab.settings.registerLocal(APP_ID, [
     LogicaLab.coords.field,
     UI.aidField,
-    { id: 'passo', label: 'Progressione dentro la difficoltà', type: 'select', default: 'auto',
+    { id: 'passo', label: 'Progressione dentro il grado di difficoltà', type: 'select', default: 'auto',
       options: [['auto', 'Cresce da sola, passo dopo passo'], ['1', 'Sempre il passo 1 (il più facile)'],
                 ['2', 'Sempre il passo 2'], ['3', 'Sempre il passo 3'], ['4', 'Sempre il passo 4 (il più difficile)']],
       help: 'Vale dal prossimo schema. «Cresce da sola»: dopo ogni schema concluso, il successivo è un po\' più impegnativo.' },
@@ -472,8 +472,8 @@
       return '<p>Il prossimo schema sarà un po\' più impegnativo (passo ' + (cur + 2) + ' di ' + lvl.steps + ').</p>';
     }
     const idx = LEVELS.indexOf(lvl);
-    return '<p>Hai completato tutti i passi di questa difficoltà: i prossimi schemi restano così.' +
-           (idx < LEVELS.length - 1 ? ' Quando ti va, prova la difficoltà successiva.' : '') + '</p>';
+    return '<p>Hai completato tutti i passi di questo grado di difficoltà: i prossimi schemi restano così.' +
+           (idx < LEVELS.length - 1 ? ' Quando ti va, prova il grado di difficoltà successivo.' : '') + '</p>';
   }
 
   /* ---------- Conclusione di uno schema ---------- */
@@ -499,7 +499,7 @@
 
   function pauseNote() {
     if (sessionDone > 0 && sessionDone % PAUSE_EVERY === 0) {
-      return '<p>Hai fatto ' + sessionDone + ' sfide: è un ottimo allenamento. Se ti va, puoi fermarti qui: ' +
+      return '<p>Hai fatto ' + sessionDone + ' prove: è un ottimo allenamento. Se ti va, puoi fermarti qui: ' +
              'quando torni ritrovi tutto com\'era.</p>';
     }
     return '';
@@ -635,7 +635,7 @@
       try { p = Regioni.generate(lvl.id, step, Math.floor(Math.random() * 2147483647)); }
       catch (e) { /* un altro seme */ }
     }
-    if (!p) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Nuova sfida».'); return; }
+    if (!p) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Nuova prova».'); return; }
     puzzle = p;
     applyNames();
     slots = {}; history = []; selected = null; wrongCells = []; hinted = null;

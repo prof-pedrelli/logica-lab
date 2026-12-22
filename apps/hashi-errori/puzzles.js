@@ -31,7 +31,7 @@
   const LEVEL_ORDER = ['esploratore', 'avventuriero', 'esperto', 'maestro'];
   const LEVELS = {
     esploratore: {
-      name: 'Esploratore', errors: 1, steps: [
+      name: 'Passeggiata', errors: 1, steps: [
         { n: 6, k: 8,  extra: 0.25, kinds: ['storto', 'doppio', 'conteggio2'] },
         { n: 6, k: 9,  extra: 0.30, kinds: ['storto', 'doppio', 'conteggio2', 'incrocio'] },
         { n: 7, k: 11, extra: 0.30, kinds: ['doppio', 'conteggio', 'incrocio'] },
@@ -39,7 +39,7 @@
       ]
     },
     avventuriero: {
-      name: 'Avventuriero', errors: 2, steps: [
+      name: 'Sfida', errors: 2, steps: [
         { n: 6, k: 9,  extra: 0.30, kinds: ['storto', 'doppio', 'conteggio2', 'incrocio'] },
         { n: 7, k: 12, extra: 0.30, kinds: ['doppio', 'conteggio', 'conteggio2', 'incrocio', 'storto'] },
         { n: 8, k: 16, extra: 0.35, kinds: ['conteggio', 'incrocio', 'doppio'] },
@@ -47,7 +47,7 @@
       ]
     },
     esperto: {
-      name: 'Esperto', errors: 3, steps: [
+      name: 'Impresa', errors: 3, steps: [
         { n: 7, k: 12, extra: 0.30, kinds: ['conteggio', 'incrocio', 'doppio', 'storto'] },
         { n: 8, k: 16, extra: 0.35, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi'] },
         { n: 9, k: 20, extra: 0.35, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi'] },
@@ -56,7 +56,7 @@
     },
     /* Maestro: si apre con un patto (sessione guidata, schemi Avanzato risolti, un obiettivo: vedi levels.js) */
     maestro: {
-      name: 'Maestro', errors: 4, steps: [
+      name: 'Leggenda', errors: 4, steps: [
         { n: 8, k: 16, extra: 0.35, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi', 'storto'] },
         { n: 9, k: 20, extra: 0.35, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi'] },
         { n: 9, k: 23, extra: 0.40, kinds: ['conteggio', 'incrocio', 'doppio', 'gruppi'] },

@@ -23,7 +23,7 @@
   const LEVEL_ORDER = ['esploratore', 'avventuriero', 'esperto', 'maestro'];
   const LEVELS = {
     esploratore: {
-      name: 'Esploratore', fixed: 3, steps: [      // 3 pezzi da sistemare
+      name: 'Passeggiata', fixed: 3, steps: [      // 3 pezzi da sistemare
         { anchors: 2, guides: true },
         { anchors: 1, guides: true },
         { anchors: 1 },
@@ -31,7 +31,7 @@
       ]
     },
     avventuriero: {
-      name: 'Avventuriero', fixed: 2, steps: [     // 4 pezzi
+      name: 'Sfida', fixed: 2, steps: [     // 4 pezzi
         { anchors: 2, guides: true },
         { anchors: 1 },
         { anchors: 1, minValid: 2 },
@@ -39,7 +39,7 @@
       ]
     },
     esperto: {
-      name: 'Esperto', fixed: 1, steps: [          // 5 pezzi
+      name: 'Impresa', fixed: 1, steps: [          // 5 pezzi
         { anchors: 3 },
         { anchors: 2 },
         { anchors: 1 },
@@ -48,7 +48,7 @@
     },
     /* Maestro: si apre con un patto (sessione guidata, schemi Avanzato risolti, un obiettivo: vedi levels.js) */
     maestro: {
-      name: 'Maestro', fixed: 0, steps: [          // 6 pezzi, nessun riquadro già fisso
+      name: 'Leggenda', fixed: 0, steps: [          // 6 pezzi, nessun riquadro già fisso
         { anchors: 3 },
         { anchors: 2 },
         { anchors: 2, minValid: 24 },
