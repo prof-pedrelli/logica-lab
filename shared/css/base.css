@@ -309,8 +309,12 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 }
 
 /* «Prossimo schema» a fine schema (shared/js/layout.js) */
-.btn-next-row { margin: .75rem 0 0; }
-.btn-next-row .btn { width: 100%; }
+/* Fascia destra: zona operativa (comandi all'app) e zona di uscita (risposte dello studente), shared/js/actions-zone.js.
+   «Cambia schema» diventa il pulsante principale a schema concluso (shared/js/layout.js). */
+.zone > * + * { margin-top: .5rem; }          /* le zone sono anche .stack: qui la distanza interna è più stretta */
+.zone-exit { border-top: 1px solid var(--line); padding-top: .75rem; }
+.btn--waiting { background: var(--surface-2); border-color: var(--control-line); color: var(--text-soft); }
+.btn--waiting:hover { background: var(--surface-2); color: var(--text); }
 
 /* Regole richiudibili: aperte la prima volta, poi chiuse (shared/js/layout.js). Compatte: una riga sottile da chiuse. */
 details.rules-panel { padding: .2rem 1rem; }

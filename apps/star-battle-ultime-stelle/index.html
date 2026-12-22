@@ -45,33 +45,35 @@
                   title="Cambia cosa metti quando tocchi una cella">★ Stella</button>
         </div>
 
-        <!-- Sotto lo schema: utilità che agiscono sullo schema -->
-        <div class="btn-row btn-row--2">
-          <button id="btn-undo" class="btn btn--ghost"><span aria-hidden="true">↶</span> Annulla</button>
-          <button id="btn-restart" class="btn btn--ghost"><span aria-hidden="true">↺</span> Ricomincia</button>
-        </div>
-
-        <!-- Azione da proteggere -->
-        <div class="link-row">
-          <button id="btn-reveal" class="btn--link">Mostra la soluzione</button>
-        </div>
-
       </div>
 
-      <!-- Fascia a destra: azioni principali, aiuto, messaggi, nuovo schema e sessione -->
+      <!-- Fascia a destra: zona operativa (comandi), zona di uscita (risposte), messaggi, soluzione e sessione -->
       <aside class="card side-panel stack" aria-label="Azioni, messaggi e sessione">
-        <!-- Azioni principali: a destra, così lo sguardo resta vicino allo schema -->
-        <div class="btn-row">
-          <button id="btn-check" class="btn btn--primary">Controlla lo schema</button>
+        <!-- Zona operativa: comandi all'app (imperativi: «tu, app, annulla») -->
+        <div class="zone zone-op stack" role="group" aria-label="Comandi">
+          <div class="btn-row btn-row--2">
+            <button id="btn-undo" class="btn btn--ghost"><span aria-hidden="true">↶</span> Annulla</button>
+            <button id="btn-restart" class="btn btn--ghost"><span aria-hidden="true">↺</span> Ricomincia</button>
+          </div>
+          <div class="btn-row">
+            <button id="btn-hint" class="btn btn--ghost"><span aria-hidden="true">💡</span> Fornisci aiuto</button>
+          </div>
         </div>
-        <div class="btn-row">
-          <button id="btn-hint" class="btn btn--ghost"><span aria-hidden="true">💡</span> Aiuto</button>
+        <!-- Zona di uscita: la risposta dello studente e il cambio di schema -->
+        <div class="zone zone-exit stack" role="group" aria-label="Risposte">
+          <div class="btn-row">
+            <button id="btn-check" class="btn btn--outline">Controlla lo schema</button>
+          </div>
+          <button id="btn-new" class="btn side-panel__new"><span aria-hidden="true">↻</span> Cambia schema</button>
         </div>
         <div id="pane-msg" class="stack">
           <p id="side-empty" class="side-empty">Qui compariranno i messaggi e gli aiuti che chiedi.</p>
           <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
         </div>
-        <button id="btn-new" class="btn side-panel__new"><span aria-hidden="true">↻</span> Nuova prova</button>
+        <!-- Azione da proteggere: in fondo, piccola -->
+        <div class="link-row">
+          <button id="btn-reveal" class="btn--link">Mostra la soluzione</button>
+        </div>
         <details class="ses-details">
           <summary><span id="progress" class="progress-note"></span></summary>
           <div id="pane-ses"></div>
@@ -97,6 +99,7 @@
   <script src="../../shared/js/layout.js"></script>
   <script src="../../shared/js/level-hints.js"></script>
   <script src="../../shared/js/grade-info.js"></script>
+  <script src="../../shared/js/actions-zone.js"></script>
   <script src="../../shared/js/tiles-core.js"></script>
   <script src="../../shared/js/tiles.js"></script>
   <script src="../../shared/js/coords.js"></script>

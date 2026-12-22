@@ -327,7 +327,7 @@
   function checkMarks() {
     if (finished) return;
     if (result.valid) {
-      if (marked.size === 0) { setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Nessun errore».'); return; }
+      if (marked.size === 0) { setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Zero errori».'); return; }
       setFeedback('hint', 'Non ancora: in questo schema le stelle rispettano tutte le regole. Proviamo a ricontrollare riga per riga.');
       return;
     }
@@ -344,7 +344,7 @@
     } else if (allIn) {
       setFeedback('hint', 'Le stelle che hai segnato vanno davvero riviste, ma ne manca ancora qualcuna. Prova a pensare: con quale altra stella forma il conflitto?');
     } else {
-      setFeedback('hint', 'Qualche stella segnata rispetta in realtà le regole. Proviamo un altro modo: controlla righe, colonne, regioni e contatti. Se vuoi, usa «Aiuto».');
+      setFeedback('hint', 'Qualche stella segnata rispetta in realtà le regole. Proviamo un altro modo: controlla righe, colonne, regioni e contatti. Se vuoi, usa «Fornisci aiuto».');
     }
   }
 
@@ -377,7 +377,7 @@
       const texts = [
         'Aiuto 1: prova a controllare una regola alla volta.',
         'Aiuto 2: conta le stelle di ogni riga, poi di ogni colonna, poi di ogni regione. Infine guarda attorno a ogni stella.',
-        'Aiuto 3: in questo schema nessuna regola viene violata. Puoi premere «Nessun errore».'
+        'Aiuto 3: in questo schema nessuna regola viene violata. Puoi premere «Zero errori».'
       ];
       setFeedback('info', texts[hintStep - 1]);
       return;

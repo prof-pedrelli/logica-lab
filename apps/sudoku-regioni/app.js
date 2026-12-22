@@ -535,7 +535,7 @@
     } else {
       setFeedback('hint', 'Non ancora: i pezzi sono tutti sullo schema, ma qualcosa non torna (le celle in arancione). ' +
         '<ul>' + why.map(w => '<li>' + w + '</li>').join('') + '</ul>' +
-        '<p>Prova a spostare o scambiare qualche pezzo, poi controlla di nuovo. Se vuoi, usa «Aiuto».</p>');
+        '<p>Prova a spostare o scambiare qualche pezzo, poi controlla di nuovo. Se vuoi, usa «Fornisci aiuto».</p>');
     }
     paint();
   }
@@ -635,7 +635,7 @@
       try { p = Regioni.generate(lvl.id, step, Math.floor(Math.random() * 2147483647)); }
       catch (e) { /* un altro seme */ }
     }
-    if (!p) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Nuova prova».'); return; }
+    if (!p) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Cambia schema».'); return; }
     puzzle = p;
     applyNames();
     slots = {}; history = []; selected = null; wrongCells = []; hinted = null;

@@ -427,7 +427,7 @@
     render();
     saveState();
     setFeedback('info', 'Aiuto ' + hintStep + ': ' + lowerFirst(h.text) +
-      (hintStep < 3 ? ' Se ti serve di più, premi di nuovo «Aiuto».' : ''));
+      (hintStep < 3 ? ' Se ti serve di più, premi di nuovo «Fornisci aiuto».' : ''));
   }
 
   /* Chiede conferma prima di mostrare la soluzione, per evitare clic involontari. */

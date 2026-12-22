@@ -32,7 +32,7 @@ LogicaLab.apps = [
         dettagli: [
           'Lo schema ha 5 righe, 5 colonne e 5 stelle, già messe.',
           'Al massimo una stella è fuori posto: può ripetersi in una riga, in una colonna o in una regione, oppure toccarne un\'altra.',
-          'A volte lo schema è già giusto: allora premi «Nessun errore».'
+          'A volte lo schema è già giusto: allora premi «Zero errori».'
         ]
       },
       intermedio: {
@@ -40,7 +40,7 @@ LogicaLab.apps = [
         dettagli: [
           'Lo schema ha 6 righe, 6 colonne e 6 stelle, già messe.',
           'Ci sono più righe, colonne e regioni da controllare, ma al massimo una stella è fuori posto.',
-          'A volte lo schema è già giusto: allora premi «Nessun errore».'
+          'A volte lo schema è già giusto: allora premi «Zero errori».'
         ]
       },
       avanzato: {
@@ -120,7 +120,7 @@ LogicaLab.apps = [
         dettagli: [
           'Schemi piccoli, da 6 × 6 a 7 × 7. Tra due isole c\'è al massimo un ponte.',
           'Si cerca al massimo un errore, e all\'inizio si nota facilmente: un ponte storto, due ponti dove ne basta uno, un\'isola con troppi ponti o troppo pochi.',
-          'A volte lo schema è già giusto: allora premi «Nessun errore».'
+          'A volte lo schema è già giusto: allora premi «Zero errori».'
         ]
       },
       intermedio: {
@@ -163,7 +163,7 @@ LogicaLab.apps = [
         dettagli: [
           'Schemi piccoli, da 6 × 6 a 7 × 7. Tra due isole possono esserci uno o due ponti.',
           'Si cerca al massimo un errore, e all\'inizio si nota facilmente: un ponte storto, tre ponti tra due isole, un\'isola con troppi ponti o troppo pochi.',
-          'A volte lo schema è già giusto: allora premi «Nessun errore».'
+          'A volte lo schema è già giusto: allora premi «Zero errori».'
         ]
       },
       intermedio: {
@@ -207,7 +207,7 @@ LogicaLab.apps = [
         dettagli: [
           'Un Sudoku 6 × 6 già completo, con al massimo 1 errore.',
           'Un errore può essere un numero cambiato oppure due numeri scambiati di posto: uno scambio conta come un solo errore.',
-          'A volte lo schema è già giusto: allora premi «Nessun errore».'
+          'A volte lo schema è già giusto: allora premi «Zero errori».'
         ]
       },
       intermedio: {

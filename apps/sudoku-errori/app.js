@@ -334,7 +334,7 @@
       try { p = Sudoku.generate(lvl.id, step, Math.floor(Math.random() * 2147483647), wantValid); }
       catch (e) { /* un altro seme */ }
     }
-    if (!p) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Nuova prova».'); return; }
+    if (!p) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Cambia schema».'); return; }
     prepare(p);
     marks = new Set();
     history = [];
@@ -384,7 +384,7 @@
     if (finished || fix) return;
     const ck = Sudoku.check(puzzle, [...marks]);
     if (ck.valid) {
-      if (marks.size === 0) { setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Nessun errore».'); return; }
+      if (marks.size === 0) { setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Zero errori».'); return; }
       setFeedback('hint', 'Non ancora: in questo schema tutto è al suo posto. Proviamo a ricontrollare con calma, riga per riga.');
       return;
     }
@@ -398,10 +398,10 @@
       setFeedback('ok', solvedMessage(nb, false));
     } else if (ck.extra.length === 0) {
       setFeedback('hint', ck.partial.length
-        ? 'Una delle celle che hai segnato fa parte di due numeri scambiati: manca l\'altra. Se vuoi, usa «Aiuto».'
+        ? 'Una delle celle che hai segnato fa parte di due numeri scambiati: manca l\'altra. Se vuoi, usa «Fornisci aiuto».'
         : 'Quello che hai segnato va davvero rivisto, ma manca ancora qualcosa. Prova a controllare un\'altra riga, colonna o riquadro: ogni numero deve comparire una volta sola.');
     } else {
-      setFeedback('hint', 'Qualche cella che hai segnato è in realtà al suo posto. Proviamo un altro modo: controlla riga per riga, poi colonna per colonna. Se vuoi, usa «Aiuto».');
+      setFeedback('hint', 'Qualche cella che hai segnato è in realtà al suo posto. Proviamo un altro modo: controlla riga per riga, poi colonna per colonna. Se vuoi, usa «Fornisci aiuto».');
     }
   }
 

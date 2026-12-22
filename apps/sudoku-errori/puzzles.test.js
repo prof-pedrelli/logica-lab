@@ -146,7 +146,7 @@ for (const levelId of S.LEVEL_ORDER) {
         }
       } else {
         const h = S.hint(p, [], 3);
-        ok(h.id === 'valid' && /Nessun errore/.test(h.text), `${tag}: schema corretto: aiuto 3`);
+        ok(h.id === 'valid' && /Zero errori/.test(h.text), `${tag}: schema corretto: aiuto 3`);
       }
       // correzione: la cifra giusta di ogni cella sbagliata
       keys.forEach((k) => ok(S.solutionDigit(p, k) === p.sol[S.indexOfKey(k)] && S.solutionDigit(p, k) !== p.board[S.indexOfKey(k)], `${tag}: cifra giusta di ${k}`));

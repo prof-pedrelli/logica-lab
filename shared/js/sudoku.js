@@ -337,7 +337,7 @@
         const texts = [
           'Aiuto 1: prova a controllare una regola alla volta.',
           'Aiuto 2: guarda ogni riga, poi ogni colonna, poi ogni riquadro: devono avere tutti i numeri da 1 a ' + GEO.n + ', ciascuno una volta.',
-          'Aiuto 3: in questo schema nessuna regola viene violata. Puoi premere «Nessun errore».'
+          'Aiuto 3: in questo schema nessuna regola viene violata. Puoi premere «Zero errori».'
         ];
         return { id: 'valid', text: texts[level - 1], target: null, action: null };
       }
@@ -363,7 +363,7 @@
         ];
         return { id: 'extra', text: texts[level - 1], target: level === 3 ? ck.extra[0] : null, action: level === 3 ? 'remove' : null };
       }
-      return { id: 'done', text: 'Hai già segnato tutto: premi «Verifica errori».', target: null, action: null };
+      return { id: 'done', text: 'Hai già segnato tutto: premi il pulsante con il numero di errori che hai segnato.', target: null, action: null };
     }
 
     return {

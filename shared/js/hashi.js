@@ -252,7 +252,7 @@
         const texts = [
           'Aiuto 1: prova a controllare una regola alla volta.',
           'Aiuto 2: confronta il numero di ogni isola con i ponti che partono da lei; poi guarda se i ponti sono dritti, se si incrociano e ' + (MAXM === 1 ? 'se tra due isole ce n\'è uno solo.' : 'se tra due isole non ce ne sono più di due.'),
-          'Aiuto 3: in questo schema nessuna regola viene violata. Puoi premere «Nessun errore».'
+          'Aiuto 3: in questo schema nessuna regola viene violata. Puoi premere «Zero errori».'
         ];
         return { id: 'valid', text: texts[level - 1], target: null, action: null };
       }
@@ -275,7 +275,7 @@
         ];
         return { id: 'extra', text: texts[level - 1], target: level === 3 ? ck.extra[0] : null, action: level === 3 ? 'remove' : null };
       }
-      return { id: 'done', text: 'Hai già segnato tutto: premi «Verifica errori».', target: null, action: null };
+      return { id: 'done', text: 'Hai già segnato tutto: premi il pulsante con il numero di errori che hai segnato.', target: null, action: null };
     }
 
     /* ---------- Che cosa si tocca? ----------

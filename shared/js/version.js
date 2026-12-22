@@ -14,14 +14,19 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.29.0',
+      versione: '1.30.0',
       data: '2026-12-22',
       novita: [
+        'La fascia di destra ha un ordine nuovo: in alto i comandi (Annulla, Ricomincia, Fornisci aiuto), sotto le tue risposte (Zero errori, N errori, Cambia schema).',
+        'Il pulsante «? errori» diventa «1 errore», «2 errori»… secondo quello che segni sullo schema.',
+        'Quando lo schema è concluso, «Cambia schema» diventa il pulsante principale (prima c\'erano «Nuova prova» e «Prossima prova»).'
+      ],
+      storia: [
+        { versione: '1.29.0', data: '2026-12-22', novita: [
         'Nel selettore del grado di difficoltà ci sono solo i quattro nomi: Passeggiata, Sfida, Impresa e Leggenda.',
         'Sotto il selettore c\'è una scheda che racconta il grado scelto, con le cose che contano proprio per quel gioco (quanti errori, quanto è grande lo schema, quali aiuti ci sono). Si può chiudere con un tocco, e resta come l\'hai lasciata.',
         'Se provi a scegliere la Leggenda prima di aprirla, la scheda te la descrive e ti dice che cosa manca al patto.'
-      ],
-      storia: [
+        ] },
         { versione: '1.28.0', data: '2026-12-22', novita: [
         'Ciò che si conta ora si chiama «prova» (prima «sfida»): «Nuova prova», «Prossima prova», «3 di 30 prove».',
         'Il selettore si chiama «Grado di difficoltà» e ha una scala sola, uguale in tutte le app: Passeggiata, Sfida, Impresa e Leggenda. La Leggenda è il grado che si apre con un patto (prima Maestro).'

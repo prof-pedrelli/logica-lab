@@ -430,7 +430,7 @@ LogicaLab.hashiApp = (function () {
         try { puzzle = Hashi.generate(lvl.id, step, Math.floor(Math.random() * 2147483647), wantValid); }
         catch (e) { /* un altro seme */ }
       }
-      if (!puzzle) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Nuova prova».'); return; }
+      if (!puzzle) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Cambia schema».'); return; }
       applyNames();
       result = Hashi.evaluate(puzzle);
       marks = new Set();
@@ -474,7 +474,7 @@ LogicaLab.hashiApp = (function () {
       if (finished) return;
       const ck = Hashi.check(puzzle, [...marks]);
       if (ck.valid) {
-        if (marks.size === 0) { setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Nessun errore».'); return; }
+        if (marks.size === 0) { setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Zero errori».'); return; }
         setFeedback('hint', 'Non ancora: in questo schema tutto rispetta le regole. Proviamo a ricontrollare con calma, isola per isola.');
         return;
       }
@@ -491,7 +491,7 @@ LogicaLab.hashiApp = (function () {
       } else if (ck.extra.length === 0) {
         setFeedback('hint', 'Quello che hai segnato va davvero rivisto, ma manca ancora qualcosa. Prova a controllare un\'altra regola: numeri, ponti dritti, incroci, ' + (MAXM === 1 ? 'ponti doppi' : 'ponti tripli') + ', collegamenti.');
       } else {
-        setFeedback('hint', 'Qualcosa di ciò che hai segnato rispetta in realtà le regole. Proviamo un altro modo: controlla isola per isola, contando i ponti. Se vuoi, usa «Aiuto».');
+        setFeedback('hint', 'Qualcosa di ciò che hai segnato rispetta in realtà le regole. Proviamo un altro modo: controlla isola per isola, contando i ponti. Se vuoi, usa «Fornisci aiuto».');
       }
     }
 
