@@ -14,7 +14,7 @@ LogicaLab.sessionText = (function () {
      Sono infiniti: dopo «Voglio» / «Vogliamo» si leggono di seguito. */
   const INTENTI = [
     { id: 'i1', uno: 'Ragionare con calma prima di toccare.', coppia: 'Ragionare con calma prima di toccare.' },
-    { id: 'i2', uno: 'Provare un livello nuovo.', coppia: 'Provare un livello nuovo.' },
+    { id: 'i2', uno: 'Provare una difficoltà nuova.', coppia: 'Provare una difficoltà nuova.' },
     { id: 'i3', uno: 'Consolidare ciò che so già fare.', coppia: 'Consolidare ciò che sappiamo già fare.' },
     { id: 'i4', uno: 'Usare bene l\u2019aiuto, quando serve.', coppia: 'Usare bene l\u2019aiuto, quando serve.' },
     { id: 'i5', uno: 'Capire dai miei errori.', coppia: 'Capire dai nostri errori.' },
@@ -284,7 +284,7 @@ LogicaLab.sessionText = (function () {
         libera:  'Benvenuto in Maestro: sfide più grandi e impegnative. Nessuna fretta.'
       }
     },
-    elementi: { 'schemi-avanzato': 'risolvere qualche sfida in più di livello Avanzato' }
+    elementi: { 'schemi-avanzato': 'risolvere qualche sfida in più di difficoltà Avanzato' }
   };
 
   return { PRESET_SFIDE, PRESET_MINUTI, INTENTI, t, intentText, intentLine, titleLabel };

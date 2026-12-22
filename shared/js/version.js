@@ -14,13 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.27.1',
-      data: '2026-12-21',
+      versione: '1.27.2',
+      data: '2026-12-22',
       novita: [
-        'Le tre schede (la sessione a sinistra, lo schema al centro, i pulsanti a destra) ora hanno la stessa distanza dalla loro cornice sottile.',
-        'Senza sessione la tessera dice «Nessuna sessione in corso».'
+        'Dove si diceva «livello» ora si dice «difficoltà»: Base, Intermedio e Avanzato (e Maestro) sono la difficoltà dello schema. La parola «livello» resta libera per quando penseremo a un vero avanzamento di competenze.'
       ],
       storia: [
+        { versione: '1.27.1', data: '2026-12-21', novita: [
+        'Le tre schede (la sessione a sinistra, lo schema al centro, i pulsanti a destra) ora hanno la stessa distanza dalla loro cornice sottile.',
+        'Senza sessione la tessera dice «Nessuna sessione in corso».'
+        ] },
         { versione: '1.27.0', data: '2026-12-21', novita: [
         'Nelle Impostazioni c\'è «Suoni leggeri della sessione»: è spento, lo accendi tu. Un breve suono dolce ti accompagna quando inizi, metti in pausa, riprendi o concludi una sessione.',
         'I suoni non ci sono mai per gli errori e non sono l\'unico segnale: tutto ciò che senti compare anche scritto sullo schermo.'

@@ -13,12 +13,12 @@ LogicaLab.messages = (function () {
       libera:  'Gli ultimi schemi di {fascia} sono andati bene. Se vuoi, c\'è anche {prossima}.'
     },
     'suggerisci-giu': {
-      guidata: 'Questo livello sembra ancora impegnativo. Vuoi provare uno più facile, {precedente}?',
-      libera:  'Se questo livello ti sembra duro, puoi sempre passare a {precedente}.'
+      guidata: 'Questa difficoltà sembra ancora impegnativa. Vuoi provarne una più facile, {precedente}?',
+      libera:  'Se questa difficoltà ti sembra dura, puoi sempre passare a {precedente}.'
     },
     'livello-forzato': {
       guidata: '{fascia} è più avanti di dove sei ora. Puoi provarlo, ma {consigliata} potrebbe essere più adatto.',
-      libera:  '{fascia} è un livello impegnativo. Provalo pure: {consigliata} resta sempre lì.'
+      libera:  '{fascia} è una difficoltà impegnativa. Provala pure: {consigliata} resta sempre lì.'
     },
     'traguardo-raggiunto': {
       guidata: 'Hai raggiunto il Traguardo {traguardo}! Puoi scaricarlo quando vuoi.',
@@ -35,7 +35,7 @@ LogicaLab.messages = (function () {
   };
   const ELEMENTI = {
     'sessione-guidata': 'portare a termine una sessione con un obiettivo',
-    'schemi-avanzato': 'risolvere qualche schema in più di livello Avanzato',
+    'schemi-avanzato': 'risolvere qualche schema in più di difficoltà Avanzato',
     'obiettivo': 'scegliere un obiettivo per questa sessione'
   };
 

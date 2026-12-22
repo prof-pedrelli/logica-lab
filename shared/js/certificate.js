@@ -25,7 +25,7 @@ LogicaLab.certificate = (function () {
     if (sum.single) {
       const levels = Object.keys(sum.single.levels);
       out.push(verbo(pair, 'ha lavorato', 'hanno lavorato') + ' su «' + sum.single.title + '»');
-      out.push('con ' + sfide + (levels.length === 1 ? ', livello ' + levels[0]
+      out.push('con ' + sfide + (levels.length === 1 ? ', difficoltà ' + levels[0]
         : ' (' + levels.map(k => k + ' ' + sum.single.levels[k]).join(', ') + ')'));
     } else {
       out.push(verbo(pair, 'ha svolto', 'hanno svolto') + ' un allenamento di logica con ' + sum.apps.length + ' attività diverse');

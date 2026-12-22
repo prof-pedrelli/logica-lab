@@ -76,7 +76,7 @@ ck(Lx.conta(1) === '1 sfida' && Lx.conta(30) === '30 sfide', 'conta');
 ck(Lx.fatte(1) === '1 sfida fatta' && Lx.fatte(3) === '3 sfide fatte', 'fatte');
 ck(M.say('suggerisci-su', 'guidata', { fascia: 'Base', prossima: 'Intermedio' }) === 'Le ultime sfide di Base ti sono andate bene. Ti va di provare Intermedio?', 'messaggio «su» con il lessico: ' + M.say('suggerisci-su', 'guidata', { fascia: 'Base', prossima: 'Intermedio' }));
 ck(/sfide/.test(M.say('maestro-benvenuto', 'libera')) && !/schem/.test(M.say('maestro-benvenuto', 'guidata')), 'benvenuto in Maestro con «sfide»');
-ck(M.say('maestro-manca', 'guidata', { mancano: ['schemi-avanzato'] }) === 'Per entrare in Maestro manca ancora: risolvere qualche sfida in più di livello Avanzato.', 'elemento di Maestro');
+ck(M.say('maestro-manca', 'guidata', { mancano: ['schemi-avanzato'] }) === 'Per entrare in Maestro manca ancora: risolvere qualche sfida in più di difficoltà Avanzato.', 'elemento di Maestro');
 ck(/schem/.test(M.say('livello-forzato', 'guidata', { fascia: 'A', consigliata: 'B' })) === false, 'gli altri messaggi restano');
 /* nessuna parola «schema/schemi» nei testi della scheda (si parla di sfide) tranne «lo schema» come disegno */
 [X.t(false), X.t(true)].forEach(v => ck(!/schemi\b|\bun schema|\buno schema/i.test(JSON.stringify(v)), 'nessun «schemi» / «uno schema» nei testi della scheda'));

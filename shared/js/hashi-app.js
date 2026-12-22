@@ -33,7 +33,7 @@ LogicaLab.hashiApp = (function () {
     // Impostazioni locali (scheda "Solo per questa app" del pannello Impostazioni)
     LogicaLab.settings.registerLocal(APP_ID, [
       LogicaLab.coords.field,
-      { id: 'passo', label: 'Difficoltà dentro il livello', type: 'select', default: 'auto',
+      { id: 'passo', label: 'Progressione dentro la difficoltà', type: 'select', default: 'auto',
         options: [['auto', 'Cresce da sola, passo dopo passo'], ['1', 'Sempre il passo 1 (il più facile)'],
                   ['2', 'Sempre il passo 2'], ['3', 'Sempre il passo 3'], ['4', 'Sempre il passo 4 (il più difficile)']],
         help: 'Vale dal prossimo schema. «Cresce da sola»: dopo ogni schema concluso, il successivo è un po\' più impegnativo.' },
@@ -324,8 +324,8 @@ LogicaLab.hashiApp = (function () {
         return '<p>Il prossimo schema sarà un po\' più impegnativo (passo ' + (cur + 2) + ' di ' + lvl.steps + ').</p>';
       }
       const idx = LEVELS.indexOf(lvl);
-      return '<p>Hai completato tutti i passi di questo livello: i prossimi schemi restano di questa difficoltà.' +
-             (idx < LEVELS.length - 1 ? ' Quando ti va, prova il livello successivo.' : '') + '</p>';
+      return '<p>Hai completato tutti i passi di questa difficoltà: i prossimi schemi restano così.' +
+             (idx < LEVELS.length - 1 ? ' Quando ti va, prova la difficoltà successiva.' : '') + '</p>';
     }
 
     /* ---------- Conclusione di uno schema ---------- */
@@ -585,7 +585,7 @@ LogicaLab.hashiApp = (function () {
           '<li>tutte le isole devono formare <strong>un unico gruppo</strong>: da ogni isola si arriva a tutte le altre seguendo i ponti.</li>' +
         '</ul>' +
         '<p>In questo allenamento i ponti sono già disegnati: tocca a te scoprire se qualcosa viola una regola. ' +
-        'Nei livelli più semplici le isole sono sempre tutte collegate; più avanti può capitare che formino gruppi separati.</p>';
+        'Nelle difficoltà più semplici le isole sono sempre tutte collegate; più avanti può capitare che formino gruppi separati.</p>';
       LogicaLab.ui.dialog('Regole dell\'Hashi', box);
     }
 
