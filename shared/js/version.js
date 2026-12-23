@@ -17,8 +17,8 @@ LogicaLab.version = (function () {
       versione: '1.41.0',
       data: '2026-12-23',
       novita: [
-        'Nella pagina iniziale, al posto dell\'elenco, c\'è il pulsante «Tutte le sessioni», accanto al titolo.',
-        'La stessa finestra si apre anche dalle app, e in ogni riga mostra per primi i nomi di chi si allena.'
+        'Il pulsante «Tutte le sessioni» è in alto, in tutte le pagine; nella pagina iniziale non c\'è più l\'elenco.',
+        'Nella finestra ogni sessione ha il suo riquadro, con i nomi di chi si allena in primo piano.'
       ],
       storia: [
         { versione: '1.40.0', data: '2026-12-23', novita: [

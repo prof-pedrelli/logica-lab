@@ -435,7 +435,6 @@ details.rules-panel li + li { margin-top: 0; }
 .ses-others li { padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
 .ses-others li:last-child { border-bottom: 0; padding-bottom: 0; }
 .ses-others__row { margin-top: .4rem; }
-.ses-others__chi { font-weight: 700; }
 
 /* Pannello "La mia sessione" (shared/js/session-ui.js) */
 .ses-meta { margin: 0; color: var(--text-soft); font-size: .9rem; }
@@ -585,7 +584,7 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 }
 .tiles__btn--line { background: transparent; color: var(--sess-on); }
 .tiles__btn:focus-visible { outline: 3px solid var(--sess-on); outline-offset: 2px; }
-/* Fuori dall'allenamento: resoconto e tutte le sessioni, in fondo e staccati dalla tessera */
+/* Fuori dall'allenamento: il resoconto, in fondo e staccati dalla tessera */
 .tiles__real { display: flex; flex-direction: column; gap: .35rem; margin-top: .35rem; padding-top: .65rem; border-top: 1px solid var(--line); }
 .tiles__real[hidden], .tiles__rbtn[hidden] { display: none; }
 .tiles__rbtn { width: 100%; }
@@ -636,7 +635,7 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
   .play-layout--tiles > .side-panel { grid-column: 4; }
   .play-layout--tiles .tiles__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr)); min-height: 0; overflow-y: visible; }
   .play-layout--tiles .tile__btn, .play-layout--tiles .tile__txt { width: 100%; min-width: 0; }
-  /* «Resoconto» e «Tutte le sessioni» restano in vista in fondo alla fascia, anche se le tessere sono tante */
+  /* «Resoconto» restano in vista in fondo alla fascia, anche se le tessere sono tante */
   .play-layout--tiles .tiles__real { position: sticky; bottom: 0; background: var(--surface); padding-bottom: .1rem; }
 }
 /* Scelta del colore nella finestra della sessione */
@@ -836,3 +835,25 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 .pers-esempio__avanzamento span.fatta { border: 2px solid var(--tema-pulsanti); background: var(--tema-pulsanti); color: var(--tema-su-pulsanti); }
 .pers-esempio__avanzamento span.ora { border: 3px solid var(--tema-accento); }
 .pers-piede { display: flex; justify-content: flex-end; margin-top: 1rem; }
+
+/* ---------- Finestra «Tutte le sessioni»: un riquadro per sessione, con spazio tra le parti ---------- */
+.tutte { display: grid; gap: 1rem; }
+.tutte__testa { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.tutte__testa p { flex: 1 1 14rem; }
+.tutte__elenco { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.tutte__voce { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .85rem 1rem; display: grid; gap: .3rem; }
+.tutte__voce--qui { border: 2px solid var(--brand); }
+.tutte__riga { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .75rem; }
+.tutte__chi { margin: 0; font-size: 1.1rem; }
+.tutte__titolo { margin: 0; }
+.tutte__azioni { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; }
+.tutte__cancella { margin-left: auto; }
+.tutte__nota { border-top: 1px solid var(--line); padding-top: .75rem; }
+
+/* Testata su telefono: «Sessioni (n)», 🎨 e ⚙ (il nome completo resta nell'etichetta per i lettori di schermo). */
+@media (max-width: 520px) {
+  .ll-header__nav .ll-btn-testo { display: none; }
+  .ll-btn-sessioni { display: inline-block; }
+  .ll-btn-sessioni::first-letter { text-transform: uppercase; }
+  .ll-header__nav { gap: .4rem; }
+}

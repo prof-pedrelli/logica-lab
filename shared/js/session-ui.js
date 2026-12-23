@@ -527,8 +527,8 @@ LogicaLab.sessionUI = (function () {
   }
 
   /* ---------- Tutte le sessioni di questo dispositivo ----------
-     Una sola finestra per la Home (pulsante accanto al titolo) e per le app (pulsante in fondo alla fascia a sinistra).
-     In ogni riga prima i nomi (uno studente o la coppia), poi titolo, prove, stato e obiettivo; «Passa a questa» / «Riprendi»,
+     Una sola finestra per la Home e per le app, aperta dal pulsante in testata.
+     In ogni riquadro prima i nomi (uno studente o la coppia), poi titolo, prove, stato e obiettivo; «Passa a questa» / «Riprendi»,
      «Resoconto» (anche per le sessioni concluse), «Cancella ora» e i Traguardi; in cima «Nuova sessione».
      opts.home: siamo nella Home, quindi «Riprendi» / «Continua» aprono anche l'ultima app usata. */
   function appPath(id) {
@@ -539,13 +539,14 @@ LogicaLab.sessionUI = (function () {
     const home = !!(opts && opts.home);
     const corrente = S().summary();
     const tx = T(corrente && corrente.pair).tutte;
-    const wrap = el('div', 'stack');
-    const top = el('div', 'row');
-    const list = el('ul', 'ses-list ses-others');
+    const wrap = el('div', 'tutte');
+    const top = el('div', 'tutte__testa');
+    const list = el('ul', 'tutte__elenco');
     let dlg;
     top.appendChild(btn(tx.nuova, 'btn btn--primary', () => { dlg.close(); startDialog(); }));
     const scambio = el('p', 'ses-note');
-    wrap.append(top, scambio, list, el('p', 'ses-note', inAttivita() ? tx.notaLezione : tx.nota));
+    top.appendChild(scambio);
+    wrap.append(top, list, el('p', 'ses-note tutte__nota', inAttivita() ? tx.notaLezione : tx.nota));
 
     let sig = null;
     function fill() {
@@ -557,26 +558,32 @@ LogicaLab.sessionUI = (function () {
       scambio.textContent = incorso && tutte.some(x => !x.inQuestaScheda && x.status !== 'conclusa') ? tx.scambio(LogicaLab.sessionText.titleLabel(incorso) || etichetta(incorso)) : '';
       scambio.hidden = !scambio.textContent;
       list.textContent = '';
-      if (!tutte.length) list.appendChild(el('li', '', tx.nessuna));
+      if (!tutte.length) list.appendChild(el('li', 'tutte__vuota', tx.nessuna));
       tutte.forEach(function (x) {
-        const li = el('li');
-        li.appendChild(el('div', 'ses-others__chi', (x.name || '').trim() || 'Senza nome'));
+        const qui = x.inQuestaScheda && x.status === 'attiva';
+        const li = el('li', 'tutte__voce' + (qui ? ' tutte__voce--qui' : ''));
+        const testa = el('div', 'tutte__riga');
+        const stato = x.status === 'conclusa' ? 'Conclusa' : (x.status === 'in pausa' ? 'In pausa' : (x.inQuestaScheda ? 'In corso' : 'Aperta in un\'altra scheda'));
+        testa.append(el('h3', 'tutte__chi', (x.name || '').trim() || 'Senza nome'), el('span', 'tag', stato));
+        li.appendChild(testa);
         const titolo = LogicaLab.sessionText.titleLabel(x);
-        if (titolo) li.appendChild(el('div', '', titolo));
-        let stato;
-        if (x.status === 'conclusa') stato = inAttivita() ? 'conclusa' : 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
-        else if (x.status === 'in pausa') stato = (x.pausedAt ? tx.pausaDalle(S().clockText(x.pausedAt)) : 'in pausa') + (inAttivita() ? '' : ' · si cancella alle ' + S().clockText(x.expiresAt));
-        else stato = x.inQuestaScheda ? 'in corso' : 'aperta in un\'altra scheda';
+        if (titolo) li.appendChild(el('p', 'tutte__titolo', titolo));
         const g = S().goalStatus(x);
-        let t = plural(x.total, 'prova', 'prove') + ' · ' + stato;
-        if (g.text) t += ' · obiettivo: ' + g.text + (g.reached ? ' (raggiunto)' : '');
-        li.appendChild(el('div', 'ses-note', t));
+        let conti = plural(x.total, 'prova', 'prove');
+        if (g.text) conti += ' · obiettivo: ' + g.text + (g.reached ? ' (raggiunto)' : '');
+        li.appendChild(el('p', 'ses-note', conti));
+        let quando = '';
+        if (!inAttivita()) {
+          if (x.status === 'conclusa') quando = 'Resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
+          else if (x.status === 'in pausa') quando = (x.pausedAt ? tx.pausaDalle(S().clockText(x.pausedAt)) + ' · ' : '') + 'si cancella alle ' + S().clockText(x.expiresAt);
+        } else if (x.status === 'in pausa' && x.pausedAt) quando = tx.pausaDalle(S().clockText(x.pausedAt));
+        if (quando) li.appendChild(el('p', 'ses-note', quando.charAt(0).toUpperCase() + quando.slice(1)));
         const tr = S().traguardi(x.id);
         if (tr.length) li.appendChild(bottoniTraguardi(x.id, tr, 'btn btn--ghost'));
-        const r = el('div', 'row ses-others__row');
+        const r = el('div', 'tutte__azioni');
         if (x.status !== 'conclusa' && (home || !x.inQuestaScheda)) {
           const testo = x.status === 'in pausa' ? 'Riprendi' : (x.inQuestaScheda ? 'Continua' : 'Passa a questa');
-          r.appendChild(btn(testo, 'btn', () => {
+          r.appendChild(btn(testo, 'btn btn--outline', () => {
             const dove = home ? appPath(x.lastApp) : '';
             dlg.close();
             S().switchTo(x.id);
@@ -585,7 +592,7 @@ LogicaLab.sessionUI = (function () {
           }));
         }
         r.appendChild(btn('Resoconto', 'btn', () => LogicaLab.certificate.open({ id: x.id })));
-        if (!inAttivita()) r.appendChild(btn('Cancella ora', 'btn btn--ghost', () => {
+        if (!inAttivita()) r.appendChild(btn('Cancella ora', 'btn btn--ghost tutte__cancella', () => {
           if (window.confirm('Cancellare questa sessione? Il resoconto non si potrà più avere.')) S().remove(x.id);
         }));
         li.appendChild(r);
@@ -639,23 +646,29 @@ LogicaLab.sessionUI = (function () {
     render();
   }
 
-  /* ---------- Il pulsante nella Home ----------
-     Accanto al titolo, sempre presente; tra parentesi quante sessioni ci sono sul dispositivo. */
-  function mountHomeButton(root) {
-    const b = btn('', 'btn', () => openAll({ home: true }));
+  /* ---------- Il pulsante «Tutte le sessioni» in testata ----------
+     Lo mette header.js in tutte le pagine che hanno le sessioni; tra parentesi quante ce ne sono sul dispositivo.
+     Su telefono resta «Sessioni (n)». */
+  function headerButton(opts) {
+    const b = btn('', 'btn ll-settings-btn', () => openAll(opts));
     b.setAttribute('aria-haspopup', 'dialog');
+    const inizio = el('span', 'll-btn-testo', 'Tutte le ');
+    const resto = el('span', 'll-btn-sessioni');
+    b.append(inizio, resto);
     function render() {
-      const testo = T(false).tessera.tutte(S().list().length);
-      if (b.textContent !== testo) b.textContent = testo;
+      const n = S().list().length;
+      const testo = T(false).tessera.tutte(n);
+      resto.textContent = testo.replace('Tutte le ', '');
+      b.setAttribute('aria-label', testo);
     }
-    root.appendChild(b);
     document.addEventListener('logicalab:session', render);
     setInterval(render, 30000);
     render();
+    return b;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBanner);
   else initBanner();
 
-  return { mountPanel, mountHomeButton, renderLine, startDialog, whoBlock, concludeDialog, pauseSession, openAll };
+  return { mountPanel, headerButton, renderLine, startDialog, whoBlock, concludeDialog, pauseSession, openAll };
 })();

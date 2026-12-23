@@ -20,7 +20,7 @@
       (current ? '<span class="ll-header__app">' + current.title + '</span>' : '') +
       '<nav class="ll-header__nav">' +
         (current ? '<a href="' + root + 'index.html">Tutte le app</a>' : '') +
-        '<button type="button" class="btn ll-settings-btn" id="ll-open-settings" aria-haspopup="dialog">⚙ Impostazioni</button>' +
+        '<button type="button" class="btn ll-settings-btn" id="ll-open-settings" aria-haspopup="dialog" aria-label="Impostazioni"><span aria-hidden="true">⚙</span> <span class="ll-btn-testo">Impostazioni</span></button>' +
       '</nav>' +
     '</div>';
   body.insertBefore(header, body.firstChild);
@@ -54,11 +54,18 @@
     const pers = document.createElement('button');
     pers.type = 'button';
     pers.className = 'btn ll-settings-btn';
-    pers.textContent = '🎨 Personalizza';
+    pers.innerHTML = '<span aria-hidden="true">🎨</span> <span class="ll-btn-testo">Personalizza</span>';
+    pers.setAttribute('aria-label', 'Personalizza');
     pers.setAttribute('aria-haspopup', 'dialog');
     pers.addEventListener('click', function () { LogicaLab.personalizza.open(); });
     const barra = header.querySelector('.ll-header__nav');
     barra.insertBefore(pers, barra.querySelector('#ll-open-settings'));
+  }
+
+  if (window.LogicaLab && LogicaLab.sessionUI && LogicaLab.sessionUI.headerButton) {
+    const barra = header.querySelector('.ll-header__nav');
+    const primo = barra.querySelector('button');          // davanti agli altri pulsanti
+    barra.insertBefore(LogicaLab.sessionUI.headerButton({ home: !appId }), primo);
   }
 
   header.querySelector('#ll-open-settings').addEventListener('click', function () {
