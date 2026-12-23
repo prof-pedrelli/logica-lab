@@ -58,6 +58,7 @@
   let recorded = false;       // progressi già registrati per questo schema
   let hintStep = 0, hintFor = null;
   let helped = false;         // in questo schema è stato usato «Aiuto» o la soluzione (per il livello suggerito)
+  let tally = LogicaLab.progress.newTally('');   // conto della prova in corso (vedi progress.js)
   let elapsed = 0;            // secondi passati su questo schema
   let sessionDone = 0;        // schemi conclusi in questa visita
   let ladder = {};            // passo raggiunto in ogni livello (0 = primo)
@@ -111,9 +112,10 @@
 
   /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
   function saveState() {
+    if (history.length) tally.moved = true;
     LogicaLab.progress.saveGame(APP_ID, {
       level: levelEl.value, puzzle: puzzle, marks: [...marks], history: history,
-      finished: finished, recorded: recorded, helped: helped, hintStep: hintStep, hintFor: hintFor,
+      finished: finished, recorded: recorded, helped: helped, tally: tally, hintStep: hintStep, hintFor: hintFor,
       elapsed: elapsed, ladder: ladder, fix: fix
     });
   }
@@ -219,6 +221,15 @@
 
   /* ---------- Conclusione di uno schema ---------- */
 
+  /* Una risposta da rivedere. */
+  function wrongAnswer() { tally.errors++; saveState(); }
+
+  /* Una prova cambiata senza concluderla, dopo averci lavorato, resta segnata come «lasciata». */
+  function leaveProof() {
+    if (recorded || !LogicaLab.progress.touched(tally)) return;
+    LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
+  }
+
   /* Restituisce true se è il tuo nuovo tempo migliore. */
   function finish(solved) {
     finished = true;
@@ -228,7 +239,8 @@
       const r = LogicaLab.progress.record(APP_ID, solved, elapsed, bucketOf());
       newBest = r.newBest;
       sessionDone++;
-      LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(puzzle.level).name, solved: solved, helped: helped });
+      LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(puzzle.level).name, solved: solved, helped: helped,
+        hints: tally.hints, errors: tally.errors, solution: tally.solution });
     }
     fixPane.hidden = true;
     paintAll();
@@ -337,6 +349,8 @@
     history = [];
     finished = false; fix = null;
     fixPane.hidden = true;
+    leaveProof();                    // prima di azzerare: la prova di prima era a metà?
+    tally = LogicaLab.progress.newTally(lvl.name);
     recorded = false; helped = false;
     hintStep = 0; hintFor = null;
     elapsed = 0;
@@ -359,6 +373,8 @@
     history = s.history || [];
     finished = !!s.finished;
     recorded = !!s.recorded; helped = !!s.helped;
+    tally = LogicaLab.progress.newTally(levelOf(s.level).name, s.tally);
+    if (s.history && s.history.length) tally.moved = true;
     hintStep = s.hintStep || 0;
     hintFor = s.hintFor || null;
     elapsed = s.elapsed || 0;
@@ -382,6 +398,7 @@
     const ck = Sudoku.check(puzzle, [...marks]);
     if (ck.valid) {
       if (marks.size === 0) { setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Zero errori».'); return; }
+      wrongAnswer();
       setFeedback('hint', 'Non ancora: in questo schema tutto è al suo posto. Proviamo a ricontrollare con calma, riga per riga.');
       return;
     }
@@ -394,10 +411,12 @@
       const nb = finish(true);
       setFeedback('ok', solvedMessage(nb, false));
     } else if (ck.extra.length === 0) {
+      wrongAnswer();
       setFeedback('hint', ck.partial.length
         ? 'Una delle celle che hai segnato fa parte di due numeri scambiati: manca l\'altra. Se vuoi, usa «Fornisci aiuto».'
         : 'Quello che hai segnato va davvero rivisto, ma manca ancora qualcosa. Prova a controllare un\'altra riga, colonna o riquadro: ogni numero deve comparire una volta sola.');
     } else {
+      wrongAnswer();
       setFeedback('hint', 'Qualche cella che hai segnato è in realtà al suo posto. Proviamo un altro modo: controlla riga per riga, poi colonna per colonna. Se vuoi, usa «Fornisci aiuto».');
     }
   }
@@ -409,6 +428,7 @@
       setFeedback('ok', '<strong>Esatto!</strong> Questo schema è corretto: in ogni riga, colonna e riquadro i numeri da 1 a ' + GEO.n + ' compaiono una volta sola.' +
                         recordNote(nb) + advanceLadder() + pauseNote());
     } else {
+      wrongAnswer();
       setFeedback('hint', 'Non ancora: in questo schema c\'è almeno un errore. Riprova a controllare con calma, oppure chiedi un aiuto.');
     }
   }
@@ -472,6 +492,7 @@
       hintStep = 0; hintFor = null;
       setFeedback('info', '<strong>Giusto!</strong> In ' + where + ' va il ' + d + '. Passiamo alla prossima cella.');
     } else {
+      wrongAnswer();
       fix.tried[k] = (fix.tried[k] || []).concat([d]);
       setFeedback('hint', 'Il ' + d + ' non va in ' + where + '. Guarda quali numeri mancano nella riga, nella colonna e nel riquadro, poi riprova: puoi farlo quante volte vuoi.');
     }
@@ -494,6 +515,7 @@
     const k = fix.active;
     if (!k) return;
     helped = true;
+    tally.hints++;
     if (hintFor !== k) { hintFor = k; hintStep = 0; }
     hintStep = Math.min(hintStep + 1, 3);
     const idx = Sudoku.indexOfKey(k);
@@ -518,6 +540,7 @@
     if (finished) return;
     if (fix) { giveFixHint(); return; }
     helped = true;
+    tally.hints++;
     const probe = Sudoku.hint(puzzle, [...marks], 1);
     if (probe.id !== hintFor) { hintFor = probe.id; hintStep = 0; }
     hintStep = Math.min(hintStep + 1, 3);
@@ -555,6 +578,7 @@
     if (finished) return;
     LogicaLab.actions.solution(true);      // cornice «Soluzione» (shared/js/actions-zone.js)
     helped = true;
+    tally.solution = true;
     finish(false);
     clearHinted();
     if (result.valid) {

@@ -50,6 +50,7 @@
   let recorded = false;         // progressi già registrati per questo schema
   let hintStep = 0;
   let helped = false;           // in questo schema è stato usato «Aiuto» o la soluzione (per il livello suggerito)
+  let tally = LogicaLab.progress.newTally('');   // conto della prova in corso (vedi progress.js)
   let elapsed = 0;              // secondi passati su questo schema
   let sessionDone = 0;          // schemi conclusi in questa visita
   let mode = 'star';            // cosa mette il tocco: 'star' | 'mark'
@@ -100,9 +101,10 @@
 
   /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
   function saveState() {
+    if (history.length) tally.moved = true;
     LogicaLab.progress.saveGame(APP_ID, {
       level: levelEl.value, puzzle: puzzle, marks: marks, history: history.slice(-200),
-      finished: finished, recorded: recorded, helped: helped, hintStep: hintStep, elapsed: elapsed
+      finished: finished, recorded: recorded, helped: helped, tally: tally, hintStep: hintStep, elapsed: elapsed
     });
   }
 
@@ -259,6 +261,15 @@
 
   /* ---------- Conclusione di uno schema ---------- */
 
+  /* Una risposta da rivedere. */
+  function wrongAnswer() { tally.errors++; saveState(); }
+
+  /* Una prova cambiata senza concluderla, dopo averci lavorato, resta segnata come «lasciata». */
+  function leaveProof() {
+    if (recorded || !LogicaLab.progress.touched(tally)) return;
+    LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
+  }
+
   /* Restituisce true se è il tuo nuovo tempo migliore. */
   function finish(solved) {
     finished = true;
@@ -268,7 +279,8 @@
       const r = LogicaLab.progress.record(APP_ID, solved, elapsed, levelEl.value);
       newBest = r.newBest;
       sessionDone++;
-      LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(levelEl.value).name, solved: solved, helped: helped });
+      LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(levelEl.value).name, solved: solved, helped: helped,
+        hints: tally.hints, errors: tally.errors, solution: tally.solution });
     }
     updateProgress();
     updateTimer();
@@ -367,6 +379,8 @@
     marks = new Array(n * n).fill(0);
     history = [];
     finished = false;
+    leaveProof();                    // prima di azzerare: la prova di prima era a metà?
+    tally = LogicaLab.progress.newTally(level.name);
     recorded = false; helped = false;
     resetView();
     elapsed = 0;
@@ -391,6 +405,8 @@
     history = s.history || [];
     finished = !!s.finished;
     recorded = !!s.recorded; helped = !!s.helped;
+    tally = LogicaLab.progress.newTally(levelOf(s.level).name, s.tally);
+    if (s.history && s.history.length) tally.moved = true;
     hintStep = s.hintStep || 0;
     elapsed = s.elapsed || 0;
     resetView();
@@ -404,6 +420,7 @@
     const res = StarBattle.check(puzzle, playerStars());
     resetView();
     if (res.status === 'solved') { complete(); return; }
+    if (res.status === 'conflict' || res.status === 'deadend') wrongAnswer();   // «ok» = fin qui va bene, solo incompleto
     if (res.status === 'conflict') view.wrong = new Set(res.cells);
     if (res.status === 'deadend') view.unit = new Set(res.cells);
     render();
@@ -416,6 +433,7 @@
   function giveHint() {
     if (finished || revealing) return;
     helped = true;
+    tally.hints++;
     hintStep = Math.min(hintStep + 1, 3);
     const h = StarBattle.hint(puzzle, playerStars(), hintStep);
     view = emptyView();
@@ -454,6 +472,7 @@
     if (finished) return;
     LogicaLab.actions.solution(true);      // cornice «Soluzione» (shared/js/actions-zone.js)
     helped = true;
+    tally.solution = true;
     finish(false);
     marks = new Array(puzzle.n * puzzle.n).fill(0);
     puzzle.missing.forEach(i => { marks[i] = 2; });

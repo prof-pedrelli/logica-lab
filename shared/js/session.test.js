@@ -442,5 +442,23 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(A.pause(a) === false, 'A non rimette in pausa ciò che è già in pausa');
 }
 
+/* 14. Conti della prova (aiuti, risposte da rivedere, soluzione) e prove lasciate */
+{
+  const S = scheda(new Store()), ctx = scheda.ultimo;
+  const raw = () => JSON.parse(ctx.localStorage.getItem('logicalab.sessions.v2')).sessions[0];
+  const e = { app: 'hashi', appTitle: 'Hashi', level: 'Sfida', hints: 2, errors: 1 };
+  ok(S.leave(e) === false && S.list().length === 0, 'una prova lasciata non fa partire una sessione');
+  S.record(Object.assign({ solved: false, helped: true, solution: true }, e));
+  ok(raw().entries[0].hints === 2 && raw().entries[0].errors === 1 && raw().entries[0].solution === true, 'la prova ricorda aiuti, errori e soluzione');
+  rec(S, 'hashi', true);
+  ok(!('hints' in raw().entries[1]) && !('errors' in raw().entries[1]) && !('solution' in raw().entries[1]), 'chi non passa i conti non li riceve a zero');
+  clock.now += MIN;
+  ok(S.leave(e) === true, 'prova lasciata registrata');
+  const l = raw().left;
+  ok(l.length === 1 && l[0].hints === 2 && l[0].errors === 1 && l[0].at === clock.now && l[0].level === 'Sfida', 'con i suoi conti');
+  const r = S.summary();
+  ok(r.total === 2 && r.path.length === 2 && r.lastActive === clock.now, 'non entra nei conteggi né nel percorso');
+}
+
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);

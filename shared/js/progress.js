@@ -22,6 +22,14 @@ LogicaLab.progress = (function () {
   }
 
   return {
+    /* Il conto della prova in corso (aiuti, risposte da rivedere, «Mostra la soluzione»): finisce nella sessione.
+       level = nome del grado con cui lo schema è nato; saved = il conto salvato con la partita. */
+    newTally(level, saved) {
+      return Object.assign({ level: level, hints: 0, errors: 0, solution: false, moved: false }, saved || {});
+    },
+    /* Vero se sulla prova si è fatto qualcosa: serve per contare quelle lasciate con «Cambia schema». */
+    touched(t) { return !!(t.moved || t.hints || t.errors); },
+
     get(appId) {
       const all = readAll();
       return all[appId] || { tried: 0, solved: 0, best: {} };

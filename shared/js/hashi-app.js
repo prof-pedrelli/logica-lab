@@ -64,6 +64,7 @@ LogicaLab.hashiApp = (function () {
     let recorded = false;       // progressi già registrati per questo schema
     let hintStep = 0, hintFor = null;
     let helped = false;         // in questo schema è stato usato «Aiuto» o la soluzione (per il livello suggerito)
+    let tally = LogicaLab.progress.newTally('');   // conto della prova in corso (vedi progress.js)
     let elapsed = 0;            // secondi passati su questo schema
     let sessionDone = 0;        // schemi conclusi in questa visita
     let ladder = {};            // passo raggiunto in ogni livello (0 = primo)
@@ -122,9 +123,10 @@ LogicaLab.hashiApp = (function () {
 
     /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
     function saveState() {
+      if (history.length) tally.moved = true;
       LogicaLab.progress.saveGame(APP_ID, {
         level: levelEl.value, puzzle: puzzle, marks: [...marks], history: history,
-        finished: finished, recorded: recorded, helped: helped, hintStep: hintStep, hintFor: hintFor,
+        finished: finished, recorded: recorded, helped: helped, tally: tally, hintStep: hintStep, hintFor: hintFor,
         elapsed: elapsed, ladder: ladder
       });
     }
@@ -330,6 +332,15 @@ LogicaLab.hashiApp = (function () {
 
     /* ---------- Conclusione di uno schema ---------- */
 
+    /* Una risposta da rivedere. */
+    function wrongAnswer() { tally.errors++; saveState(); }
+
+    /* Una prova cambiata senza concluderla, dopo averci lavorato, resta segnata come «lasciata». */
+    function leaveProof() {
+      if (recorded || !LogicaLab.progress.touched(tally)) return;
+      LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
+    }
+
     /* Restituisce true se è il tuo nuovo tempo migliore. */
     function finish(solved) {
       finished = true;
@@ -339,7 +350,8 @@ LogicaLab.hashiApp = (function () {
         const r = LogicaLab.progress.record(APP_ID, solved, elapsed, bucketOf());
         newBest = r.newBest;
         sessionDone++;
-        LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(puzzle.level).name, solved: solved, helped: helped });
+        LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(puzzle.level).name, solved: solved, helped: helped,
+        hints: tally.hints, errors: tally.errors, solution: tally.solution });
       }
       updateProgress();
       updateTimer();
@@ -436,6 +448,8 @@ LogicaLab.hashiApp = (function () {
       marks = new Set();
       history = [];
       finished = false;
+      leaveProof();                    // prima di azzerare: la prova di prima era a metà?
+      tally = LogicaLab.progress.newTally(lvl.name);
       recorded = false; helped = false;
       hintStep = 0; hintFor = null;
       elapsed = 0;
@@ -459,6 +473,8 @@ LogicaLab.hashiApp = (function () {
       history = s.history || [];
       finished = !!s.finished;
       recorded = !!s.recorded; helped = !!s.helped;
+      tally = LogicaLab.progress.newTally(levelOf(s.level).name, s.tally);
+      if (s.history && s.history.length) tally.moved = true;
       hintStep = s.hintStep || 0;
       hintFor = s.hintFor || null;
       elapsed = s.elapsed || 0;
@@ -475,6 +491,7 @@ LogicaLab.hashiApp = (function () {
       const ck = Hashi.check(puzzle, [...marks]);
       if (ck.valid) {
         if (marks.size === 0) { setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Zero errori».'); return; }
+        wrongAnswer();
         setFeedback('hint', 'Non ancora: in questo schema tutto rispetta le regole. Proviamo a ricontrollare con calma, isola per isola.');
         return;
       }
@@ -489,8 +506,10 @@ LogicaLab.hashiApp = (function () {
         saveState();
         setFeedback('ok', '<strong>Ottimo lavoro!</strong> Hai trovato tutti gli errori.' + reasonsHtml() + recordNote(nb) + next + pauseNote());
       } else if (ck.extra.length === 0) {
+        wrongAnswer();
         setFeedback('hint', 'Quello che hai segnato va davvero rivisto, ma manca ancora qualcosa. Prova a controllare un\'altra regola: numeri, ponti dritti, incroci, ' + (MAXM === 1 ? 'ponti doppi' : 'ponti tripli') + ', collegamenti.');
       } else {
+        wrongAnswer();
         setFeedback('hint', 'Qualcosa di ciò che hai segnato rispetta in realtà le regole. Proviamo un altro modo: controlla isola per isola, contando i ponti. Se vuoi, usa «Fornisci aiuto».');
       }
     }
@@ -504,6 +523,7 @@ LogicaLab.hashiApp = (function () {
         setFeedback('ok', '<strong>Esatto!</strong> Questo schema è corretto: ogni isola ha i suoi ponti, i ponti sono dritti, non si incrociano, ' +
                           'tra due isole ce n\'è al massimo uno e tutte le isole sono collegate.' + recordNote(nb) + next + pauseNote());
       } else {
+        wrongAnswer();
         setFeedback('hint', 'Non ancora: in questo schema c\'è almeno un errore. Riprova a controllare con calma, oppure chiedi un aiuto.');
       }
     }
@@ -513,6 +533,7 @@ LogicaLab.hashiApp = (function () {
     function giveHint() {
       if (finished) return;
       helped = true;
+      tally.hints++;
       const probe = Hashi.hint(puzzle, [...marks], 1);
       if (probe.id !== hintFor) { hintFor = probe.id; hintStep = 0; }
       hintStep = Math.min(hintStep + 1, 3);
@@ -551,6 +572,7 @@ LogicaLab.hashiApp = (function () {
       if (finished) return;
       LogicaLab.actions.solution(true);      // cornice «Soluzione» (shared/js/actions-zone.js)
       helped = true;
+      tally.solution = true;
       finish(false);
       clearHinted();
       saveState();

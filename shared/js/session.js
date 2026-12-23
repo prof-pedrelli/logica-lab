@@ -232,7 +232,29 @@ LogicaLab.session = (function () {
     return !!sug && lv.fascia(fascia).ordine > lv.fascia(sug).ordine;
   }
 
-  /* Registra uno schema concluso. e = { app, appTitle, level, solved, helped? } */
+  /* I conti di una prova, solo se la suite li passa (così «mancano» resta diverso da «zero»). */
+  function conti(e) {
+    const c = {};
+    if (e.hints !== undefined) c.hints = Number(e.hints) || 0;
+    if (e.errors !== undefined) c.errors = Number(e.errors) || 0;
+    if (e.solution !== undefined) c.solution = !!e.solution;
+    return c;
+  }
+
+  /* Registra una prova lasciata a metà (cambiata senza concluderla). Sta in un elenco a parte, `left`:
+     non entra in conteggi, tessere, obiettivi e Traguardi. Non fa partire una sessione. e = { app, appTitle, level, hints?, errors? } */
+  function leave(e) {
+    const s = current();
+    if (!s) return false;
+    update(s.id, function (x) {
+      (x.left = x.left || []).push(Object.assign(
+        { app: e.app, appTitle: e.appTitle, level: e.level, fascia: fasciaOf(e.app, e.level), at: Date.now() }, conti(e)));
+      x.lastActive = Date.now();
+    });
+    return true;
+  }
+
+  /* Registra uno schema concluso. e = { app, appTitle, level, solved, helped?, hints?, errors?, solution? } */
   function record(e) {
     const s = ensure();
     update(s.id, function (x, db) {
@@ -241,6 +263,7 @@ LogicaLab.session = (function () {
         app: e.app, appTitle: e.appTitle, level: e.level, solved: !!e.solved, at: Date.now(),
         fascia: fascia, helped: !!e.helped, forced: isForced(x.entries, e.app, fascia)
       });
+      Object.assign(x.entries[x.entries.length - 1], conti(e));
       segnaPortata(x);
       x.lastActive = Date.now();
       db.last = x.id;
@@ -581,7 +604,7 @@ LogicaLab.session = (function () {
     return { fascia: fascia, suggerita: fasciaSuggerita(entries, appId), forzato: isForced(entries, appId, fascia) };
   }
 
-  return { colori: COLORI, maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, getName, setName, getWho, setWho, end, summary, approxText, clockText, mountPanel,
+  return { colori: COLORI, maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, leave, getName, setName, getWho, setWho, end, summary, approxText, clockText, mountPanel,
            start, pause, switchTo, conclude, remove, markCertDownloaded, list,
            setDetails, rename, markGoalSeen, goalStatus, peekTitle };
 })();

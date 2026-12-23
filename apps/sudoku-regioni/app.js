@@ -57,6 +57,7 @@
   let recorded = false;       // progressi già registrati per questo schema
   let hintStep = 0, hintFor = null;
   let helped = false;         // in questo schema è stato usato «Aiuto» o la soluzione (per il livello suggerito)
+  let tally = LogicaLab.progress.newTally('');   // conto della prova in corso (vedi progress.js)
   let elapsed = 0;            // secondi passati su questo schema
   let sessionDone = 0;        // schemi conclusi in questa visita
   let ladder = {};            // passo raggiunto in ogni livello (0 = primo)
@@ -114,9 +115,10 @@
 
   /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
   function saveState() {
+    if (history.length) tally.moved = true;
     LogicaLab.progress.saveGame(APP_ID, {
       level: levelEl.value, puzzle: puzzle, slots: slots, history: history,
-      finished: finished, recorded: recorded, helped: helped, hintStep: hintStep, hintFor: hintFor,
+      finished: finished, recorded: recorded, helped: helped, tally: tally, hintStep: hintStep, hintFor: hintFor,
       elapsed: elapsed, ladder: ladder
     });
   }
@@ -474,6 +476,15 @@
 
   /* ---------- Conclusione di uno schema ---------- */
 
+  /* Una risposta da rivedere. */
+  function wrongAnswer() { tally.errors++; saveState(); }
+
+  /* Una prova cambiata senza concluderla, dopo averci lavorato, resta segnata come «lasciata». */
+  function leaveProof() {
+    if (recorded || !LogicaLab.progress.touched(tally)) return;
+    LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
+  }
+
   /* Restituisce true se è il tuo nuovo tempo migliore. */
   function finish(solved) {
     finished = true;
@@ -483,7 +494,8 @@
       const r = LogicaLab.progress.record(APP_ID, solved, elapsed, bucketOf());
       newBest = r.newBest;
       sessionDone++;
-      LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(puzzle.level).name, solved: solved, helped: helped });
+      LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(puzzle.level).name, solved: solved, helped: helped,
+        hints: tally.hints, errors: tally.errors, solution: tally.solution });
     }
     selected = null; hinted = null;
     paint();
@@ -521,6 +533,7 @@
     }
     const left = ev.total - ev.placed;
     const why = Regioni.explain(puzzle, ev);
+    if (ev.complete || why.length) wrongAnswer();   // pezzi mancanti senza contrasti non è un errore
     if (!ev.complete && !why.length) {
       setFeedback('hint', 'Finora i pezzi che hai messo vanno d\'accordo tra loro, ma ' +
         (left === 1 ? 'manca ancora 1 pezzo' : 'mancano ancora ' + left + ' pezzi') + '. Quando li hai messi tutti, controlla di nuovo.');
@@ -543,6 +556,7 @@
   function giveHint() {
     if (finished || revealing) return;
     helped = true;
+    tally.hints++;
     const probe = Regioni.hint(puzzle, slots, 1);
     if (probe.id !== hintFor) { hintFor = probe.id; hintStep = 0; }
     hintStep = Math.min(hintStep + 1, 3);
@@ -582,6 +596,7 @@
     if (finished) return;
     LogicaLab.actions.solution(true);      // cornice «Soluzione» (shared/js/actions-zone.js)
     helped = true;
+    tally.solution = true;
     slots = {};
     empties().forEach(s => { slots[s] = s; });
     wrongCells = [];
@@ -636,6 +651,8 @@
     puzzle = p;
     applyNames();
     slots = {}; history = []; selected = null; wrongCells = []; hinted = null;
+    leaveProof();                    // prima di azzerare: la prova di prima era a metà?
+    tally = LogicaLab.progress.newTally(lvl.name);
     finished = false; recorded = false; helped = false;
     hintStep = 0; hintFor = null;
     elapsed = 0;
@@ -660,6 +677,8 @@
     selected = null; wrongCells = []; hinted = null;
     finished = !!s.finished;
     recorded = !!s.recorded; helped = !!s.helped;
+    tally = LogicaLab.progress.newTally(levelOf(s.level).name, s.tally);
+    if (s.history && s.history.length) tally.moved = true;
     hintStep = s.hintStep || 0;
     hintFor = s.hintFor || null;
     elapsed = s.elapsed || 0;
