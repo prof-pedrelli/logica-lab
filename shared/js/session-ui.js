@@ -15,6 +15,8 @@ LogicaLab.sessionUI = (function () {
   function suono(motivo) { if (LogicaLab.sessionSound) LogicaLab.sessionSound.play(motivo); }
 
   function S() { return LogicaLab.session; }
+  /* Modalità lezione: le sessioni si cancellano con l'attività, non ognuna alla sua ora. */
+  function inAttivita() { return !!(LogicaLab.activity && LogicaLab.activity.currentId()); }
   function el(tag, cls, text) {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -513,12 +515,12 @@ LogicaLab.sessionUI = (function () {
         const r2 = el('div', 'row');
         const vedi = btn(tx.vedi, 'btn', () => { dlg.close(); LogicaLab.certificate.open({ id: id }); });
         r2.append(vedi, btn(tx.chiudi, 'btn btn--primary', () => dlg.close()));
-        wrap.append(el('p', '', tx.fatto(ora)), r2);
+        wrap.append(el('p', '', inAttivita() ? tx.fattoLezione : tx.fatto(ora)), r2);
         vedi.focus();
       }),
       btn(tx.no, 'btn', () => dlg.close())
     );
-    wrap.append(el('p', '', tx.domanda(S().clockText(Date.now() + 4 * 60 * 60 * 1000))), row);
+    wrap.append(el('p', '', inAttivita() ? tx.domandaLezione : tx.domanda(S().clockText(Date.now() + 4 * 60 * 60 * 1000))), row);
     dlg = LogicaLab.ui.dialog(tx.titolo, wrap, {
       onClose: () => { if (fatto) { const b = document.querySelector('.tiles__start'); if (b) b.focus(); } }
     });
@@ -535,7 +537,7 @@ LogicaLab.sessionUI = (function () {
     let dlg;
     top.appendChild(btn(tx.nuova, 'btn btn--primary', () => { dlg.close(); startDialog(); }));
     const scambio = el('p', 'ses-note');
-    wrap.append(top, scambio, list, el('p', 'ses-note', tx.nota));
+    wrap.append(top, scambio, list, el('p', 'ses-note', inAttivita() ? tx.notaLezione : tx.nota));
 
     function fill() {
       const altre = S().list().filter(x => !x.inQuestaScheda);
@@ -548,8 +550,8 @@ LogicaLab.sessionUI = (function () {
         const li = el('li');
         li.appendChild(el('div', '', etichetta(x)));
         let stato;
-        if (x.status === 'conclusa') stato = 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
-        else if (x.status === 'in pausa') stato = (x.pausedAt ? tx.pausaDalle(S().clockText(x.pausedAt)) : 'in pausa') + ' · si cancella alle ' + S().clockText(x.expiresAt);
+        if (x.status === 'conclusa') stato = inAttivita() ? 'conclusa' : 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
+        else if (x.status === 'in pausa') stato = (x.pausedAt ? tx.pausaDalle(S().clockText(x.pausedAt)) : 'in pausa') + (inAttivita() ? '' : ' · si cancella alle ' + S().clockText(x.expiresAt));
         else stato = 'aperta in un\'altra scheda';
         li.appendChild(el('div', 'ses-note', plural(x.total, 'prova', 'prove') + ' · ' + stato));
         const r = el('div', 'row ses-others__row');
@@ -557,7 +559,7 @@ LogicaLab.sessionUI = (function () {
           r.appendChild(btn(x.status === 'attiva' ? 'Passa a questa' : 'Riprendi', 'btn', () => { dlg.close(); S().switchTo(x.id); suono('ripresa'); }));
         }
         r.appendChild(btn('Resoconto', 'btn', () => LogicaLab.certificate.open({ id: x.id })));
-        r.appendChild(btn('Cancella ora', 'btn btn--ghost', () => {
+        if (!inAttivita()) r.appendChild(btn('Cancella ora', 'btn btn--ghost', () => {
           if (window.confirm('Cancellare questa sessione? Il resoconto non si potrà più avere.')) S().remove(x.id);
         }));
         li.appendChild(r);
@@ -622,7 +624,7 @@ LogicaLab.sessionUI = (function () {
     h.id = 'home-ses-h';
     head.append(h, btn('Inizia una sessione', 'btn', () => startDialog()));
     const list = el('ul', 'ses-list ses-others');
-    const note = el('p', 'ses-note', 'Le sessioni si cancellano da sole 4 ore dopo l\'ultima attività. Se più persone usano questo computer, scarica il resoconto e concludi la sessione prima di lasciare il posto.');
+    const note = el('p', 'ses-note', inAttivita() ? LogicaLab.sessionText.t(false).altre.notaLezione : 'Le sessioni si cancellano da sole 4 ore dopo l\'ultima attività. Se più persone usano questo computer, scarica il resoconto e concludi la sessione prima di lasciare il posto.');
     box.append(head, list, note);
     root.insertBefore(box, root.firstChild);
 
@@ -643,8 +645,8 @@ LogicaLab.sessionUI = (function () {
         li.appendChild(el('div', 'home-sessions__name', etichetta(x)));
         const g = S().goalStatus(x);
         let stato;
-        if (x.status === 'conclusa') stato = 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
-        else if (x.status === 'in pausa') stato = 'in pausa · si cancella alle ' + S().clockText(x.expiresAt);
+        if (x.status === 'conclusa') stato = inAttivita() ? 'conclusa' : 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
+        else if (x.status === 'in pausa') stato = inAttivita() ? 'in pausa' : 'in pausa · si cancella alle ' + S().clockText(x.expiresAt);
         else stato = x.inQuestaScheda ? 'in corso' : 'aperta in un\'altra scheda';
         let t = plural(x.total, 'prova', 'prove') + ' · ' + stato;
         if (g.text) t += ' · obiettivo: ' + g.text + (g.reached ? ' (raggiunto)' : '');
@@ -661,7 +663,7 @@ LogicaLab.sessionUI = (function () {
           }));
         }
         r.appendChild(btn('Resoconto', 'btn', () => LogicaLab.certificate.open({ id: x.id })));
-        r.appendChild(btn('Cancella ora', 'btn btn--ghost', () => {
+        if (!inAttivita()) r.appendChild(btn('Cancella ora', 'btn btn--ghost', () => {
           if (window.confirm('Cancellare questa sessione? Il resoconto non si potrà più avere.')) S().remove(x.id);
         }));
         li.appendChild(r);

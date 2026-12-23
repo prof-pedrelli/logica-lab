@@ -37,6 +37,19 @@
     body.insertBefore(skip, body.firstChild);
   }
 
+  /* In modalità lezione: «Concludi attività», in alto e lontano dai pulsanti di gioco (activity-report.js). */
+  const att = window.LogicaLab && LogicaLab.activity && LogicaLab.activity.current();
+  if (att && LogicaLab.activityReport) {
+    const fine = document.createElement('button');
+    fine.type = 'button';
+    fine.className = 'btn btn--outline ll-settings-btn';
+    fine.textContent = 'Concludi attività';
+    fine.setAttribute('aria-haspopup', 'dialog');
+    fine.addEventListener('click', function () { LogicaLab.activityReport.open(att.id); });
+    const nav = header.querySelector('.ll-header__nav');
+    nav.insertBefore(fine, nav.querySelector('#ll-open-settings'));
+  }
+
   header.querySelector('#ll-open-settings').addEventListener('click', function () {
     if (window.LogicaLab && LogicaLab.settings) LogicaLab.settings.open(appId);
   });

@@ -176,7 +176,9 @@ Una nuova app: oltre alla voce in `apps.js`, aggiungi la sua scheda in `version.
 
 **Attività** (suite 1.37.0, `activity.js`, test: `node shared/js/activity.test.js`): `activity.start(codice)` apre l'attività (chiave `logicalab.activity.v1`); poi la pagina va ricaricata. Finché è aperta, le sessioni portano il suo id in `activity` e si vedono solo quelle (anche per il patto della Leggenda), mentre partite a metà e progressi stanno in chiavi a parte (`logicalab.game.v1:ID`, `logicalab.progress.v1:ID`). Le sessioni di un'attività si cancellano insieme, 4 ore dopo l'ultima attività di una qualsiasi. **Riapertura** (scheda nuova, o più di 10 minuti fermi): se la durata è scaduta l'attività si chiude da sola, altrimenti si chiede «Continui l'attività di…?» o «Ne inizio una nuova». Un altro giorno la chiude sempre. Chi sta lavorando non viene interrotto allo scadere della durata. Chiudere non cancella: `remove(id)` cancella subito. Va caricato dopo `ui.js` e `lesson-code.js` e prima di `progress.js`. Il raggruppamento sta nel nucleo (`session.js`), `activity.js` no.
 
-**Ancora da fare:** salvare il resoconto delle attività chiuse (tappa 4) e adattare i testi sull'orario di cancellazione, che dentro un'attività può essere più tardi di quello scritto.
+**Concludi attività** (suite 1.38.0, `activity-report.js`, test: `node shared/js/activity-report.test.js`): con un'attività aperta, nell'intestazione compare «Concludi attività». Tre passi: percorso delle sessioni in ordine di inizio (prove risolte, senza aiuti, gradi, Traguardi; niente punti), resoconto in PNG, conferma e `activity.remove()` seguito dal ricaricamento della pagina. Le attività chiuse e non cancellate compaiono nella Home («Attività chiuse»). Dentro un'attività non c'è «Cancella ora» sulle singole sessioni, così il percorso resta intero. Va caricato dopo `session-ui.js` e `certificate.js`, prima di `header.js`.
+
+**Ancora da fare (tappa 5):** QR e «Copia codice», `docs/formato-resoconto.md`, campo «Codice lezione» nelle Impostazioni.
 
 ## Nucleo comune con le altre suite
 

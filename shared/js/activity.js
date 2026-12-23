@@ -41,6 +41,8 @@ LogicaLab.activity = (function () {
     return s ? { name: s.name.trim(), pair: !!(s.pair && s.names && s.names[0].trim() && s.names[1].trim()) } : { name: '', pair: false };
   }
 
+  function sessionIds(id) { return sessions(id).map(s => s.id); }
+
   function newId() {
     let s = '';
     for (let i = 0; i < 8; i++) s += SEGNI[Math.floor(Math.random() * SEGNI.length)];
@@ -183,5 +185,5 @@ LogicaLab.activity = (function () {
     window.addEventListener('storage', e => { if (e.key === KEY && currentId() !== mia) location.reload(); });
   }
 
-  return { start, restart, close, remove, current, currentId, list, who, seen, onOpen };
+  return { start, restart, close, remove, current, currentId, list, who, sessionIds, seen, onOpen };
 })();
