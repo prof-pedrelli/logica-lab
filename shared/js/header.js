@@ -15,7 +15,7 @@
   header.innerHTML =
     '<div class="ll-header__inner">' +
       '<a class="ll-brand" href="' + root + 'index.html">' +
-        '<span class="ll-brand__logo" aria-hidden="true">◆</span>Logica Lab' +
+        '<img class="ll-brand__logo" src="' + root + 'shared/logo.svg" alt="">Logica Lab' +
       '</a>' +
       (current ? '<span class="ll-header__app">' + current.title + '</span>' : '') +
       '<nav class="ll-header__nav">' +

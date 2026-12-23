@@ -23,7 +23,10 @@ LogicaLab.personalizza = (function () {
     const box = el('div', 'pers-esempio tema-campione');
     box.setAttribute('role', 'img');
     const testa = el('div', 'pers-esempio__testa');
-    testa.append(el('span', 'pers-esempio__logo', '◆'), el('span', '', 'Logica Lab'));
+    const logo = el('img', 'pers-esempio__logo');
+    logo.src = (document.body.dataset.root || './') + 'shared/logo.svg';
+    logo.alt = '';
+    testa.append(logo, el('span', '', 'Logica Lab'));
     const card = el('div', 'pers-esempio__riquadro');
     const griglia = el('div', 'pers-esempio__griglia');
     ['1', '', '', '4', '', '4', '1', '', '', '1', '4', '', '4', '', '', '1'].forEach(x => griglia.appendChild(el('span', '', x)));

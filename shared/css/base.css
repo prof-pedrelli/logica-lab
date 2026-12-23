@@ -132,15 +132,11 @@ body[data-app] .container, body[data-app] .ll-header__inner { max-width: 1560px;
   color: var(--text);
   text-decoration: none;
 }
-.ll-brand__logo {
-  display: inline-grid;
-  place-items: center;
+.ll-brand__logo {          /* immagine shared/logo.svg: colori fissi, non segue i temi */
   width: 1.9rem;
   height: 1.9rem;
-  border-radius: 8px;
-  background: var(--accento);
-  color: var(--su-accento);
-  font-size: 1.1rem;
+  flex: none;
+  border-radius: 18%;     /* come gli angoli del disegno: serve al filo dei temi scuri */
 }
 .ll-header__app { color: var(--text-soft); }
 .ll-header__app::before { content: "›"; margin-right: .6rem; color: var(--text-soft); }
@@ -824,7 +820,8 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 /* La schermata di esempio usa solo le variabili --tema-*: mostra il tema scelto anche con l'alto contrasto acceso. */
 .pers-esempio { flex: 1 1 15rem; max-width: 22rem; background: var(--tema-sfondo); color: var(--tema-testo); border: 1px solid var(--control-line); border-radius: var(--radius); padding: .75rem; }
 .pers-esempio__testa { display: flex; align-items: center; gap: .4rem; font-weight: 700; margin-bottom: .6rem; }
-.pers-esempio__logo { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 6px; background: var(--tema-accento); color: var(--tema-su-accento); }
+.pers-esempio__logo { width: 1.5rem; height: 1.5rem; border-radius: 18%; }
+.tema-campione[data-tema="scuro"] .pers-esempio__logo { box-shadow: 0 0 0 1px var(--tema-bordo); }
 .pers-esempio__riquadro { background: var(--tema-riquadri); border: 1px solid var(--tema-linea); border-radius: var(--radius-sm); padding: .75rem; }
 .pers-esempio__titolo { font-weight: 700; margin: 0 0 .5rem; }
 .pers-esempio__griglia { display: grid; grid-template-columns: repeat(4, 1fr); width: 9rem; margin: 0 auto .75rem; border: 3px solid var(--tema-testo); border-radius: 4px; }

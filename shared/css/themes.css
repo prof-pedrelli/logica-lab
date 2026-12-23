@@ -119,6 +119,9 @@
   color-scheme: dark;
 }
 
+/* ---- Logo: i suoi colori sono fissi; sui fondi scuri un filo di 1 px ne fa vedere il bordo (non sposta nulla) ---- */
+:root[data-tema="scuro"] .ll-brand__logo, :root[data-tema="contrasto"] .ll-brand__logo { box-shadow: 0 0 0 1px var(--control-line); }
+
 /* ---- Alto contrasto: nero e giallo, bordi più marcati, link sottolineati ---- */
 :root[data-tema="contrasto"] {
   --bg: #000000;  --surface: #000000;  --surface-2: #14161c;
