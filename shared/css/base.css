@@ -7,18 +7,20 @@
 :root {
   /* Colori (valori del tema «chiaro»; gli altri temi sono in themes.css).
      Tutti i componenti usano SOLO queste variabili: niente colori scritti a mano. */
-  --bg: #f6f7fb;
+  --bg: #f4f6f8;
   --surface: #ffffff;
-  --surface-2: #eef1f8;      /* riquadri secondari, righe alterne, chip */
-  --text: #1f2430;
-  --text-soft: #4f576b;
-  --line: #d9dde8;           /* filetti decorativi */
-  --control-line: #7a8296;   /* bordo di pulsanti e campi (contrasto ≥ 3:1) */
-  --brand: #3b5bdb;
-  --brand-dark: #2c46b0;
-  --brand-soft: #e7ecff;
-  --brand-line: #c5d0ff;
-  --on-brand: #ffffff;       /* testo sopra --brand */
+  --surface-2: #e9edf2;      /* riquadri secondari, righe alterne, chip */
+  --text: #1f2933;
+  --text-soft: #4a5561;
+  --line: #d8dee6;           /* filetti decorativi */
+  --control-line: #75808d;   /* bordo di pulsanti e campi (contrasto ≥ 3:1) */
+  --brand: #1f5fad;
+  --brand-dark: #174a85;
+  --brand-soft: #e3edf8;
+  --brand-line: #b7ceea;
+  --on-brand: #ffffff;
+  --accento: #f2a33a;         /* decorazioni: logo, scheda attiva */
+  --su-accento: #1f2933;       /* testo sopra --brand */
   --sess: var(--brand);      /* colore della sessione (cornice, fascia, tessere): vedi themes.css */
   --sess-on: var(--on-brand);
   --sess-soft: var(--brand-soft);
@@ -34,7 +36,7 @@
   --mark-soft: #ffe3ee;
   --mark-line: #f0a9c4;
   --mark-text: #8a1c45;
-  --focus: #3b5bdb;          /* anello di focus da tastiera */
+  --focus: #1f5fad;          /* anello di focus da tastiera */
   --overlay: rgba(31, 36, 48, .45);
   --cell-line: rgba(31, 36, 48, .25);   /* linea sottile tra le celle */
   --r0: #ffd6d6; --r1: #d6e8ff; --r2: #d9f5d6; --r3: #fff1c2;   /* regioni degli schemi */
@@ -136,8 +138,8 @@ body[data-app] .container, body[data-app] .ll-header__inner { max-width: 1560px;
   width: 1.9rem;
   height: 1.9rem;
   border-radius: 8px;
-  background: var(--brand);
-  color: var(--on-brand);
+  background: var(--accento);
+  color: var(--su-accento);
   font-size: 1.1rem;
 }
 .ll-header__app { color: var(--text-soft); }
@@ -381,7 +383,7 @@ details.rules-panel li + li { margin-top: 0; }
   background: none; border: 0; border-bottom: 3px solid transparent;
   color: var(--text-soft); cursor: pointer; min-height: 44px;
 }
-.tab[aria-selected="true"] { color: var(--brand-dark); border-bottom-color: var(--brand); }
+.tab[aria-selected="true"] { color: var(--brand-dark); border-bottom-color: var(--accento); }
 .tab:focus-visible { outline-offset: -3px; }
 
 .field label { font-weight: 600; display: block; margin-bottom: .25rem; }
@@ -808,3 +810,28 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 }
 @media print { :root[data-sessione][data-cornice="on"] body::before { display: none; } }
 @media (max-width: 600px) { .tile__btn, .tile__txt { min-width: 1.9rem; height: 1.9rem; } }
+
+/* ---------- «Personalizza» → Aspetto (personalizza.js) ---------- */
+.pers-aspetto { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: flex-start; }
+.pers-temi { border: 0; margin: 0; padding: 0; flex: 1 1 18rem; }
+.pers-tema { display: block; border: 2px solid var(--line); border-radius: var(--radius-sm); padding: .6rem .75rem; margin-bottom: .6rem; cursor: pointer; }
+.pers-tema:has(input:checked) { border-color: var(--brand); }
+.pers-tema input { margin: 0 .5rem 0 0; }
+.pers-tema__nome { font-weight: 700; }
+.pers-tessere { display: flex; gap: .4rem; margin-top: .5rem; }
+.pers-tessera { width: 2.5rem; aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--control-line); }
+
+/* La schermata di esempio usa solo le variabili --tema-*: mostra il tema scelto anche con l'alto contrasto acceso. */
+.pers-esempio { flex: 1 1 15rem; max-width: 22rem; background: var(--tema-sfondo); color: var(--tema-testo); border: 1px solid var(--control-line); border-radius: var(--radius); padding: .75rem; }
+.pers-esempio__testa { display: flex; align-items: center; gap: .4rem; font-weight: 700; margin-bottom: .6rem; }
+.pers-esempio__logo { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 6px; background: var(--tema-accento); color: var(--tema-su-accento); }
+.pers-esempio__riquadro { background: var(--tema-riquadri); border: 1px solid var(--tema-linea); border-radius: var(--radius-sm); padding: .75rem; }
+.pers-esempio__titolo { font-weight: 700; margin: 0 0 .5rem; }
+.pers-esempio__griglia { display: grid; grid-template-columns: repeat(4, 1fr); width: 9rem; margin: 0 auto .75rem; border: 3px solid var(--tema-testo); border-radius: 4px; }
+.pers-esempio__griglia span { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--tema-linea); font-weight: 700; }
+.pers-esempio__bottone { display: block; text-align: center; font-weight: 700; border-radius: var(--radius-sm); padding: .4rem; background: var(--tema-pulsanti); color: var(--tema-su-pulsanti); }
+.pers-esempio__avanzamento { display: flex; gap: .3rem; margin-top: .6rem; }
+.pers-esempio__avanzamento span { width: 1.6rem; aspect-ratio: 1; display: grid; place-items: center; border-radius: 5px; border: 2px dashed var(--tema-bordo); font-size: .8rem; }
+.pers-esempio__avanzamento span.fatta { border: 2px solid var(--tema-pulsanti); background: var(--tema-pulsanti); color: var(--tema-su-pulsanti); }
+.pers-esempio__avanzamento span.ora { border: 3px solid var(--tema-accento); }
+.pers-piede { display: flex; justify-content: flex-end; margin-top: 1rem; }

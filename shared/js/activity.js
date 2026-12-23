@@ -181,7 +181,9 @@ LogicaLab.activity = (function () {
   }
 
   if (typeof document !== 'undefined' && LogicaLab.ui) {
-    if (onOpen() === 'chiedi') ask();
+    const esito = onOpen();
+    if (LogicaLab.settings) LogicaLab.settings.applyGlobal();     // se l'attività si è chiusa, il suo tema non vale più
+    if (esito === 'chiedi') ask();
     // un'altra scheda ha aperto o chiuso un'attività: questa pagina deve ripartire dai dati giusti
     let mia = currentId();
     window.addEventListener('storage', e => { if (e.key === KEY && currentId() !== mia) location.reload(); });

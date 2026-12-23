@@ -50,6 +50,17 @@
     nav.insertBefore(fine, nav.querySelector('#ll-open-settings'));
   }
 
+  if (window.LogicaLab && LogicaLab.personalizza) {
+    const pers = document.createElement('button');
+    pers.type = 'button';
+    pers.className = 'btn ll-settings-btn';
+    pers.textContent = '🎨 Personalizza';
+    pers.setAttribute('aria-haspopup', 'dialog');
+    pers.addEventListener('click', function () { LogicaLab.personalizza.open(); });
+    const barra = header.querySelector('.ll-header__nav');
+    barra.insertBefore(pers, barra.querySelector('#ll-open-settings'));
+  }
+
   header.querySelector('#ll-open-settings').addEventListener('click', function () {
     if (window.LogicaLab && LogicaLab.settings) LogicaLab.settings.open(appId);
   });

@@ -1,6 +1,6 @@
 /* Controllo dei contrasti dei temi (WCAG 2.1 AA).
    Uso:  node shared/css/contrasto.test.js
-   Legge shared/css/base.css (valori predefiniti) e shared/css/themes.css (temi) e verifica,
+   Legge shared/css/base.css (valori predefiniti), themes.css e temi-suite.css (temi) e verifica,
    per ogni combinazione tema × tavolozza di stato, che le coppie di colori usate dai
    componenti rispettino le soglie: 4,5:1 per il testo, 3:1 per bordi dei controlli e focus. */
 'use strict';
@@ -9,6 +9,7 @@ const path = require('path');
 
 const base = fs.readFileSync(path.join(__dirname, 'base.css'), 'utf8');
 const themes = fs.readFileSync(path.join(__dirname, 'themes.css'), 'utf8');
+const suite = fs.readFileSync(path.join(__dirname, 'temi-suite.css'), 'utf8');
 
 /* ---------- lettura dei token ---------- */
 function tokensOf(block) {
@@ -24,7 +25,7 @@ function blocksFor(css, selectorRegex) {
   let m;
   while ((m = re.exec(css))) {
     const sel = m[1].replace(/\/\*[\s\S]*?\*\//g, '').trim();
-    if (selectorRegex.test(sel)) Object.assign(all, tokensOf(m[2]));
+    if (sel.split(/,\s*/).some(x => selectorRegex.test(x)) || selectorRegex.test(sel)) Object.assign(all, tokensOf(m[2]));
   }
   return all;
 }
@@ -58,18 +59,20 @@ function resolve(value, t) {
 }
 
 /* ---------- combinazioni da provare ---------- */
-const TEMI = ['chiaro', 'scuro', 'contrasto', 'carta'];
+const TEMI = ['chiaro', 'scuro', 'caldo', 'contrasto'];
 const STATI = ['standard', 'daltonici'];
 
 function build(tema, stati) {
   const t = Object.assign({}, blocksFor(base, /^:root$/));
-  Object.assign(t, blocksFor(themes, new RegExp('^:root\\[data-tema="' + tema + '"\\]$')));
+  const delTema = new RegExp('^:root\\[data-tema="' + tema + '"\\]$');
+  Object.assign(t, blocksFor(suite, delTema));
+  Object.assign(t, blocksFor(themes, delTema));
   if (stati === 'daltonici') {
     Object.assign(t, blocksFor(themes, /^:root\[data-stati="daltonici"\]$/));
     Object.assign(t, blocksFor(themes, new RegExp('^:root\\[data-stati="daltonici"\\]\\[data-tema="' + tema + '"\\]')));
-    // il selettore chiaro+carta è un elenco: lo gestiamo a parte
-    if (tema === 'chiaro' || tema === 'carta') {
-      const re = /:root\[data-stati="daltonici"\]\[data-tema="chiaro"\],\s*:root\[data-stati="daltonici"\]\[data-tema="carta"\]\s*\{([^}]*)\}/;
+    // il selettore chiaro+caldo è un elenco: lo gestiamo a parte
+    if (tema === 'chiaro' || tema === 'caldo') {
+      const re = /:root\[data-stati="daltonici"\]\[data-tema="chiaro"\],\s*:root\[data-stati="daltonici"\]\[data-tema="caldo"\]\s*\{([^}]*)\}/;
       const m = themes.match(re);
       if (m) Object.assign(t, tokensOf(m[1]));
     }
@@ -126,7 +129,7 @@ TEMI.forEach(tema => STATI.forEach(stati => {
 /* ---------- Colore della sessione (cornice, fascia, tessere) ----------
    Per ogni colore proposto e per ogni tema (l'alto contrasto resta nero e giallo, vedi themes.css). */
 const COLORI = ['blu', 'turchese', 'verde', 'viola', 'arancio', 'ardesia'];
-COLORI.forEach(id => ['chiaro', 'scuro', 'carta', 'contrasto'].forEach(tema => {
+COLORI.forEach(id => TEMI.forEach(tema => {
   const t = build(tema, 'standard');
   t['--sess'] = t['--brand']; t['--sess-on'] = t['--on-brand']; t['--sess-soft'] = t['--brand-soft'];
   if (id !== 'blu' && tema !== 'contrasto') {
@@ -146,13 +149,22 @@ COLORI.forEach(id => ['chiaro', 'scuro', 'carta', 'contrasto'].forEach(tema => {
   });
 }));
 
-/* Il tema chiaro in themes.css deve coincidere con i valori predefiniti di base.css */
+/* Il testo sopra l'accento (logo) */
+TEMI.forEach(tema => {
+  const t = build(tema, 'standard');
+  controlli++;
+  const r = ratio(resolve(t['--su-accento'], t), resolve(t['--accento'], t));
+  if (r + 1e-9 < 4.5) { falliti++; console.log('✗ ' + tema + ' — testo sull\'accento: ' + r.toFixed(2) + ':1'); }
+});
+
+/* Il tema chiaro deve coincidere con i valori di riserva di base.css */
 const predef = blocksFor(base, /^:root$/);
-const chiaro = blocksFor(themes, /^:root\[data-tema="chiaro"\]$/);
-Object.keys(chiaro).forEach(k => {
-  if (predef[k] !== undefined && predef[k] !== chiaro[k]) {
+const chiaro = build('chiaro', 'standard');
+['--bg', '--surface', '--surface-2', '--text', '--text-soft', '--line', '--control-line', '--brand', '--brand-dark', '--brand-soft',
+ '--brand-line', '--on-brand', '--accento', '--su-accento', '--focus'].forEach(k => {
+  if (String(resolve(predef[k], predef)) !== String(resolve(chiaro[k], chiaro))) {
     falliti++;
-    console.log('✗ ' + k + ': base.css (' + predef[k] + ') e tema chiaro (' + chiaro[k] + ') non coincidono');
+    console.log('✗ ' + k + ': base.css (' + predef[k] + ') e tema chiaro non coincidono');
   }
 });
 

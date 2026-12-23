@@ -16,10 +16,8 @@ LogicaLab.settings = (function () {
     return !!(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)'));
   };
   const GLOBAL_FIELDS = [
-    { id: 'tema', section: 'Aspetto', label: 'Colori della pagina', type: 'select', default: 'auto',
-      options: [['auto', 'Automatico (come il dispositivo)'], ['chiaro', 'Chiaro'], ['scuro', 'Scuro'],
-                ['contrasto', 'Alto contrasto (nero e giallo)'], ['carta', 'Carta (fondo color crema)']],
-      help: 'Il fondo color crema stanca meno gli occhi nella lettura lunga; l\u2019alto contrasto aiuta chi vede poco.' },
+    { id: 'contrasto', section: 'Aspetto', label: 'Alto contrasto (nero e giallo)', type: 'checkbox', default: false,
+      help: 'Aiuta chi vede poco. Finché è acceso prevale sul tema scelto in «Personalizza».' },
     { id: 'stati', label: 'Colori di «giusto» e «da controllare»', type: 'select', default: 'standard', when: supportaColorMix,
       options: [['standard', 'Standard (verde e rosa)'], ['daltonici', 'Per il daltonismo (blu e viola)']],
       help: 'Accanto al colore c\u2019è sempre anche un segno (✓, 🚩) o una parola: il colore da solo non basta mai.' },
@@ -57,6 +55,8 @@ LogicaLab.settings = (function () {
 
   function getGlobal(id) {
     const v = (readAll().global || {})[id];
+    // finché non si sceglie, l'alto contrasto segue la vecchia scelta «colori della pagina» o la richiesta del dispositivo
+    if (id === 'contrasto' && v === undefined) return (readAll().global || {}).tema === 'contrasto' || mq('(prefers-contrast: more)');
     const f = GLOBAL_FIELDS.find(x => x.id === id);
     // un valore salvato che non esiste più tra le opzioni (vecchia versione) torna al predefinito
     if (v === undefined || (f && f.type === 'select' && !f.options.some(o => o[0] === String(v)))) return defaultOf(GLOBAL_FIELDS, id);
@@ -82,13 +82,46 @@ LogicaLab.settings = (function () {
     document.dispatchEvent(new CustomEvent('logicalab:settings', { detail: { scope, appId, id, value } }));
   }
 
-  /* «Automatico» segue il dispositivo: alto contrasto se richiesto, altrimenti scuro o chiaro. */
   function mq(q) { return !!(window.matchMedia && window.matchMedia(q).matches); }
-  function temaEffettivo() {
-    const t = getGlobal('tema');
-    if (t !== 'auto') return t;
-    if (mq('(prefers-contrast: more)')) return 'contrasto';
-    return mq('(prefers-color-scheme: dark)') ? 'scuro' : 'chiaro';
+
+  /* ---------- Il tema di «Personalizza» ----------
+     Sta in una chiave a parte, { id, at, activity }. I computer sono condivisi: fuori dalla lezione torna Chiaro
+     dopo 4 ore senza usare le app; durante una lezione appartiene all'attività (un'altra attività parte da Chiaro). */
+  const TEMA_KEY = 'logicalab.tema.v1';
+  const ATTIVITA_KEY = 'logicalab.activity.v1';      // lo scrive activity.js, che qui nel <head> non c'è ancora
+  const TEMI = [['chiaro', 'Chiaro'], ['scuro', 'Scuro'], ['caldo', 'Caldo']];
+  const TEMA_MS = 4 * 60 * 60 * 1000;
+
+  function attivita() {
+    try { return (JSON.parse(localStorage.getItem(ATTIVITA_KEY)) || {}).current || null; } catch (e) { return null; }
+  }
+  function temaSalvato() {
+    let t = null;
+    try { t = JSON.parse(localStorage.getItem(TEMA_KEY)); } catch (e) { /* ignora */ }
+    if (!t || !TEMI.some(x => x[0] === t.id)) return null;
+    const a = attivita();
+    return (t.activity || null) === a && (a || Date.now() - t.at <= TEMA_MS) ? t : null;
+  }
+  function getTema() { const t = temaSalvato(); return t ? t.id : 'chiaro'; }
+  function scriviTema(id) {
+    try { localStorage.setItem(TEMA_KEY, JSON.stringify({ id: id, at: Date.now(), activity: attivita() })); } catch (e) { /* ignora */ }
+  }
+  function setTema(id) {
+    if (!TEMI.some(x => x[0] === id)) return;
+    scriviTema(id);
+    applyGlobal();
+  }
+  /* Finché si usa l'app il tema resta; se è scaduto si toglie e la pagina torna Chiaro. */
+  let ultimoUso = 0;
+  function uso() {
+    if (Date.now() - ultimoUso < 60000) return;
+    ultimoUso = Date.now();
+    const t = temaSalvato();
+    if (t) scriviTema(t.id);
+    else {
+      try { localStorage.removeItem(TEMA_KEY); } catch (e) { /* ignora */ }
+      applyGlobal();
+    }
   }
 
   /* Applica le impostazioni globali alla pagina: variabili e attributi su <html>
@@ -97,20 +130,18 @@ LogicaLab.settings = (function () {
     const root = document.documentElement;
     root.style.setProperty('--font-scale', getGlobal('fontScale'));
     root.dataset.reduceMotion = getGlobal('reduceMotion') ? 'true' : 'false';
-    root.dataset.tema = temaEffettivo();
+    root.dataset.tema = getGlobal('contrasto') ? 'contrasto' : getTema();
     root.dataset.cornice = getGlobal('cornice') ? 'on' : 'off';
     root.dataset.stati = supportaColorMix() ? getGlobal('stati') : 'standard';
     root.dataset.font = getGlobal('font');
     root.dataset.spazi = getGlobal('spazi');
   }
 
-  // se il dispositivo cambia (per esempio scatta il tema scuro serale) e la scelta è «Automatico», si aggiorna
-  ['(prefers-color-scheme: dark)', '(prefers-contrast: more)'].forEach(function (q) {
-    const m = window.matchMedia && window.matchMedia(q);
-    if (m && m.addEventListener) m.addEventListener('change', function () {
-      if (getGlobal('tema') === 'auto') applyGlobal();
-    });
-  });
+  // se il dispositivo chiede più contrasto, o un'altra scheda cambia tema, la pagina si aggiorna
+  const contrastoMq = window.matchMedia && window.matchMedia('(prefers-contrast: more)');
+  if (contrastoMq && contrastoMq.addEventListener) contrastoMq.addEventListener('change', applyGlobal);
+  if (window.addEventListener) window.addEventListener('storage', e => { if (e.key === TEMA_KEY || e.key === ATTIVITA_KEY) applyGlobal(); });
+  if (document.addEventListener) ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, uso, { passive: true }));
 
   /* Ripristina solo le impostazioni globali (non tocca nome, progressi, impostazioni delle app). */
   function resetGlobal() {
@@ -298,7 +329,8 @@ LogicaLab.settings = (function () {
     dlg = LogicaLab.ui.dialog('Impostazioni', wrap);
   }
 
+  uso();
   applyGlobal();
 
-  return { getGlobal, getLocal, set, registerLocal, open, resetGlobal, GLOBAL_FIELDS };
+  return { TEMI, getTema, setTema, applyGlobal, getGlobal, getLocal, set, registerLocal, open, resetGlobal, GLOBAL_FIELDS };
 })();
