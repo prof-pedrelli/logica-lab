@@ -43,6 +43,7 @@ logica-lab/
 │       ├── session-text.js     tutti i testi della scheda, in due voci (`uno` = tu, `coppia` = voi), bottoni rapidi e frasi «Cosa voglio allenare» (test: `node shared/js/session-text.test.js`)
 │       ├── certificate.js      resoconto di allenamento e Traguardi, esportabili in PNG o PDF (legge la sessione; si apre da solo, senza passare dalla conclusione)
 │       └── progress.js         progressi in localStorage (tentati / risolti)
+├── docente/                    pagina per l’insegnante: prepara il codice lezione (non è collegata alla Home)
 └── apps/
     ├── star-battle-errori/     una cartella per app
     │   ├── index.html
@@ -168,6 +169,10 @@ Numeri: la prima cifra cambia per un rinnovamento grande, la seconda per una nuo
 Una nuova app: oltre alla voce in `apps.js`, aggiungi la sua scheda in `version.js`. `node shared/js/version.test.js` controlla che registro e schede coincidano e che numeri e date siano validi.
 
 **I conti di ogni prova** (suite 1.35.1, preparazione della modalità lezione): ogni voce di `entries` ha anche `hints` (quante volte è stato premuto «Fornisci aiuto»), `errors` (risposte da rivedere) e `solution` (vista «Mostra la soluzione»). Una **risposta da rivedere** è un «Zero errori», «N errori» o «Controlla lo schema» che non va, o un numero sbagliato nella correzione del Sudoku; non contano i pulsanti premuti senza aver segnato nulla né uno schema fin qui giusto ma incompleto. Una prova **lasciata** (cambiato schema o grado dopo una mossa, un aiuto o una risposta) va in `left`, un elenco a parte che non entra in conteggi, tessere, obiettivi e Traguardi; `session.leave()` non fa partire una sessione. Nelle app il conto sta in `tally` (`progress.newTally`), salvato con la partita. Chi aggiunge un'app: `wrongAnswer()` sulle risposte che non vanno, `tally.hints++` negli aiuti, `tally.solution` in `reveal()`, `leaveProof()` prima di azzerare lo schema. Modifica il nucleo (`session.js`): Circuiti va riallineato con `sync-core.js`.
+
+## Modalità lezione (in costruzione)
+
+**Codice lezione** (suite 1.36.0, `shared/js/lesson-code.js`, test: `node shared/js/lesson-code.test.js`): `LL1-2B-261223-60-A-XX` = versione del formato, classe (1–3 e una lettera), giorno (AAMMGG), durata in minuti (15–240), lezione del giorno, due caratteri di controllo. `check()` accetta il codice solo nel giorno della lezione, secondo l'orologio del computer; spazi, minuscole e trattini lunghi non contano. Il controllo scopre gli errori di copia, non impedisce a chi conosce il formato di preparare un codice. La pagina `docente/` lo compone e non salva nulla. Il campo «Codice lezione» nelle Impostazioni arriva con l'ultima tappa.
 
 ## Nucleo comune con le altre suite
 
