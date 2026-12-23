@@ -78,7 +78,7 @@ LogicaLab.sessionText = (function () {
       sfide: n => 'per ' + n + (n === 1 ? ' prova.' : ' prove.'),
       tempo: n => 'per circa ' + n + ' minuti.',
       chiusura: 'Quando avrai finito, ti aiuterò a raccontare come è andata.',
-      pausaAvviso: t => '«' + t + '» va in pausa: la ritrovi in «Altre sessioni sul dispositivo» e la riprendi quando vuoi.',
+      pausaAvviso: t => '«' + t + '» va in pausa: la ritrovi in «Tutte le sessioni» e la riprendi quando vuoi.',
       tua: 'Rendila tua',
       tuaHelp: 'Un titolo e un colore, se ti va.',
       titolo: 'Titolo',
@@ -94,7 +94,7 @@ LogicaLab.sessionText = (function () {
 
     fascia: { oggiVoglio: 'Oggi voglio: ' },
 
-    /* La tessera colorata a sinistra e le due zone sotto: «l'allenamento» (modifica, concludi) e il «mondo reale» (resoconto, altre sessioni). */
+    /* La tessera colorata a sinistra e le due zone sotto: «l'allenamento» (modifica, concludi) e il «mondo reale» (resoconto, tutte le sessioni). */
     tessera: {
       iniziata: ora => 'Iniziata alle ' + ora,
       libero: 'Le prove che voglio, finché voglio.',
@@ -104,7 +104,7 @@ LogicaLab.sessionText = (function () {
       concludi: 'Concludi sessione',
       fuori: 'Fuori dall\u2019allenamento',
       resoconto: 'Resoconto',
-      altre: n => n > 0 ? 'Altre sessioni sul dispositivo (' + n + ')' : 'Altre sessioni sul dispositivo'
+      tutte: n => n > 0 ? 'Tutte le sessioni (' + n + ')' : 'Tutte le sessioni'
     },
 
     /* «Concludi sessione»: una domanda breve; il resoconto non è obbligatorio e si può avere dopo. */
@@ -121,10 +121,10 @@ LogicaLab.sessionText = (function () {
       chiudi: 'Chiudi'
     },
 
-    /* Il pulsante «Altre sessioni sul dispositivo» apre questo elenco. */
-    altre: {
-      titolo: 'Altre sessioni su questo dispositivo',
-      nessuna: 'Non ci sono altre sessioni su questo dispositivo.',
+    /* Il pulsante «Tutte le sessioni» apre questo elenco. */
+    tutte: {
+      titolo: 'Tutte le sessioni',
+      nessuna: 'Non ci sono sessioni su questo dispositivo.',
       scambio: t => 'Riprendendo un\u2019altra sessione, «' + t + '» va in pausa.',
       pausaDalle: ora => 'in pausa dalle ' + ora,
       nuova: 'Nuova sessione',
@@ -189,7 +189,7 @@ LogicaLab.sessionText = (function () {
       sfide: uno.riepilogo.sfide,
       tempo: uno.riepilogo.tempo,
       chiusura: 'Quando avrete finito, vi aiuterò a raccontare come è andata.',
-      pausaAvviso: t => '«' + t + '» va in pausa: la ritrovate in «Altre sessioni sul dispositivo» e la riprendete quando volete.',
+      pausaAvviso: t => '«' + t + '» va in pausa: la ritrovate in «Tutte le sessioni» e la riprendete quando volete.',
       tua: 'Rendetela vostra',
       tuaHelp: 'Un titolo e un colore, se vi va.',
       titolo: 'Titolo',
@@ -205,7 +205,7 @@ LogicaLab.sessionText = (function () {
 
     fascia: { oggiVoglio: 'Oggi vogliamo: ' },
 
-    /* La tessera colorata a sinistra e le due zone sotto: «l'allenamento» (modifica, concludi) e il «mondo reale» (resoconto, altre sessioni). */
+    /* La tessera colorata a sinistra e le due zone sotto: «l'allenamento» (modifica, concludi) e il «mondo reale» (resoconto, tutte le sessioni). */
     tessera: {
       iniziata: ora => 'Iniziata alle ' + ora,
       libero: 'Le prove che vogliamo, finché vogliamo.',
@@ -215,7 +215,7 @@ LogicaLab.sessionText = (function () {
       concludi: 'Concludi sessione',
       fuori: 'Fuori dall\u2019allenamento',
       resoconto: 'Resoconto',
-      altre: n => n > 0 ? 'Altre sessioni sul dispositivo (' + n + ')' : 'Altre sessioni sul dispositivo'
+      tutte: n => n > 0 ? 'Tutte le sessioni (' + n + ')' : 'Tutte le sessioni'
     },
 
     /* «Concludi sessione»: una domanda breve; il resoconto non è obbligatorio e si può avere dopo. */
@@ -232,10 +232,10 @@ LogicaLab.sessionText = (function () {
       chiudi: 'Chiudi'
     },
 
-    /* Il pulsante «Altre sessioni sul dispositivo» apre questo elenco. */
-    altre: {
-      titolo: 'Altre sessioni su questo dispositivo',
-      nessuna: 'Non ci sono altre sessioni su questo dispositivo.',
+    /* Il pulsante «Tutte le sessioni» apre questo elenco. */
+    tutte: {
+      titolo: 'Tutte le sessioni',
+      nessuna: 'Non ci sono sessioni su questo dispositivo.',
       scambio: t => 'Riprendendo un\u2019altra sessione, «' + t + '» va in pausa.',
       pausaDalle: ora => 'in pausa dalle ' + ora,
       nuova: 'Nuova sessione',

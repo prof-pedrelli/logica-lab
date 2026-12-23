@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.40.0',
+      versione: '1.41.0',
       data: '2026-12-23',
       novita: [
-        'C\'è il pulsante «Personalizza»: scegli tra i temi Chiaro, Scuro e Caldo e vedi subito un esempio.',
-        'Il vecchio menu dei colori non è più in Impostazioni: lì resta «Alto contrasto».'
+        'Nella pagina iniziale, al posto dell\'elenco, c\'è il pulsante «Tutte le sessioni», accanto al titolo.',
+        'La stessa finestra si apre anche dalle app, e in ogni riga mostra per primi i nomi di chi si allena.'
       ],
       storia: [
+        { versione: '1.40.0', data: '2026-12-23', novita: [
+        'C\'è il pulsante «Personalizza»: scegli tra i temi Chiaro, Scuro e Caldo e vedi subito un esempio.',
+        'Il vecchio menu dei colori non è più in Impostazioni: lì resta «Alto contrasto».'
+        ] },
         { versione: '1.39.0', data: '2026-12-23', novita: [
         'C\'è la modalità lezione: incolla in Impostazioni il codice che trovi su Classroom. Senza codice non cambia nulla.',
         'Alla fine, «Concludi attività» prepara il resoconto con un QR (senza nomi) e cancella i dati della lezione dal computer.'

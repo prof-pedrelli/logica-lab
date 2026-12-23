@@ -66,7 +66,7 @@ ck(X.t(false).tessera.iniziata('10:15') === 'Iniziata alle 10:15', 'Iniziata all
 ck(X.t(false).tessera.guidaTempo(30) === '30 minuti, come guida' && X.t(false).tessera.guidaTempo(1) === '1 minuto, come guida', 'guida del tempo');
 ck(X.t(false).tessera.libero !== X.t(true).tessera.libero, 'libero: tu / voi');
 ck(X.t(false).tabs[3] === 'Come mi voglio allenare' && X.t(true).tabs[3] === 'Come ci vogliamo allenare' && /^Cosa vogl/.test(X.t(true).tabs[2]), 'etichette del riquadro dalle linguette');
-ck(X.t(false).tessera.altre(0) === 'Altre sessioni sul dispositivo' && X.t(false).tessera.altre(2) === 'Altre sessioni sul dispositivo (2)', 'conteggio altre sessioni');
+ck(X.t(false).tessera.tutte(0) === 'Tutte le sessioni' && X.t(false).tessera.tutte(2) === 'Tutte le sessioni (2)', 'conteggio sessioni');
 ck(X.t(false).concludi.domanda('15:40').indexOf('15:40') > 0 && X.t(true).concludi.fatto('15:40').indexOf('15:40') > 0, 'orario nei testi di conclusione');
 ck(/Avete/.test(X.t(true).concludi.domanda('15:40')) && /Hai /.test(X.t(false).concludi.domanda('15:40')), 'conclusione: tu e voi');
 

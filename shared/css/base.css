@@ -435,6 +435,7 @@ details.rules-panel li + li { margin-top: 0; }
 .ses-others li { padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
 .ses-others li:last-child { border-bottom: 0; padding-bottom: 0; }
 .ses-others__row { margin-top: .4rem; }
+.ses-others__chi { font-weight: 700; }
 
 /* Pannello "La mia sessione" (shared/js/session-ui.js) */
 .ses-meta { margin: 0; color: var(--text-soft); font-size: .9rem; }
@@ -584,7 +585,7 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 }
 .tiles__btn--line { background: transparent; color: var(--sess-on); }
 .tiles__btn:focus-visible { outline: 3px solid var(--sess-on); outline-offset: 2px; }
-/* Fuori dall'allenamento: resoconto e altre sessioni, in fondo e staccati dalla tessera */
+/* Fuori dall'allenamento: resoconto e tutte le sessioni, in fondo e staccati dalla tessera */
 .tiles__real { display: flex; flex-direction: column; gap: .35rem; margin-top: .35rem; padding-top: .65rem; border-top: 1px solid var(--line); }
 .tiles__real[hidden], .tiles__rbtn[hidden] { display: none; }
 .tiles__rbtn { width: 100%; }
@@ -635,7 +636,7 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
   .play-layout--tiles > .side-panel { grid-column: 4; }
   .play-layout--tiles .tiles__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr)); min-height: 0; overflow-y: visible; }
   .play-layout--tiles .tile__btn, .play-layout--tiles .tile__txt { width: 100%; min-width: 0; }
-  /* «Resoconto» e «Altre sessioni» restano in vista in fondo alla fascia, anche se le tessere sono tante */
+  /* «Resoconto» e «Tutte le sessioni» restano in vista in fondo alla fascia, anche se le tessere sono tante */
   .play-layout--tiles .tiles__real { position: sticky; bottom: 0; background: var(--surface); padding-bottom: .1rem; }
 }
 /* Scelta del colore nella finestra della sessione */

@@ -3,7 +3,7 @@
    - quanti schemi sono stati risolti (da progress.js);
    - «Da riprendere» se c'è una partita salvata non conclusa;
    - «Nuova» se la voce in apps.js ha `nuova: true`.
-   In cima, se ci sono sessioni sul dispositivo, l'elenco «Le tue sessioni» (session-ui.js). */
+   Accanto al titolo, il pulsante «Tutte le sessioni» (session-ui.js). */
 (function () {
   const root = document.getElementById('gruppi');
   if (!root) return;
@@ -50,7 +50,7 @@
     return card;
   }
 
-  if (LogicaLab.sessionUI && LogicaLab.sessionUI.mountHomeList) LogicaLab.sessionUI.mountHomeList(root);
+  if (LogicaLab.sessionUI && LogicaLab.sessionUI.mountHomeButton) LogicaLab.sessionUI.mountHomeButton(document.getElementById('home-testa'));
 
   gruppi.forEach(function (g) {
     const lista = apps.filter(a => a.gruppo === g.id).sort((a, b) => (a.livello || 0) - (b.livello || 0));

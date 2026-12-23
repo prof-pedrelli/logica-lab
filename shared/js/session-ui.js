@@ -2,7 +2,7 @@
    - Avviso nella scheda della sessione (a sinistra): propone di riprendere la sessione in pausa e annuncia
      l'obiettivo raggiunto (da lì si conclude). Senza sessione nessun avviso: l'invito a iniziarne una è nella scheda stessa.
    - Dettagli della sessione (mountPanel), nella riga che si apre sotto la tessera: le sfide per app e i Traguardi.
-   - pauseSession(id): mette in pausa (senza domande). concludeDialog(id): la domanda «Concludere la sessione?», staccata dal resoconto. openOthers(): l'elenco delle altre sessioni
+   - pauseSession(id): mette in pausa (senza domande). concludeDialog(id): la domanda «Concludere la sessione?», staccata dal resoconto. openAll(): la finestra «Tutte le sessioni»
      del dispositivo (riprendi, resoconto, cancella, nuova sessione). Li apre la tessera a sinistra (tiles.js).
    - La scheda «Il mio allenamento di oggi» (startDialog): cinque linguette per iniziare una sessione o rivederla.
      I suoi testi stanno in session-text.js.
@@ -480,7 +480,7 @@ LogicaLab.sessionUI = (function () {
   }
 
   /* ---------- Mettere in pausa ----------
-     Un gesto semplice, senza domande: la sessione esce dalla tessera e si riprende dall'avviso nella scheda o da «Altre sessioni». */
+     Un gesto semplice, senza domande: la sessione esce dalla tessera e si riprende dall'avviso nella scheda o da «Tutte le sessioni». */
   function pauseSession(id) {
     if (!S().pause(id)) return false;
     suono('pausa');
@@ -526,11 +526,19 @@ LogicaLab.sessionUI = (function () {
     });
   }
 
-  /* ---------- Altre sessioni su questo dispositivo ----------
-     Si apre dal pulsante in fondo alla fascia a sinistra. Elenco con «Passa a questa» / «Riprendi», «Resoconto» (anche per le
-     sessioni concluse) e «Cancella ora»; in cima «Nuova sessione». */
-  function openOthers() {
-    const tx = T(false).altre;
+  /* ---------- Tutte le sessioni di questo dispositivo ----------
+     Una sola finestra per la Home (pulsante accanto al titolo) e per le app (pulsante in fondo alla fascia a sinistra).
+     In ogni riga prima i nomi (uno studente o la coppia), poi titolo, prove, stato e obiettivo; «Passa a questa» / «Riprendi»,
+     «Resoconto» (anche per le sessioni concluse), «Cancella ora» e i Traguardi; in cima «Nuova sessione».
+     opts.home: siamo nella Home, quindi «Riprendi» / «Continua» aprono anche l'ultima app usata. */
+  function appPath(id) {
+    const a = (LogicaLab.apps || []).filter(x => x.id === id && x.status !== 'soon')[0];
+    return a ? a.path : '';
+  }
+  function openAll(opts) {
+    const home = !!(opts && opts.home);
+    const corrente = S().summary();
+    const tx = T(corrente && corrente.pair).tutte;
     const wrap = el('div', 'stack');
     const top = el('div', 'row');
     const list = el('ul', 'ses-list ses-others');
@@ -539,24 +547,42 @@ LogicaLab.sessionUI = (function () {
     const scambio = el('p', 'ses-note');
     wrap.append(top, scambio, list, el('p', 'ses-note', inAttivita() ? tx.notaLezione : tx.nota));
 
+    let sig = null;
     function fill() {
-      const altre = S().list().filter(x => !x.inQuestaScheda);
+      const tutte = S().list();
+      const nuova = tutte.map(x => [x.id, x.status, x.total, x.title, x.name, x.certDownloaded, x.inQuestaScheda, x.status === 'attiva' ? '' : x.lastActive, S().goalStatus(x).text, S().traguardi(x.id).length].join('|')).join(';');
+      if (nuova === sig) return;          // non si ridisegna (e non si perde il fuoco) se non è cambiato niente
+      sig = nuova;
       const incorso = S().summary();
-      scambio.textContent = incorso && altre.some(x => x.status !== 'conclusa') ? tx.scambio(LogicaLab.sessionText.titleLabel(incorso)) : '';
+      scambio.textContent = incorso && tutte.some(x => !x.inQuestaScheda && x.status !== 'conclusa') ? tx.scambio(LogicaLab.sessionText.titleLabel(incorso) || etichetta(incorso)) : '';
       scambio.hidden = !scambio.textContent;
       list.textContent = '';
-      if (!altre.length) list.appendChild(el('li', '', tx.nessuna));
-      altre.forEach(function (x) {
+      if (!tutte.length) list.appendChild(el('li', '', tx.nessuna));
+      tutte.forEach(function (x) {
         const li = el('li');
-        li.appendChild(el('div', '', etichetta(x)));
+        li.appendChild(el('div', 'ses-others__chi', (x.name || '').trim() || 'Senza nome'));
+        const titolo = LogicaLab.sessionText.titleLabel(x);
+        if (titolo) li.appendChild(el('div', '', titolo));
         let stato;
         if (x.status === 'conclusa') stato = inAttivita() ? 'conclusa' : 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
         else if (x.status === 'in pausa') stato = (x.pausedAt ? tx.pausaDalle(S().clockText(x.pausedAt)) : 'in pausa') + (inAttivita() ? '' : ' · si cancella alle ' + S().clockText(x.expiresAt));
-        else stato = 'aperta in un\'altra scheda';
-        li.appendChild(el('div', 'ses-note', plural(x.total, 'prova', 'prove') + ' · ' + stato));
+        else stato = x.inQuestaScheda ? 'in corso' : 'aperta in un\'altra scheda';
+        const g = S().goalStatus(x);
+        let t = plural(x.total, 'prova', 'prove') + ' · ' + stato;
+        if (g.text) t += ' · obiettivo: ' + g.text + (g.reached ? ' (raggiunto)' : '');
+        li.appendChild(el('div', 'ses-note', t));
+        const tr = S().traguardi(x.id);
+        if (tr.length) li.appendChild(bottoniTraguardi(x.id, tr, 'btn btn--ghost'));
         const r = el('div', 'row ses-others__row');
-        if (x.status !== 'conclusa') {
-          r.appendChild(btn(x.status === 'attiva' ? 'Passa a questa' : 'Riprendi', 'btn', () => { dlg.close(); S().switchTo(x.id); suono('ripresa'); }));
+        if (x.status !== 'conclusa' && (home || !x.inQuestaScheda)) {
+          const testo = x.status === 'in pausa' ? 'Riprendi' : (x.inQuestaScheda ? 'Continua' : 'Passa a questa');
+          r.appendChild(btn(testo, 'btn', () => {
+            const dove = home ? appPath(x.lastApp) : '';
+            dlg.close();
+            S().switchTo(x.id);
+            if (dove) window.location.href = dove;
+            else suono('ripresa');
+          }));
         }
         r.appendChild(btn('Resoconto', 'btn', () => LogicaLab.certificate.open({ id: x.id })));
         if (!inAttivita()) r.appendChild(btn('Cancella ora', 'btn btn--ghost', () => {
@@ -567,8 +593,9 @@ LogicaLab.sessionUI = (function () {
       });
     }
     document.addEventListener('logicalab:session', fill);
+    const ogni = setInterval(fill, 30000);
     fill();
-    dlg = LogicaLab.ui.dialog(tx.titolo, wrap, { wide: true, onClose: () => document.removeEventListener('logicalab:session', fill) });
+    dlg = LogicaLab.ui.dialog(tx.titolo, wrap, { wide: true, onClose: () => { clearInterval(ogni); document.removeEventListener('logicalab:session', fill); } });
   }
 
   /* ---------- Dettagli della sessione (nella riga che si apre, sotto la tessera) ----------
@@ -612,64 +639,16 @@ LogicaLab.sessionUI = (function () {
     render();
   }
 
-  /* ---------- Elenco delle sessioni nella Home ----------
-     Compare solo se sul dispositivo c'è almeno una sessione. «Riprendi» riattiva la sessione e apre
-     l'ultima app usata; «Resoconto» vale per qualsiasi sessione, anche conclusa. */
-  function mountHomeList(root) {
-    const box = el('section', 'card home-sessions stack');
-    box.setAttribute('aria-labelledby', 'home-ses-h');
-    box.hidden = true;
-    const head = el('div', 'home-sessions__head');
-    const h = el('h2', '', 'Le tue sessioni');
-    h.id = 'home-ses-h';
-    head.append(h, btn('Inizia una sessione', 'btn', () => startDialog()));
-    const list = el('ul', 'ses-list ses-others');
-    const note = el('p', 'ses-note', inAttivita() ? LogicaLab.sessionText.t(false).altre.notaLezione : 'Le sessioni si cancellano da sole 4 ore dopo l\'ultima attività. Se più persone usano questo computer, scarica il resoconto e concludi la sessione prima di lasciare il posto.');
-    box.append(head, list, note);
-    root.insertBefore(box, root.firstChild);
-
-    function appPath(id) {
-      const a = (LogicaLab.apps || []).filter(x => x.id === id && x.status !== 'soon')[0];
-      return a ? a.path : '';
-    }
-    let sig = null;
+  /* ---------- Il pulsante nella Home ----------
+     Accanto al titolo, sempre presente; tra parentesi quante sessioni ci sono sul dispositivo. */
+  function mountHomeButton(root) {
+    const b = btn('', 'btn', () => openAll({ home: true }));
+    b.setAttribute('aria-haspopup', 'dialog');
     function render() {
-      const tutte = S().list();
-      box.hidden = tutte.length === 0;
-      const nuova = tutte.map(x => [x.id, x.status, x.total, x.title, x.name, x.certDownloaded, x.inQuestaScheda, x.status === 'attiva' ? '' : x.lastActive].join('|')).join(';');
-      if (nuova === sig) return;
-      sig = nuova;
-      list.textContent = '';
-      tutte.forEach(function (x) {
-        const li = el('li');
-        li.appendChild(el('div', 'home-sessions__name', etichetta(x)));
-        const g = S().goalStatus(x);
-        let stato;
-        if (x.status === 'conclusa') stato = inAttivita() ? 'conclusa' : 'conclusa · resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
-        else if (x.status === 'in pausa') stato = inAttivita() ? 'in pausa' : 'in pausa · si cancella alle ' + S().clockText(x.expiresAt);
-        else stato = x.inQuestaScheda ? 'in corso' : 'aperta in un\'altra scheda';
-        let t = plural(x.total, 'prova', 'prove') + ' · ' + stato;
-        if (g.text) t += ' · obiettivo: ' + g.text + (g.reached ? ' (raggiunto)' : '');
-        li.appendChild(el('div', 'ses-note', t));
-        const trH = S().traguardi(x.id);
-        if (trH.length) li.appendChild(bottoniTraguardi(x.id, trH, 'btn btn--ghost'));
-        const r = el('div', 'row ses-others__row');
-        if (x.status !== 'conclusa') {
-          const dove = appPath(x.lastApp);
-          const testo = x.status === 'in pausa' ? 'Riprendi' : (x.inQuestaScheda ? 'Continua' : 'Passa a questa');
-          r.appendChild(btn(testo, 'btn btn--primary', () => {
-            S().switchTo(x.id);
-            if (dove) window.location.href = dove;
-          }));
-        }
-        r.appendChild(btn('Resoconto', 'btn', () => LogicaLab.certificate.open({ id: x.id })));
-        if (!inAttivita()) r.appendChild(btn('Cancella ora', 'btn btn--ghost', () => {
-          if (window.confirm('Cancellare questa sessione? Il resoconto non si potrà più avere.')) S().remove(x.id);
-        }));
-        li.appendChild(r);
-        list.appendChild(li);
-      });
+      const testo = T(false).tessera.tutte(S().list().length);
+      if (b.textContent !== testo) b.textContent = testo;
     }
+    root.appendChild(b);
     document.addEventListener('logicalab:session', render);
     setInterval(render, 30000);
     render();
@@ -678,5 +657,5 @@ LogicaLab.sessionUI = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBanner);
   else initBanner();
 
-  return { mountPanel, mountHomeList, renderLine, startDialog, whoBlock, concludeDialog, pauseSession, openOthers };
+  return { mountPanel, mountHomeButton, renderLine, startDialog, whoBlock, concludeDialog, pauseSession, openAll };
 })();

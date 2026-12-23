@@ -3,7 +3,7 @@
    - mount(): disegna la scheda della sessione: la tessera colorata (titolo «Sessione …», nomi, orario di inizio, un riquadro con
      «come ci alleniamo» e «cosa vogliamo allenare»,
      «Modifica sessione», «Metti in pausa» e «Concludi sessione»), la riga che si apre sui dettagli (.ses-details), le tessere e, in fondo e staccati,
-     «Resoconto» e «Altre sessioni sul dispositivo». Sempre presente: senza sessione invita a iniziarne una. Si aggiorna da sola quando la sessione cambia
+     «Resoconto» e «Tutte le sessioni». Sempre presente: senza sessione invita a iniziarne una. Si aggiorna da sola quando la sessione cambia
      (evento «logicalab:session»). Nessun codice nelle singole app.
      Schermo largo: scheda a sinistra dello schema (colonna in più di .play-layout--3), tessere in griglia.
      Schermo stretto (≤ 860 px) o pagina senza .play-layout: striscia orizzontale sopra lo schema.
@@ -181,16 +181,16 @@ LogicaLab.tiles = (function () {
       const cur = LogicaLab.session.summary();
       if (cur && LogicaLab.certificate) LogicaLab.certificate.open({ id: cur.id });
     });
-    const bAltre = el('button', 'btn tiles__rbtn', tx.altre(0));
+    const bAltre = el('button', 'btn tiles__rbtn', tx.tutte(0));
     bAltre.type = 'button';
-    bAltre.addEventListener('click', function () { if (LogicaLab.sessionUI && LogicaLab.sessionUI.openOthers) LogicaLab.sessionUI.openOthers(); });
+    bAltre.addEventListener('click', function () { if (LogicaLab.sessionUI && LogicaLab.sessionUI.openAll) LogicaLab.sessionUI.openAll(); });
     box.append(bRes, bAltre);
     return {
       el: box,
       update: function (sum) {
         bRes.hidden = !sum;                                   /* senza sessione in corso non c'è un resoconto da aprire */
-        const altre = LogicaLab.session.list().filter(function (x) { return !x.inQuestaScheda; }).length;
-        const testo = tx.altre(altre);
+        const quante = LogicaLab.session.list().length;
+        const testo = tx.tutte(quante);
         if (bAltre.textContent !== testo) bAltre.textContent = testo;
       }
     };

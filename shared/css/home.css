@@ -13,6 +13,6 @@
 .tag--ok { background: var(--ok-soft); color: var(--ok-text); }
 #gruppi > .group + .group { margin-top: 2rem; }
 
-.home-sessions__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
-.home-sessions__head h2 { margin: 0; }
+.home-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.home-head h1 { margin: 0; }
 .home-sessions__name { font-weight: 600; }
