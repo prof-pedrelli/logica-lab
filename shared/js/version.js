@@ -17,7 +17,7 @@ LogicaLab.version = (function () {
       versione: '1.42.0',
       data: '2026-12-23',
       novita: [
-        'Nei due Sudoku puoi rifare una prova già affrontata: tocca la sua tessera e scegli «Rifai questa prova».',
+        'In tutte le app puoi rifare una prova già affrontata: tocca la sua tessera e scegli «Rifai questa prova».',
         'Rifarla non conta una seconda volta; se riesce, la tessera prende il segno ↻.'
       ],
       storia: [

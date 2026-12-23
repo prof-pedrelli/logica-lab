@@ -280,8 +280,9 @@
       newBest = r.newBest;
       sessionDone++;
       LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(levelEl.value).name, solved: solved, helped: helped,
-        hints: tally.hints, errors: tally.errors, solution: tally.solution });
+        hints: tally.hints, errors: tally.errors, solution: tally.solution, puzzle: puzzle });
     }
+    if (LogicaLab.replay.active()) LogicaLab.replay.done(solved && !tally.solution);
     updateProgress();
     updateTimer();
     saveState();
@@ -576,4 +577,29 @@
   const restored = restore();
   if (urlSeed && !(restored && puzzle.seed === urlSeed)) newPuzzle(false, urlSeed);
   else if (!restored) newPuzzle(false);
+
+  /* «Rifai questa prova» (shared/js/replay.js): lo stesso schema, da capo. recorded = true: non conta di nuovo. */
+  LogicaLab.replay.register(APP_ID, {
+    save: saveState,
+    open: function (p, nome) {
+      endOpening();
+      const level = LEVELS.find(l => l.name === nome) || LEVELS[0];
+      levelEl.value = level.id;
+      puzzle = p;
+      applyNames();
+      marks = new Array(p.n * p.n).fill(0);
+      history = []; finished = false;
+      tally = LogicaLab.progress.newTally(level.name);
+      recorded = true; helped = false; hintStep = 0; elapsed = 0; focusIdx = 0;
+      resetView();
+      setMode('star');
+      clearFeedback();
+      render(); updateTimer(); saveState();
+    },
+    close: function () {
+      endOpening();
+      clearFeedback();
+      if (!restore()) newPuzzle(false);
+    }
+  });
 })();

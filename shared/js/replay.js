@@ -2,13 +2,13 @@
    La sessione conserva lo schema di ogni prova conclusa; da una tessera lo si può rifare da capo. Rifare non è una prova
    nuova: esito, conteggi, obiettivi, progressi e Traguardi non cambiano. Se riesce, la tessera prende il segno ↻.
    Mentre si rifà, la partita in corso resta salvata com'era (progress.js non scrive) e al ritorno si ripristina.
-   Un'app aderisce con LogicaLab.replay.register(appId, { save(), open(puzzle), close() }), chiamata dopo l'avvio.
+   Un'app aderisce con LogicaLab.replay.register(appId, { save(), open(puzzle, nomeGrado), close() }), chiamata dopo l'avvio.
    Va caricato dopo session.js e prima dello script dell'app. */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.replay = (function () {
   const KEY = 'logicalab.replay.tab';                  // sessionStorage: richiesta fatta da un'altra app
-  const APPS = ['sudoku-errori', 'sudoku-regioni'];    // le app che per ora sanno rifare una prova
+  const APPS = ['sudoku-errori', 'sudoku-regioni', 'star-battle-errori', 'star-battle-ultime-stelle', 'hashi-errori', 'hashi-errori-2-ponti'];
   let app = null;                                      // { id, adapter }
   let corso = null;                                    // { sid, i } mentre si rifà
   let barra = null, testo = null;
@@ -47,7 +47,7 @@ LogicaLab.replay = (function () {
     corso = { sid: sid, i: i };
     document.documentElement.dataset.rifaccio = 'true';
     mostraBarra('Stai rifacendo la prova ' + (i + 1) + '. Non conta una seconda volta.');
-    app.adapter.open(e.puzzle);
+    app.adapter.open(e.puzzle, e.level);
     barra.scrollIntoView({ block: 'nearest' });
     return true;
   }

@@ -212,8 +212,9 @@
       sessionDone++;
       const lvl = LEVELS.find(l => l.id === levelEl.value);
       LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: lvl ? lvl.name : levelEl.value, solved: solved, helped: helped,
-        hints: tally.hints, errors: tally.errors, solution: tally.solution });
+        hints: tally.hints, errors: tally.errors, solution: tally.solution, puzzle: puzzle });
     }
+    if (LogicaLab.replay.active()) LogicaLab.replay.done(solved && !tally.solution);
     updateProgress();
     updateTimer();
     saveState();
@@ -511,4 +512,27 @@
 
   updateProgress();
   if (!restore()) newPuzzle();
+
+  /* «Rifai questa prova» (shared/js/replay.js): lo stesso schema, da capo. recorded = true: non conta di nuovo. */
+  LogicaLab.replay.register(APP_ID, {
+    save: saveState,
+    open: function (p, nome) {
+      endOpening();
+      const level = LEVELS.find(l => l.name === nome) || LEVELS[0];
+      levelEl.value = level.id;
+      puzzle = p;
+      applyNames();
+      result = StarBattle.evaluate(puzzle);
+      marked = new Set(); history = []; finished = false;
+      tally = LogicaLab.progress.newTally(level.name);
+      recorded = true; helped = false; hintStep = 0; elapsed = 0;
+      clearFeedback();
+      render(); updateTimer(); saveState();
+    },
+    close: function () {
+      endOpening();
+      clearFeedback();
+      if (!restore()) newPuzzle();
+    }
+  });
 })();
