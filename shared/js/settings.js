@@ -189,6 +189,47 @@ LogicaLab.settings = (function () {
     return pane;
   }
 
+  /* «Codice lezione»: apre l'attività (activity.js) e ricarica la pagina, che riparte con i dati della lezione. */
+  function buildLezione() {
+    const box = document.createElement('form');
+    box.className = 'stack';
+    box.noValidate = true;
+    const h = document.createElement('h3');
+    h.className = 'settings-section';
+    h.textContent = 'Modalità lezione';
+    const field = document.createElement('div');
+    field.className = 'field';
+    const label = document.createElement('label');
+    label.htmlFor = 'set-lezione';
+    label.textContent = 'Codice lezione';
+    const input = document.createElement('input');
+    input.id = 'set-lezione'; input.type = 'text'; input.className = 'text-input'; input.maxLength = 60; input.autocomplete = 'off'; input.spellcheck = false;
+    const help = document.createElement('p');
+    help.className = 'field__help';
+    const att = LogicaLab.activity.current();
+    help.textContent = att
+      ? 'È attiva la lezione della classe ' + att.classe + '. Per finirla usa «Concludi attività», in alto. Un codice diverso ne inizia un\u2019altra.'
+      : 'Incolla il codice che trovi su Classroom. Senza codice non cambia nulla.';
+    field.append(label, input, help);
+    const esito = document.createElement('p');
+    esito.className = 'field__help';
+    esito.setAttribute('role', 'status');
+    const ok = document.createElement('button');
+    ok.type = 'submit';
+    ok.className = 'btn';
+    ok.textContent = 'Attiva la modalità lezione';
+    box.append(h, field, ok, esito);
+    box.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const r = LogicaLab.activity.start(input.value);
+      if (!r.ok) { esito.textContent = r.messaggio; return; }
+      if (att && r.activity.id === att.id) { esito.textContent = 'Questo codice è già attivo.'; return; }
+      try { sessionStorage.setItem('logicalab.activity.started', '1'); } catch (err) { /* ignora */ }
+      location.reload();
+    });
+    return box;
+  }
+
   /* Apre il pannello. appId è l'app corrente (assente nella home). */
   function open(appId) {
     let dlg;
@@ -229,6 +270,7 @@ LogicaLab.settings = (function () {
       });
       globalPane.insertBefore(quem.el, globalPane.firstChild);
     }
+    if (window.LogicaLab && LogicaLab.activity && LogicaLab.lessonCode) globalPane.insertBefore(buildLezione(), globalPane.firstChild);     // in cima: si usa a inizio lezione
     const reset = document.createElement('button');
     reset.type = 'button';
     reset.className = 'btn btn--link';

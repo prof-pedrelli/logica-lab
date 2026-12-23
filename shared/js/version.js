@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.38.0',
+      versione: '1.39.0',
       data: '2026-12-23',
       novita: [
-        'Terzo pezzo della modalità lezione: con «Concludi attività» si rivede il percorso della lezione, si scarica il resoconto e si cancellano i dati dal computer.',
-        'Il campo per il codice della lezione non c\'è ancora, quindi per ora non cambia nulla.'
+        'C\'è la modalità lezione: incolla in Impostazioni il codice che trovi su Classroom. Senza codice non cambia nulla.',
+        'Alla fine, «Concludi attività» prepara il resoconto con un QR (senza nomi) e cancella i dati della lezione dal computer.'
       ],
       storia: [
+        { versione: '1.38.0', data: '2026-12-23', novita: [
+        'Terzo pezzo della modalità lezione: con «Concludi attività» si rivede il percorso della lezione, si scarica il resoconto e si cancellano i dati dal computer.',
+        'Il campo per il codice della lezione non c\'è ancora, quindi per ora non cambia nulla.'
+        ] },
         { versione: '1.37.0', data: '2026-12-23', novita: [
         'Secondo pezzo della modalità lezione: l\'app sa raggruppare le sessioni di una lezione e tenerle separate dal resto. Il campo per il codice non c\'è ancora, quindi per te non cambia nulla.'
         ] },

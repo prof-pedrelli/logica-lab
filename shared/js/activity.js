@@ -42,6 +42,8 @@ LogicaLab.activity = (function () {
   }
 
   function sessionIds(id) { return sessions(id).map(s => s.id); }
+  /* Le sessioni come sono salvate (servono al codice del resoconto). */
+  function sessionData(id) { return sessions(id); }
 
   function newId() {
     let s = '';
@@ -185,5 +187,5 @@ LogicaLab.activity = (function () {
     window.addEventListener('storage', e => { if (e.key === KEY && currentId() !== mia) location.reload(); });
   }
 
-  return { start, restart, close, remove, current, currentId, list, who, sessionIds, seen, onOpen };
+  return { start, restart, close, remove, current, currentId, list, who, sessionIds, sessionData, seen, onOpen };
 })();

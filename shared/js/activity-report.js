@@ -1,10 +1,10 @@
 /* Logica Lab – «Concludi attività» (solo modalità lezione, non fa parte del nucleo comune).
    L'attività è tutta la lezione; concludere una sessione (session-ui.js) è un'altra cosa.
    - open(id): finestra in tre passi: 1. il percorso, sessione per sessione in ordine di tempo (niente punti né posizioni);
-     2. salvare il resoconto (immagine PNG; il QR arriva con la prossima tappa); 3. conferma e cancellazione dal computer.
+     2. salvare il resoconto: immagine PNG con il QR, oppure «Copia codice» (activity-code.js); 3. conferma e cancellazione.
    - Nella Home, le attività chiuse e non ancora cancellate si possono salvare da qui.
    - Il pulsante «Concludi attività» lo mette header.js, quando un'attività è aperta.
-   Va caricato dopo session-ui.js e certificate.js, prima di header.js. */
+   Va caricato dopo session-ui.js, certificate.js, vendor/qrcode.js e activity-code.js, prima di header.js. */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.activityReport = (function () {
@@ -54,6 +54,24 @@ LogicaLab.activityReport = (function () {
     return out;
   }
 
+  /* ---------- Il codice e il QR ---------- */
+  function codice(id) {
+    const a = A().list().filter(x => x.id === id)[0];
+    return a ? LogicaLab.activityCode.build(a, A().sessionData(id)) : '';
+  }
+  /* Il QR del testo, o null se è troppo lungo perfino con la correzione più leggera. */
+  function qr(testo) {
+    for (const livello of ['M', 'L']) {
+      try {
+        const q = window.qrcode(0, livello);
+        q.addData(testo, 'Alphanumeric');
+        q.make();
+        return q;
+      } catch (e) { /* troppo lungo: si prova il livello successivo */ }
+    }
+    return null;
+  }
+
   /* ---------- L'immagine del resoconto ---------- */
   function draw(canvas, dati) {
     const W = 1240, PASSO = 40;
@@ -61,8 +79,13 @@ LogicaLab.activityReport = (function () {
       testa: (i + 1) + '. ' + titolo(x.sum) + ' – ' + S().clockText(x.sum.startedAt),
       righe: righe(x).concat(x.traguardi.map(t => '★ ' + t))
     }));
+    const q = dati.codice ? qr(dati.codice) : null;
+    const n = q ? q.getModuleCount() : 0;
+    const punto = q ? Math.max(4, Math.floor(640 / n)) : 0;       // pixel interi: il QR resta nitido
+    const lato = n * punto;
+    const elenco = 420 + blocchi.reduce((h, b) => h + 70 + b.righe.length * PASSO, 0);
     canvas.width = W;
-    canvas.height = 420 + blocchi.reduce((h, b) => h + 70 + b.righe.length * PASSO, 0);
+    canvas.height = elenco + (q ? lato + 8 * punto + 80 : 60);
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, canvas.height);
     ctx.strokeStyle = '#3b5bdb'; ctx.lineWidth = 8; ctx.strokeRect(30, 30, W - 60, canvas.height - 60);
@@ -83,6 +106,14 @@ LogicaLab.activityReport = (function () {
       b.righe.forEach(r => { y += PASSO; scrivi(r, 120, y, 28, '400', '#1f2430'); });
       y += 70;
     });
+    if (q) {
+      const x0 = Math.floor((W - lato) / 2), y0 = elenco + 4 * punto;      // 4 punti di margine bianco attorno
+      ctx.fillStyle = '#000000';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(x0 + c * punto, y0 + r * punto, punto, punto);
+      scrivi('QR per l\u2019insegnante: contiene solo i dati delle prove, senza nomi.', 80, y0 + lato + 4 * punto + 30, 26, '400', '#5a6275');
+    } else {
+      scrivi('Il codice è troppo lungo per un QR: usa «Copia codice».', 80, elenco, 26, '400', '#5a6275');
+    }
   }
 
   /* ---------- La finestra in tre passi ---------- */
@@ -106,7 +137,7 @@ LogicaLab.activityReport = (function () {
     const t = (uno, molti) => (chi.pair ? molti : uno);
     const stato = { passo: 1, nome: chi.name, salvato: false };
     const wrap = el('div', 'stack');
-    const dati = () => ({ nome: stato.nome.trim(), classe: a.classe, inizio: a.startedAt, percorso: percorso(id) });
+    const dati = () => ({ nome: stato.nome.trim(), classe: a.classe, inizio: a.startedAt, percorso: percorso(id), codice: codice(id) });
     let dlg;
 
     function vai(n) {
@@ -145,7 +176,7 @@ LogicaLab.activityReport = (function () {
       const inp = el('input', 'text-input');
       inp.id = 'att-nome'; inp.type = 'text'; inp.maxLength = 70; inp.autocomplete = 'off'; inp.value = stato.nome;
       f.append(lab, inp);
-      const canvas = el('canvas', 'cert-preview');
+      const canvas = el('canvas', 'cert-preview att-anteprima');
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', 'Anteprima del resoconto della lezione');
       inp.addEventListener('input', () => { stato.nome = inp.value; draw(canvas, dati()); });
@@ -153,7 +184,20 @@ LogicaLab.activityReport = (function () {
       fila(btn('Scarica PNG', 'btn btn--primary', () => {
         canvas.toBlob(b => LogicaLab.certificate.download(b, 'resoconto-lezione-logica-lab.png'), 'image/png');
         stato.salvato = true;
-      }));
+      }), btn('Copia codice', 'btn', () => copia()));
+      const lc = el('label', '', 'Codice (stesso contenuto del QR, senza nomi)');
+      lc.htmlFor = 'att-codice';
+      const area = el('textarea', 'text-input att-codice');
+      area.id = 'att-codice'; area.readOnly = true; area.rows = 3; area.value = dati().codice;
+      const esito = el('p', 'ses-note');
+      esito.setAttribute('role', 'status');
+      wrap.append(lc, area, esito);
+      /* Se il browser non permette di copiare, il codice resta selezionato: basta Ctrl+C. */
+      function copia() {
+        const aMano = () => { area.focus(); area.select(); esito.textContent = 'Il codice è selezionato: ' + t('copialo', 'copiatelo') + ' con Ctrl+C (Cmd+C sul Mac).'; };
+        if (!navigator.clipboard) { aMano(); return; }
+        navigator.clipboard.writeText(area.value).then(() => { stato.salvato = true; esito.textContent = 'Codice copiato.'; }, aMano);
+      }
       wrap.appendChild(el('p', 'ses-note', 'Facoltativo: se ' + t('vuoi', 'volete') + ', ' + t('invia', 'inviate') + ' l\u2019immagine all\u2019insegnante su Classroom.'));
       wrap.appendChild(el('p', 'ses-note', 'Attenzione: il file scaricato resta su questo computer, di solito nella cartella Download, anche dopo aver concluso l\u2019attività.'));
       fila(btn('Avanti', 'btn btn--outline', () => vai(3)), btn('Indietro', 'btn', () => vai(1)));
@@ -162,7 +206,7 @@ LogicaLab.activityReport = (function () {
 
     function passo3(d) {
       if (!stato.salvato && d.percorso.sessioni.length) {
-        wrap.appendChild(el('p', '', t('Non hai', 'Non avete') + ' ancora scaricato il resoconto: dopo la cancellazione non si potrà più avere.'));
+        wrap.appendChild(el('p', '', t('Non hai', 'Non avete') + ' ancora scaricato il resoconto né copiato il codice: dopo la cancellazione non si potranno più avere.'));
       }
       wrap.appendChild(el('p', '', 'Concludendo l\u2019attività si cancellano da questo computer le sue sessioni, le partite a metà e i progressi. Non si può tornare indietro.'));
       wrap.appendChild(el('p', 'ses-note', 'I file già scaricati non si cancellano: restano sul computer.'));
@@ -201,6 +245,16 @@ LogicaLab.activityReport = (function () {
     prima.parentNode.insertBefore(box, prima);
   }
 
+  function confermaAttivazione() {
+    let attivata = false;
+    try { attivata = sessionStorage.getItem('logicalab.activity.started') === '1'; sessionStorage.removeItem('logicalab.activity.started'); } catch (e) { /* ignora */ }
+    if (!attivata || !A().current()) return;
+    const box = el('div', 'stack');
+    box.appendChild(el('p', '', 'Da adesso le sessioni su questo computer fanno parte dell\u2019attività della lezione. Alla fine della lezione usa «Concludi attività», in alto.'));
+    const d = LogicaLab.ui.dialog('Modalità lezione attiva', box);
+    box.appendChild(btn('Ho capito', 'btn btn--primary', () => d.close()));
+  }
+
   function confermaCancellazione() {
     let fatto = false;
     try { fatto = sessionStorage.getItem(FATTO_KEY) === '1'; sessionStorage.removeItem(FATTO_KEY); } catch (e) { /* ignora */ }
@@ -215,7 +269,8 @@ LogicaLab.activityReport = (function () {
     const gruppi = document.getElementById('gruppi');
     if (gruppi) mountHome(gruppi);
     confermaCancellazione();
+    confermaAttivazione();
   }
 
-  return { open, percorso, conti, righe, draw };
+  return { open, percorso, conti, righe, codice, draw };
 })();
