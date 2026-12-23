@@ -326,6 +326,14 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
   background: var(--surface-2); border-left: 4px solid var(--control-line); border-radius: var(--radius-sm); }
 .zone-note[hidden] { display: none; }
 
+/* Schema mostrato come soluzione dell'app (shared/js/actions-zone.js): cornice tratteggiata nel colore della sessione e
+   un'etichetta «Soluzione». Distingue la soluzione dell'app da qualunque schema lavorato dall'utente. */
+.board-wrap.is-solution { position: relative; margin: .3rem 0 .6rem; }
+.board-wrap.is-solution > :not(.solution-tag) { outline: 3px dashed var(--sess); outline-offset: 5px; }
+.solution-tag { position: absolute; top: -1.45rem; left: 50%; transform: translateX(-50%); z-index: 2;
+  background: var(--sess); color: var(--sess-on); font-weight: 700; font-size: .85rem; letter-spacing: .04em;
+  padding: .12rem .9rem; border-radius: 999px; white-space: nowrap; }
+
 /* Regole richiudibili: aperte la prima volta, poi chiuse (shared/js/layout.js). Compatte: una riga sottile da chiuse. */
 details.rules-panel { padding: .2rem 1rem; }
 details.rules-panel[open] { padding-bottom: .75rem; }

@@ -19,7 +19,14 @@
           e Mostra la soluzione; Annulla senza mosse; correzione in corso (Sudoku errori); aiuti: dopo il terzo aiuto
           «Fornisci aiuto» resta non disponibile finché lo schema non cambia (una mossa, un segno, un annulla) o si ricomincia.
         - un'app può aggiungere una regola sua con LogicaLab.actions.set(id, disponibile, sorgente, motivo).
-      «Ricomincia» e «Cambia schema» non si bloccano mai. */
+      «Ricomincia» e «Cambia schema» non si bloccano mai.
+
+   3) «Mostra la soluzione» (#btn-reveal, nella zona di uscita sopra «Cambia schema», suite 1.35.0): è una rinuncia, un'uscita
+      dall'allenamento, non un altro aiuto. Resta non disponibile finché in quello schema non si è visto il 3° aiuto; poi resta
+      disponibile fino alla fine dello schema (si riazzera con «Ricomincia» e con «Cambia schema»). Lo stato «sbloccata» viene
+      salvato insieme alla partita (campo sbloccata). Le app chiedono conferma e poi chiamano LogicaLab.actions.solution(true):
+      lo schema prende la cornice «Soluzione» (.board-wrap.is-solution con l'etichetta .solution-tag, campo salvato soluzione)
+      che dura finché lo schema non ricomincia; la sessione registra lo schema come «esaminato» (○), non come risolto. */
 (function () {
   const L = (window.LogicaLab = window.LogicaLab || {});
   const ID = ['btn-undo', 'btn-restart', 'btn-hint', 'btn-none', 'btn-check', 'btn-new', 'btn-reveal'];
@@ -130,6 +137,24 @@
 
   /* Le regole, dal salvataggio della partita (ogni app salva a ogni mossa, segno, annulla, aiuto, conclusione) */
   let firmaTre = null;         // «dove eravamo» quando l'aiuto 3 è stato dato
+  let sbloccata = false;       // il 3° aiuto è già stato visto in questo schema: la soluzione si può chiedere
+  let soluzione = false;       // lo schema mostrato è la soluzione dell'app
+
+  function disegnaSoluzione() {
+    const w = document.getElementById('board-wrap');
+    document.documentElement.setAttribute('data-soluzione', soluzione ? 'true' : 'false');
+    if (!w) return;
+    w.classList.toggle('is-solution', soluzione);
+    let t = w.querySelector('.solution-tag');
+    if (soluzione && !t) {
+      t = document.createElement('span');
+      t.className = 'solution-tag';
+      t.setAttribute('aria-hidden', 'true');
+      t.textContent = 'Soluzione';
+      w.appendChild(t);
+    }
+    if (!soluzione && t) t.remove();
+  }
   function firma(h) { return h.length + ':' + (h.length ? JSON.stringify(h[h.length - 1]) : ''); }
 
   function daStato(s, caricato) {
@@ -148,6 +173,14 @@
     if (!finito && (s.hintStep || 0) >= 3 && (inAiuto || (caricato && firmaTre === null))) firmaTre = f;
     if (finito || (s.hintStep || 0) < 3) firmaTre = null;
     set('btn-hint', firmaTre === null || f !== firmaTre, 'aiuti', 'Hai già visto tutti gli aiuti per questo passo: prova a fare la mossa.');
+
+    /* Soluzione: si sblocca al 3° aiuto e resta; si riazzera quando lo schema ricomincia (nessuna mossa, nessun aiuto) */
+    if (!finito && hist.length === 0 && !(s.hintStep > 0)) sbloccata = false;
+    if (!finito && (s.hintStep || 0) >= 3) sbloccata = true;
+    if (caricato && s.sbloccata && !finito) sbloccata = true;
+    set('btn-reveal', sbloccata || finito, 'aiuti', 'Prima usa gli aiuti: la soluzione si sblocca dopo l\u2019ultimo.');
+    if (caricato) soluzione = !!s.soluzione && finito; else if (!finito) soluzione = false;
+    disegnaSoluzione();
   }
 
   const P = L.progress;
@@ -155,12 +188,21 @@
   if (P && typeof P.saveGame === 'function' && app) {
     const salva = P.saveGame;
     P.saveGame = function (appId, state) {
-      const r = salva.apply(this, arguments);
-      try { if (appId === app) daStato(state, false); } catch (err) { /* le regole non devono mai rompere il gioco */ }
-      return r;
+      let st = state;
+      try {
+        if (appId === app) {
+          daStato(state, false);
+          st = Object.assign({}, state, { sbloccata: sbloccata, soluzione: soluzione });
+        }
+      } catch (err) { /* le regole non devono mai rompere il gioco */ }
+      return salva.call(this, appId, st);
     };
     try { daStato(P.loadGame ? P.loadGame(app) : null, true); } catch (err) { /* ignora */ }
   }
 
-  L.actions = { set: set, disponibile: disponibile };
+  L.actions = {
+    set: set,
+    disponibile: disponibile,
+    solution: function (on) { soluzione = !!on; disegnaSoluzione(); }     // da chiamare in reveal(), prima di finish()
+  };
 })();

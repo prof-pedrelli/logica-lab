@@ -43,7 +43,7 @@
 
       </div>
 
-      <!-- Fascia a destra: zona operativa (comandi), zona di uscita (risposte), messaggi, soluzione e sessione -->
+      <!-- Fascia a destra: zona operativa (comandi), zona di uscita (risposte e soluzione), messaggi e sessione -->
       <aside class="card side-panel stack" aria-label="Azioni, messaggi e sessione">
         <!-- Zona operativa: comandi all'app (imperativi: «tu, app, annulla») -->
         <div class="zone zone-op stack" role="group" aria-label="Comandi">
@@ -61,15 +61,15 @@
             <button id="btn-none" class="btn btn--outline">Zero errori</button>
             <button id="btn-check" class="btn btn--outline btn--waiting" data-segni>? errori</button>
           </div>
+          <!-- Uscita dall'allenamento: grigio finché non hai visto l'ultimo aiuto (shared/js/actions-zone.js) -->
+          <div class="btn-row">
+            <button id="btn-reveal" class="btn">Mostra la soluzione</button>
+          </div>
           <button id="btn-new" class="btn side-panel__new"><span aria-hidden="true">↻</span> Cambia schema</button>
         </div>
         <div id="pane-msg" class="stack">
           <p id="side-empty" class="side-empty">Qui compariranno i messaggi e gli aiuti che chiedi.</p>
           <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
-        </div>
-        <!-- Azione da proteggere: in fondo, piccola -->
-        <div class="link-row">
-          <button id="btn-reveal" class="btn--link">Mostra la soluzione</button>
         </div>
         <details class="ses-details">
           <summary><span id="progress" class="progress-note"></span></summary>

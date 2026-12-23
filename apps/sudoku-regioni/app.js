@@ -563,8 +563,8 @@
     if (finished) return;
     const box = document.createElement('div');
     box.className = 'stack';
-    box.innerHTML = '<p>Vuoi vedere la soluzione? Lo schema verrà considerato concluso e non potrai più spostare i pezzi. ' +
-                    'Se preferisci, puoi chiedere un aiuto e continuare a provare.</p>';
+    box.innerHTML = '<p>Vuoi vedere la soluzione? Questo schema finisce qui: non conta come risolto e i tuoi tentativi non vengono mostrati. ' +
+                    'Con «Ricomincia» potrai riprovarlo; se preferisci, continua a provare.</p>';
     const row = document.createElement('div');
     row.className = 'row';
     const yes = document.createElement('button');
@@ -580,6 +580,7 @@
 
   function reveal() {
     if (finished) return;
+    LogicaLab.actions.solution(true);      // cornice «Soluzione» (shared/js/actions-zone.js)
     helped = true;
     slots = {};
     empties().forEach(s => { slots[s] = s; });

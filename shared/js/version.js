@@ -14,14 +14,19 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.34.0',
+      versione: '1.35.0',
       data: '2026-12-23',
       novita: [
+        '«Mostra la soluzione» non è più un link in fondo alla fascia: è un pulsante nella zona di uscita, sopra «Cambia schema». È grigio finché non hai visto l\'ultimo aiuto; premendolo prima, un messaggio spiega perché.',
+        'Vedere la soluzione è una rinuncia: prima di mostrarla l\'app chiede conferma e dice che lo schema finisce lì, senza contare come risolto. I tuoi tentativi non vengono mostrati e nella sessione lo schema resta «esaminato».',
+        'La soluzione ha una veste tutta sua: lo schema è racchiuso in una cornice tratteggiata con la scritta «Soluzione», così non si confonde con uno schema lavorato da te.'
+      ],
+      storia: [
+        { versione: '1.34.0', data: '2026-12-23', novita: [
         'Regola unica per i pulsanti: quando un pulsante non si può usare diventa grigio con il bordo tratteggiato, e se lo premi non resta muto ma dice perché e quali pulsanti puoi usare in quel momento.',
         'Dopo il terzo aiuto «Fornisci aiuto» si ferma e invita a provare la mossa; torna disponibile appena lo schema cambia (una mossa, un segno, un annulla) oppure con «Ricomincia».',
         'A schema concluso Annulla, aiuto, risposte e «Mostra la soluzione» non sono più disponibili; restano «Ricomincia» e «Cambia schema». «Annulla» è grigio anche quando non c\'è niente da annullare.'
-      ],
-      storia: [
+        ] },
         { versione: '1.33.0', data: '2026-12-23', novita: [
         'Gli avvisi sulla sessione (sessione in pausa da riprendere, obiettivo raggiunto) non sono più una fascia larga come tutta la pagina: stanno nella scheda della sessione, a sinistra.',
         'Senza sessione non c\'è nessun avviso in più: nella scheda c\'è già «Nessuna sessione in corso» con il pulsante «Inizia una sessione» e la frase «Puoi scegliere un obiettivo oppure allenarti liberamente».',
