@@ -15,9 +15,9 @@
   header.innerHTML =
     '<div class="ll-header__inner">' +
       '<a class="ll-brand" href="' + root + 'index.html">' +
-        '<img class="ll-brand__logo" src="' + root + 'shared/logo.svg" alt="">Logica Lab' +
+        '<img class="ll-logo ll-brand__logo" src="' + root + 'shared/loghi/logo-logica-lab.svg" alt="">Logica Lab' +
       '</a>' +
-      (current ? '<span class="ll-header__app">' + current.title + '</span>' : '') +
+      (current ? '<span class="ll-header__app"><img class="ll-logo ll-header__app-logo" src="' + root + 'shared/loghi/' + current.logo + '" alt="">' + current.title + '</span>' : '') +
       '<nav class="ll-header__nav">' +
         (current ? '<a href="' + root + 'index.html">Tutte le app</a>' : '') +
         '<button type="button" class="btn ll-settings-btn" id="ll-open-settings" aria-haspopup="dialog" aria-label="Impostazioni"><span aria-hidden="true">⚙</span> <span class="ll-btn-testo">Impostazioni</span></button>' +

@@ -132,14 +132,16 @@ body[data-app] .container, body[data-app] .ll-header__inner { max-width: 1560px;
   color: var(--text);
   text-decoration: none;
 }
-.ll-brand__logo {          /* immagine shared/logo.svg: colori fissi, non segue i temi */
+.ll-logo { border-radius: 18%; }   /* loghi di shared/loghi/: colori fissi; l'angolo serve al filo dei temi scuri */
+/* Nelle app il logo del gioco fa da separatore al posto di «›»: occupa lo stesso spazio, così i pulsanti non vanno a capo. */
+body[data-app] .ll-header__inner { column-gap: .4rem; }
+.ll-header__app-logo { width: 1.15rem; height: 1.15rem; vertical-align: middle; margin: -3px .2rem -1px 0; }
+.ll-brand__logo {
   width: 1.9rem;
   height: 1.9rem;
   flex: none;
-  border-radius: 18%;     /* come gli angoli del disegno: serve al filo dei temi scuri */
 }
 .ll-header__app { color: var(--text-soft); }
-.ll-header__app::before { content: "›"; margin-right: .6rem; color: var(--text-soft); }
 .ll-header__nav { margin-left: auto; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .ll-settings-btn { padding: .3rem .8rem; min-height: 40px; }
 .ll-footer {
@@ -207,7 +209,7 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 }
 .app-card { text-decoration: none; color: inherit; display: block; }
 .app-card:hover { border-color: var(--brand); }
-.app-card__icon { font-size: 2rem; }
+.app-card__logo { display: block; width: 3rem; height: 3rem; }
 .app-card--soon { opacity: .75; pointer-events: none; }
 .tag {
   display: inline-block;

@@ -12,7 +12,7 @@ logica-lab/
 ├── netlify.toml                publish = "."  (nessun build)
 ├── .nojekyll                   file vuoto: GitHub Pages pubblica la cartella così com'è, senza Jekyll
 ├── shared/                     pezzi comuni a tutte le app
-│   ├── logo.svg                logo della suite (provvisorio): intestazione e icona della scheda; per cambiarlo basta sostituire questo file
+│   ├── loghi/                  loghi provvisori della suite, delle famiglie e delle app (SVG): per cambiarne uno basta sostituire il suo file
 │   ├── css/base.css            variabili, bottoni, schede, feedback, header
 │   ├── css/home.css            stili della Home (gruppi, schede, etichette)
 │   ├── css/hashi.css           stili comuni delle app Hashi (schema in SVG, isole, ponti)

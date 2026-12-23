@@ -17,6 +17,14 @@
     return n;
   }
 
+  /* Logo da shared/loghi/: decorativo, il nome è sempre scritto accanto. */
+  function logo(file, cls) {
+    const img = el('img', 'll-logo ' + cls);
+    img.src = 'shared/loghi/' + file;
+    img.alt = '';
+    return img;
+  }
+
   /* «Hai risolto 3 sfide», «Hai provato 2 sfide», «Non l'hai ancora provata» */
   function testoProgressi(id) {
     const p = LogicaLab.progress ? LogicaLab.progress.get(id) : { tried: 0, solved: 0 };
@@ -33,8 +41,7 @@
     const soon = app.status === 'soon';
     const card = el(soon ? 'div' : 'a', 'card app-card' + (soon ? ' app-card--soon' : ''));
     if (!soon) card.href = app.path;
-    card.appendChild(el('div', 'app-card__icon', app.icon));
-    card.lastChild.setAttribute('aria-hidden', 'true');
+    card.appendChild(logo(app.logo, 'app-card__logo'));
     card.appendChild(el('h3', '', app.title));
     card.appendChild(el('p', '', soon ? 'Sta arrivando: ci stiamo lavorando.' : app.description));
 
@@ -58,6 +65,7 @@
     const head = el('div', 'group__head');
     const h = el('h2', '', g.titolo);
     h.id = 'gr-' + g.id;
+    h.prepend(logo(g.logo, 'group__logo'));
     head.appendChild(h);
     head.appendChild(el('p', 'group__desc', g.descrizione));
     sec.appendChild(head);

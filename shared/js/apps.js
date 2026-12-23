@@ -9,18 +9,20 @@
    maestro) e che cosa significa per quell'app: `significato` è la frase breve, `dettagli` le righe della scheda sotto il
    selettore (shared/js/grade-info.js). `passi` (facoltativo) dice come cambia la prova dentro il grado.
    `maestro` (la Leggenda) è il grado che si apre con un patto.
+   `logo` (di app e gruppi) è il nome del file in shared/loghi/.
    `nuova: true` mostra l'etichetta «Nuova» (toglila dopo qualche settimana). */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.gruppi = [
-  { id: 'star-battle', titolo: 'Star Battle', descrizione: 'Metti le stelle nello schema: senza che si tocchino e in ogni riga, colonna e regione.', ordine: 1 },
-  { id: 'hashi', titolo: 'Hashi', descrizione: 'Collega le isole con i ponti, rispettando il numero scritto su ogni isola.', ordine: 2 },
-  { id: 'sudoku', titolo: 'Sudoku', descrizione: 'Riempi la griglia con i numeri, senza ripeterli.', ordine: 3 }
+  { id: 'star-battle', titolo: 'Star Battle', logo: 'famiglia-star-battle.svg', descrizione: 'Metti le stelle nello schema: senza che si tocchino e in ogni riga, colonna e regione.', ordine: 1 },
+  { id: 'hashi', titolo: 'Hashi', logo: 'famiglia-hashi.svg', descrizione: 'Collega le isole con i ponti, rispettando il numero scritto su ogni isola.', ordine: 2 },
+  { id: 'sudoku', titolo: 'Sudoku', logo: 'famiglia-sudoku.svg', descrizione: 'Riempi la griglia con i numeri, senza ripeterli.', ordine: 3 }
 ];
 
 LogicaLab.apps = [
   {
     id: 'star-battle-errori',
+    logo: 'star-battle-trova-errori.svg',
     gruppo: 'star-battle',
     livello: 1,
     title: 'Star Battle: trova gli errori',
@@ -65,6 +67,7 @@ LogicaLab.apps = [
   },
   {
     id: 'star-battle-ultime-stelle',
+    logo: 'star-battle-ultime-stelle.svg',
     gruppo: 'star-battle',
     livello: 2,
     title: 'Star Battle: le ultime stelle',
@@ -109,6 +112,7 @@ LogicaLab.apps = [
   },
   {
     id: 'hashi-errori',
+    logo: 'hashi-un-ponte.svg',
     gruppo: 'hashi',
     livello: 1,
     title: 'Hashi: trova gli errori',
@@ -152,6 +156,7 @@ LogicaLab.apps = [
   },
   {
     id: 'hashi-errori-2-ponti',
+    logo: 'hashi-due-ponti.svg',
     gruppo: 'hashi',
     livello: 2,
     title: 'Hashi (2 ponti): trova gli errori',
@@ -196,6 +201,7 @@ LogicaLab.apps = [
   },
   {
     id: 'sudoku-errori',
+    logo: 'sudoku-trova-errori.svg',
     gruppo: 'sudoku',
     livello: 1,
     title: 'Sudoku: trova gli errori',
@@ -239,6 +245,7 @@ LogicaLab.apps = [
   },
   {
     id: 'sudoku-regioni',
+    logo: 'sudoku-regioni.svg',
     gruppo: 'sudoku',
     livello: 2,
     title: 'Sudoku: puzzle delle regioni',

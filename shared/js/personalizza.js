@@ -24,7 +24,7 @@ LogicaLab.personalizza = (function () {
     box.setAttribute('role', 'img');
     const testa = el('div', 'pers-esempio__testa');
     const logo = el('img', 'pers-esempio__logo');
-    logo.src = (document.body.dataset.root || './') + 'shared/logo.svg';
+    logo.src = (document.body.dataset.root || './') + 'shared/loghi/logo-logica-lab.svg';
     logo.alt = '';
     testa.append(logo, el('span', '', 'Logica Lab'));
     const card = el('div', 'pers-esempio__riquadro');

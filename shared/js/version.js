@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.43.0',
+      versione: '1.44.0',
       data: '2026-12-23',
       novita: [
-        'Logica Lab ha un logo (provvisorio): lo vedi in alto accanto al nome e nella scheda del browser.'
+        'Ogni tipo di puzzle e ogni app hanno il loro logo (provvisorio): nella pagina iniziale, in alto e nella scheda del browser.'
       ],
       storia: [
+        { versione: '1.43.0', data: '2026-12-23', novita: [
+        'Logica Lab ha un logo (provvisorio): lo vedi in alto accanto al nome e nella scheda del browser.'
+        ] },
         { versione: '1.42.0', data: '2026-12-23', novita: [
         'Nei due Sudoku puoi rifare una prova già affrontata: tocca la sua tessera e scegli «Rifai questa prova».',
         'Rifarla non conta una seconda volta; se riesce, la tessera prende il segno ↻.'
