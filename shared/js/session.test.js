@@ -483,5 +483,16 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(S.summary(a) === null && S.summary(b) === null, 'dopo 4 ore dall\u2019ultima attività si cancellano insieme');
 }
 
+/* «Rifai questa prova»: lo schema si conserva; rifarla lascia solo il segno */
+{
+  const S = scheda(new Store());
+  S.record({ app: 'sudoku-errori', appTitle: 'Sudoku', level: 'Esploratore', solved: false, puzzle: { v: 1, n: 7 } });
+  const id = S.summary().id;
+  ok(S.entry(id, 0).puzzle.n === 7 && !S.entry(id, 0).redone && S.entry(id, 5) === null, 'la prova conserva il suo schema');
+  S.replayResult(id, 0);
+  const r = S.summary();
+  ok(r.total === 1 && r.solved === 0 && r.path[0].redone && r.path[0].canRedo && !r.path[0].solved, 'rifatta: esito e conteggi restano, con il segno');
+}
+
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);

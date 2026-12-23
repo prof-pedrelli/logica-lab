@@ -857,3 +857,10 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
   .ll-btn-sessioni::first-letter { text-transform: uppercase; }
   .ll-header__nav { gap: .4rem; }
 }
+
+/* ---------- «Rifai questa prova» (replay.js) ---------- */
+.replay-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .6rem .8rem; border: 2px solid var(--brand); border-radius: var(--radius-sm); background: var(--brand-soft); }
+.replay-bar p { margin: 0; flex: 1 1 14rem; font-weight: 600; }
+.tiles__rifai { display: block; margin-top: .4rem; }
+/* mentre si rifà non si cambia schema né grado: si torna con il pulsante nella barra */
+html[data-rifaccio] #btn-new, html[data-rifaccio] .topbar, html[data-rifaccio] .grade-info { display: none; }

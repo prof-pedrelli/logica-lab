@@ -268,7 +268,7 @@ LogicaLab.session = (function () {
     return true;
   }
 
-  /* Registra uno schema concluso. e = { app, appTitle, level, solved, helped?, hints?, errors?, solution? } */
+  /* Registra uno schema concluso. e = { app, appTitle, level, solved, helped?, hints?, errors?, solution?, puzzle? } */
   function record(e) {
     const s = ensure();
     update(s.id, function (x, db) {
@@ -278,9 +278,27 @@ LogicaLab.session = (function () {
         fascia: fascia, helped: !!e.helped, forced: isForced(x.entries, e.app, fascia)
       });
       Object.assign(x.entries[x.entries.length - 1], conti(e));
+      if (e.puzzle) x.entries[x.entries.length - 1].puzzle = e.puzzle;     // lo schema, per poterla rifare
       segnaPortata(x);
       x.lastActive = Date.now();
       db.last = x.id;
+    });
+    notify();
+  }
+
+  /* La prova numero i (da 0) di una sessione, con lo schema se è stato conservato. */
+  function entry(sid, i) {
+    const s = find(readDb(), sid);
+    const e = s && s.entries[i];
+    return e ? { app: e.app, appTitle: e.appTitle, level: e.level, puzzle: e.puzzle || null, redone: !!e.redone } : null;
+  }
+
+  /* Rifatta con successo: resta un segno; esito, conteggi e Traguardi non cambiano. */
+  function replayResult(sid, i) {
+    update(sid, function (x) {
+      if (!x.entries[i]) return;
+      x.entries[i].redone = true;
+      x.lastActive = Date.now();
     });
     notify();
   }
@@ -471,7 +489,7 @@ LogicaLab.session = (function () {
       total: s.entries.length, solved: s.entries.filter(e => e.solved).length,
       apps: apps, single: apps.length === 1 ? apps[0] : null,
       lastApp: s.entries.length ? s.entries[s.entries.length - 1].app : '',
-      path: s.entries.map(e => ({ app: e.app, appTitle: e.appTitle, level: e.level, fascia: e.fascia || '', solved: !!e.solved, helped: !!e.helped }))
+      path: s.entries.map(e => ({ app: e.app, appTitle: e.appTitle, level: e.level, fascia: e.fascia || '', solved: !!e.solved, helped: !!e.helped, canRedo: !!e.puzzle, redone: !!e.redone }))
     };
   }
 
@@ -618,7 +636,7 @@ LogicaLab.session = (function () {
     return { fascia: fascia, suggerita: fasciaSuggerita(entries, appId), forzato: isForced(entries, appId, fascia) };
   }
 
-  return { colori: COLORI, maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, leave, getName, setName, getWho, setWho, end, summary, approxText, clockText, mountPanel,
+  return { colori: COLORI, maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, leave, entry, replayResult, getName, setName, getWho, setWho, end, summary, approxText, clockText, mountPanel,
            start, pause, switchTo, conclude, remove, markCertDownloaded, list,
            setDetails, rename, markGoalSeen, goalStatus, peekTitle };
 })();

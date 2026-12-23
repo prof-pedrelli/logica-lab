@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.41.0',
+      versione: '1.42.0',
       data: '2026-12-23',
       novita: [
-        'Il pulsante «Tutte le sessioni» è in alto, in tutte le pagine; nella pagina iniziale non c\'è più l\'elenco.',
-        'Nella finestra ogni sessione ha il suo riquadro, con i nomi di chi si allena in primo piano.'
+        'Nei due Sudoku puoi rifare una prova già affrontata: tocca la sua tessera e scegli «Rifai questa prova».',
+        'Rifarla non conta una seconda volta; se riesce, la tessera prende il segno ↻.'
       ],
       storia: [
+        { versione: '1.41.0', data: '2026-12-23', novita: [
+        'Il pulsante «Tutte le sessioni» è in alto, in tutte le pagine; nella pagina iniziale non c\'è più l\'elenco.',
+        'Nella finestra ogni sessione ha il suo riquadro, con i nomi di chi si allena in primo piano.'
+        ] },
         { versione: '1.40.0', data: '2026-12-23', novita: [
         'C\'è il pulsante «Personalizza»: scegli tra i temi Chiaro, Scuro e Caldo e vedi subito un esempio.',
         'Il vecchio menu dei colori non è più in Impostazioni: lì resta «Alto contrasto».'

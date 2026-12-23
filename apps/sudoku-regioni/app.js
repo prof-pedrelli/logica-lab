@@ -461,7 +461,7 @@
 
   /* Dopo uno schema risolto si sale di un passo (mai si scende). Restituisce una frase per il messaggio. */
   function advanceLadder() {
-    if (!autoLadder()) return '';
+    if (!autoLadder() || LogicaLab.replay.active()) return '';
     const lvl = levelOf(puzzle.level);
     const cur = ladder[lvl.id] || 0;
     if (puzzle.step < cur) return '';
@@ -495,8 +495,9 @@
       newBest = r.newBest;
       sessionDone++;
       LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(puzzle.level).name, solved: solved, helped: helped,
-        hints: tally.hints, errors: tally.errors, solution: tally.solution });
+        hints: tally.hints, errors: tally.errors, solution: tally.solution, puzzle: puzzle });
     }
+    if (LogicaLab.replay.active()) LogicaLab.replay.done(solved && !tally.solution);
     selected = null; hinted = null;
     paint();
     updateProgress();
@@ -795,4 +796,25 @@
 
   updateProgress();
   if (!restore()) newPuzzle();
+
+  /* «Rifai questa prova» (shared/js/replay.js): lo stesso schema, da capo. recorded = true: non conta di nuovo. */
+  LogicaLab.replay.register(APP_ID, {
+    save: saveState,
+    open: function (p) {
+      endOpening(); endDrag();
+      levelEl.value = p.level;
+      puzzle = p;
+      applyNames();
+      slots = {}; history = []; selected = null; wrongCells = []; hinted = null;
+      tally = LogicaLab.progress.newTally(levelOf(p.level).name);
+      finished = false; recorded = true; helped = false; hintStep = 0; hintFor = null; elapsed = 0;
+      clearFeedback();
+      paint(); updateTimer(); saveState();
+    },
+    close: function () {
+      endOpening(); endDrag();
+      clearFeedback();
+      if (!restore()) newPuzzle();
+    }
+  });
 })();

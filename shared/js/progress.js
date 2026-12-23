@@ -62,6 +62,8 @@ LogicaLab.progress = (function () {
       writeAll(all);
     },
     saveGame(appId, state) {
+      // mentre si rifà una prova la partita in corso resta com'era (replay.js)
+      if (LogicaLab.replay && LogicaLab.replay.active()) return;
       const g = readGames();
       g[appId] = state;
       try { localStorage.setItem(chiave(GAME_KEY), JSON.stringify(g)); } catch (e) { /* ignora */ }

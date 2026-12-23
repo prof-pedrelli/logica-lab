@@ -100,7 +100,7 @@ LogicaLab.tiles = (function () {
     const r = build(sum, { defaultCount: Number(root.getAttribute('data-default-count')) || 0 });
     /* Schema concluso e ancora sulla scacchiera (layout.js): la prova nuova non è iniziata, la tessera dopo resta «da fare»
        e diventa «in corso» solo con «Cambia schema». */
-    if (document.documentElement.dataset.schemaConcluso === 'true') {
+    if (document.documentElement.dataset.schemaConcluso === 'true' && !(LogicaLab.replay && LogicaLab.replay.active())) {
       r.tiles.forEach(function (t) { if (t.kind === 'corso') t.kind = 'fare'; });
     }
     root.setAttribute('aria-label', 'Percorso della sessione: ' + frase(r));
@@ -131,20 +131,29 @@ LogicaLab.tiles = (function () {
     if (r.hidden) list.appendChild(el('li', 'tiles__more', '…'));
     r.tiles.forEach(function (t) {
       const li = el('li', 'tile tile--' + t.kind);
-      const label = etichetta(t);
+      const fatta = SEGNO[t.kind] ? sum.path[t.n - 1] : null;                /* la prova di questa tessera */
+      const label = etichetta(t) + (fatta && fatta.redone ? ' · rifatta con successo' : '');
       const inner = SEGNO[t.kind] ? SEGNO[t.kind] : (t.kind === 'corso' ? SEGNO_ORA : '');
       if (SEGNO[t.kind]) {
         const b = el('button', 'tile__btn', inner);
         b.type = 'button';
         b.setAttribute('aria-label', label);
-        b.addEventListener('click', function () { caption.textContent = label; });
+        b.addEventListener('click', function () {
+          caption.textContent = label;
+          const R = LogicaLab.replay;
+          if (!R || !fatta || !fatta.canRedo || !R.supports(t.app)) return;
+          const rifai = el('button', 'btn tiles__rifai', 'Rifai questa prova');
+          rifai.type = 'button';
+          rifai.addEventListener('click', function () { R.ask(sum.id, t.n - 1); });
+          caption.appendChild(rifai);
+        });
         li.appendChild(b);
       } else {
         li.appendChild(el('span', 'tile__txt', inner));
         li.setAttribute('aria-label', label);
         if (t.kind === 'corso') li.setAttribute('aria-current', 'step');
       }
-      const num = el('small', 'tile__n', String(t.n));          /* il numero: fuori dalla tessera, per tutte */
+      const num = el('small', 'tile__n', String(t.n) + (fatta && fatta.redone ? ' \u21bb' : ''));          /* il numero: fuori dalla tessera, per tutte */
       num.setAttribute('aria-hidden', 'true');
       li.appendChild(num);
       list.appendChild(li);
