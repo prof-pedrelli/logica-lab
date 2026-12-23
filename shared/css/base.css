@@ -316,8 +316,15 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
    «Cambia schema» diventa il pulsante principale a schema concluso (shared/js/layout.js). */
 .zone > * + * { margin-top: .5rem; }          /* le zone sono anche .stack: qui la distanza interna è più stretta */
 .zone-exit { border-top: 1px solid var(--line); padding-top: .75rem; }
-.btn--waiting { background: var(--surface-2); border-color: var(--control-line); color: var(--text-soft); }
-.btn--waiting:hover { background: var(--surface-2); color: var(--text); }
+/* Pulsante grigio: «? errori» (ancora niente segnato) e i pulsanti non disponibili (shared/js/actions-zone.js).
+   Il bordo tratteggiato lo distingue anche senza il colore; resta toccabile e spiega il perché. */
+.btn--waiting, .btn--unavailable { background: var(--surface-2); border: 2px dashed var(--control-line); color: var(--text-soft); }
+.btn--waiting:hover, .btn--unavailable:hover { background: var(--surface-2); color: var(--text-soft); }
+.btn--unavailable[aria-disabled="true"] { opacity: 1; cursor: not-allowed; }
+.btn--link.btn--unavailable { background: none; border: 0; text-decoration: none; padding: inherit; }
+.zone-note { margin: 0; padding: .5rem .7rem; font-size: .88rem; line-height: 1.35; color: var(--text);
+  background: var(--surface-2); border-left: 4px solid var(--control-line); border-radius: var(--radius-sm); }
+.zone-note[hidden] { display: none; }
 
 /* Regole richiudibili: aperte la prima volta, poi chiuse (shared/js/layout.js). Compatte: una riga sottile da chiuse. */
 details.rules-panel { padding: .2rem 1rem; }

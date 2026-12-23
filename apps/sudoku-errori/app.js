@@ -146,12 +146,9 @@
     el.classList.toggle('is-fixed', fixed);
     el.classList.toggle('is-active', !!fix && !finished && fix.active === key);
   }
-  function paintAll() { cells.forEach(paintCell); syncButtons(); }
+  function paintAll() { cells.forEach(paintCell); }
 
-  function syncButtons() {
-    const lock = !!fix && !finished;
-    btnCheck.disabled = lock; btnNone.disabled = lock; btnUndo.disabled = lock;
-  }
+  /* Durante la correzione e a schema concluso i pulsanti non sono «disponibili»: lo gestisce shared/js/actions-zone.js. */
 
   function setMark(key, on) {
     if (on) marks.add(key); else marks.delete(key);

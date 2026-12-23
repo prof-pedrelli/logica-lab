@@ -249,14 +249,10 @@
 
   function paint() {
     withFocus(() => { renderBoard(); renderDock(); });
-    syncButtons();
     updateStatus();
   }
 
-  function syncButtons() {
-    btnUndo.disabled = finished || history.length === 0;
-    btnCheck.disabled = finished;
-  }
+  /* Annulla senza mosse e a schema concluso i pulsanti non sono «disponibili»: lo gestisce shared/js/actions-zone.js. */
 
   /* ---------- Mosse ---------- */
 
