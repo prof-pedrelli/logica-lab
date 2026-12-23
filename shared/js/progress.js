@@ -6,18 +6,24 @@ window.LogicaLab = window.LogicaLab || {};
 LogicaLab.progress = (function () {
   const KEY = 'logicalab.progress.v1';
 
+  /* In modalità lezione partite e progressi sono dell'attività, non del dispositivo (activity.js). */
+  function chiave(base) {
+    const a = LogicaLab.activity && LogicaLab.activity.currentId();
+    return a ? base + ':' + a : base;
+  }
+
   function readAll() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
+    try { return JSON.parse(localStorage.getItem(chiave(KEY))) || {}; }
     catch (e) { return {}; }
   }
   function writeAll(data) {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* modalità privata: ignora */ }
+    try { localStorage.setItem(chiave(KEY), JSON.stringify(data)); } catch (e) { /* modalità privata: ignora */ }
   }
 
   /* Salvataggio della partita in corso (per riprendere dopo una pausa). */
   const GAME_KEY = 'logicalab.game.v1';
   function readGames() {
-    try { return JSON.parse(localStorage.getItem(GAME_KEY)) || {}; }
+    try { return JSON.parse(localStorage.getItem(chiave(GAME_KEY))) || {}; }
     catch (e) { return {}; }
   }
 
@@ -58,7 +64,7 @@ LogicaLab.progress = (function () {
     saveGame(appId, state) {
       const g = readGames();
       g[appId] = state;
-      try { localStorage.setItem(GAME_KEY, JSON.stringify(g)); } catch (e) { /* ignora */ }
+      try { localStorage.setItem(chiave(GAME_KEY), JSON.stringify(g)); } catch (e) { /* ignora */ }
     },
     loadGame(appId) {
       return readGames()[appId] || null;

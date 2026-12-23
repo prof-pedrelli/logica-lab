@@ -460,5 +460,28 @@ const rec = (S, app, solved) => S.record({ app, appTitle: app, level: 'Esplorato
   ok(r.total === 2 && r.path.length === 2 && r.lastActive === clock.now, 'non entra nei conteggi né nel percorso');
 }
 
+/* 15. Attività: le sessioni stanno nel loro gruppo e si cancellano insieme */
+{
+  const local = new Store();
+  const S = scheda(local), ctx = scheda.ultimo;
+  let att = null;
+  const fuori = S.start({ name: 'Fuori' });
+  ctx.LogicaLab.activity = { currentId: () => att };
+  att = 'AAAA';
+  ok(S.current() === null && S.list().length === 0, 'entrando in un\u2019attività le sessioni di prima non si vedono');
+  ok(S.switchTo(fuori) === false, 'e non si riprendono');
+  ok(S.leave({ app: 'hashi', appTitle: 'Hashi', level: 'Sfida', hints: 1 }) === true && S.list().length === 1, 'la prima prova lasciata fa partire la sessione dell\u2019attività');
+  const a = S.current().id;
+  ok(S.summary().activity === 'AAAA', 'la sessione porta l\u2019id');
+  clock.now += 3 * ORA;
+  const b = S.start({ name: 'Dentro' });
+  clock.now += 2 * ORA;                       // la prima è ferma da 5 ore, l'attività da 2
+  ok(S.list().length === 2 && S.summary(a) !== null, 'finché l\u2019attività è viva restano tutte');
+  att = null;
+  ok(S.list().length === 0, 'fuori dall\u2019attività non si vedono (quella vecchia, senza attività, è scaduta)');
+  clock.now += 2 * ORA + MIN;
+  ok(S.summary(a) === null && S.summary(b) === null, 'dopo 4 ore dall\u2019ultima attività si cancellano insieme');
+}
+
 console.log(errori === 0 ? 'OK: ' + prove + ' controlli sulle sessioni' : errori + ' errori su ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);
