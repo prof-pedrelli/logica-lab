@@ -78,7 +78,7 @@ LogicaLab.tiles = (function () {
     const sum = S && S.summary();
     root.hidden = false;
     const slot = root.querySelector('.tiles__slot');        /* la sessione (riga di riepilogo) non si ridisegna: resta dov'è */
-    Array.prototype.slice.call(root.children).forEach(function (c) { if (c !== slot && c !== real.el) root.removeChild(c); });
+    Array.prototype.slice.call(root.children).forEach(function (c) { if (c !== slot && c !== real.el && !c.classList.contains('session-banner')) root.removeChild(c); });
     caption.textContent = '';
     const det = document.querySelector('.ses-details');
     if (det) det.hidden = !sum;                              /* senza sessione non c'è nulla da dettagliare */
@@ -88,7 +88,7 @@ LogicaLab.tiles = (function () {
       root.setAttribute('aria-label', 'Sessione di allenamento: nessuna sessione in corso');
       const head = el('div', 'tiles__head tiles__head--vuota');
       head.appendChild(el('strong', 'tiles__title', 'Nessuna sessione in corso'));
-      head.appendChild(el('small', 'tiles__goal', 'Inizia una sessione per tenere traccia delle tue prove.'));
+      head.appendChild(el('small', 'tiles__goal', 'Puoi scegliere un obiettivo oppure allenarti liberamente.'));
       const b = el('button', 'btn tiles__start', 'Inizia una sessione');
       b.type = 'button';
       b.addEventListener('click', function () { if (LogicaLab.sessionUI && LogicaLab.sessionUI.startDialog) LogicaLab.sessionUI.startDialog(); });
@@ -213,6 +213,8 @@ LogicaLab.tiles = (function () {
        delle azioni, come prima, per non spingere in basso lo schema. */
     const slot = el('div', 'tiles__slot');
     root.appendChild(slot);
+    const avviso = document.querySelector('.session-banner');   /* l'avviso (pausa, obiettivo raggiunto) sta in cima a questa scheda */
+    if (avviso) { root.insertBefore(avviso, root.firstChild); root.classList.toggle('tiles--avviso', !avviso.hidden); }
     const real = buildReal();
     root.appendChild(real.el);
     const det = document.querySelector('.side-panel .ses-details');

@@ -14,12 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.32.1',
-      data: '2026-12-22',
+      versione: '1.33.0',
+      data: '2026-12-23',
       novita: [
-        'Nella sessione libera la fila delle tessere non finisce più con un «+»: dopo la prova in corso ci sono due tessere vuote che sfumano, per dire che la fila continua finché vuoi.'
+        'Gli avvisi sulla sessione (sessione in pausa da riprendere, obiettivo raggiunto) non sono più una fascia larga come tutta la pagina: stanno nella scheda della sessione, a sinistra.',
+        'Senza sessione non c\'è nessun avviso in più: nella scheda c\'è già «Nessuna sessione in corso» con il pulsante «Inizia una sessione» e la frase «Puoi scegliere un obiettivo oppure allenarti liberamente».',
+        'Tolto il pulsante «Più tardi»: nella scheda l\'avviso non disturba.'
       ],
       storia: [
+        { versione: '1.32.1', data: '2026-12-22', novita: [
+        'Nella sessione libera la fila delle tessere non finisce più con un «+»: dopo la prova in corso ci sono due tessere vuote che sfumano, per dire che la fila continua finché vuoi.'
+        ] },
         { versione: '1.32.0', data: '2026-12-22', novita: [
         'Nella fila delle tessere il numero sta sotto ogni tessera e non sparisce più quando la prova è finita.',
         'Dentro la tessera ci sono segni: ✓ per le prove risolte (più tenue se hai usato un aiuto), ○ per quelle solo esaminate, ▶ per quella che stai facendo.',

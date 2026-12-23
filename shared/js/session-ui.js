@@ -1,6 +1,6 @@
 /* Logica Lab – interfaccia delle sessioni di allenamento (condivisa da tutte le app).
-   - Riquadro in cima alla pagina: propone di iniziare una sessione, o di riprendere quella in pausa;
-     annuncia l'obiettivo raggiunto e porta all'attestato. È discreto e si chiude con «Più tardi».
+   - Avviso nella scheda della sessione (a sinistra): propone di riprendere la sessione in pausa e annuncia
+     l'obiettivo raggiunto (da lì si conclude). Senza sessione nessun avviso: l'invito a iniziarne una è nella scheda stessa.
    - Dettagli della sessione (mountPanel), nella riga che si apre sotto la tessera: le sfide per app e i Traguardi.
    - pauseSession(id): mette in pausa (senza domande). concludeDialog(id): la domanda «Concludere la sessione?», staccata dal resoconto. openOthers(): l'elenco delle altre sessioni
      del dispositivo (riprendi, resoconto, cancella, nuova sessione). Li apre la tessera a sinistra (tiles.js).
@@ -13,7 +13,6 @@ window.LogicaLab = window.LogicaLab || {};
 LogicaLab.sessionUI = (function () {
   /* Suono leggero (spento di default, solo dopo un clic): vedi session-sound.js. */
   function suono(motivo) { if (LogicaLab.sessionSound) LogicaLab.sessionSound.play(motivo); }
-  const BANNER_OFF = 'logicalab.session.banner.off';   // sessionStorage: «Più tardi» in questa scheda
 
   function S() { return LogicaLab.session; }
   function el(tag, cls, text) {
@@ -422,7 +421,10 @@ LogicaLab.sessionUI = (function () {
     if (h0) h0.focus();
   }
 
-  /* ---------- Riquadro in cima alla pagina ---------- */
+  /* ---------- Avvisi della sessione ----------
+     Un riquadro che sta nella scheda della sessione, a sinistra (tiles.js lo sposta lì quando monta la scheda; se la pagina
+     non ha la scheda resta in cima al gioco). Due soli casi: una sessione in pausa da riprendere, e l'obiettivo raggiunto.
+     Senza sessione non c'è avviso: l'invito a iniziarne una è nella scheda stessa. */
   function initBanner() {
     const layout = document.querySelector('.play-layout');
     if (!layout) return;
@@ -434,14 +436,18 @@ LogicaLab.sessionUI = (function () {
     box.append(txt, row);
     layout.insertBefore(box, layout.firstChild);
 
+    function segnala() {                                   // la scheda (schermi medi) sa se sopra c'è un avviso e fa posto
+      const host = box.parentNode;
+      if (host && host.classList && host.classList.contains('tiles')) host.classList.toggle('tiles--avviso', !box.hidden);
+    }
     function show(text, buttons) {
       txt.textContent = text;
       row.textContent = '';
       buttons.forEach(b => row.appendChild(b));
       box.hidden = false;
+      segnala();
     }
-    function laterOff() { try { sessionStorage.setItem(BANNER_OFF, '1'); } catch (e) { /* ignora */ } update(); }
-    function isOff() { try { return sessionStorage.getItem(BANNER_OFF) === '1'; } catch (e) { return false; } }
+    function nascondi() { box.hidden = true; segnala(); }
 
     function update() {
       const s = S().summary();
@@ -454,22 +460,16 @@ LogicaLab.sessionUI = (function () {
           ]);
           return;
         }
-        box.hidden = true;
+        nascondi();
         return;
       }
-      if (isOff()) { box.hidden = true; return; }
       const inPausa = S().list().filter(x => x.status === 'in pausa')[0];
       if (inPausa) {
         show('Hai una sessione in pausa: ' + etichetta(inPausa) + ' (' + plural(inPausa.total, 'prova', 'prove') + '). Vuoi riprenderla?', [
-          btn('Riprendila', 'btn btn--primary', () => { S().switchTo(inPausa.id); suono('ripresa'); }),
-          btn('Nuova sessione', 'btn', () => startDialog()),
-          btn('Più tardi', 'btn', laterOff)
+          btn('Riprendila', 'btn btn--primary', () => { S().switchTo(inPausa.id); suono('ripresa'); })
         ]);
       } else {
-        show('Vuoi iniziare una sessione di allenamento? Puoi scegliere un obiettivo oppure allenarti liberamente.', [
-          btn('Inizia una sessione', 'btn btn--primary', () => startDialog()),
-          btn('Più tardi', 'btn', laterOff)
-        ]);
+        nascondi();                                          // nessuna sessione: l'invito è già nella scheda («Inizia una sessione»)
       }
     }
     document.addEventListener('logicalab:session', update);
@@ -478,9 +478,8 @@ LogicaLab.sessionUI = (function () {
   }
 
   /* ---------- Mettere in pausa ----------
-     Un gesto semplice, senza domande: la sessione esce dalla tessera e si riprende dall'avviso in alto o da «Altre sessioni». */
+     Un gesto semplice, senza domande: la sessione esce dalla tessera e si riprende dall'avviso nella scheda o da «Altre sessioni». */
   function pauseSession(id) {
-    try { sessionStorage.removeItem(BANNER_OFF); } catch (e) { /* ignora */ }   // prima della pausa: l'avviso «in pausa» deve ricomparire anche dopo un «Più tardi»
     if (!S().pause(id)) return false;
     suono('pausa');
     const aggiorna = function () {

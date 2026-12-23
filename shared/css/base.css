@@ -390,6 +390,17 @@ details.rules-panel li + li { margin-top: 0; }
 }
 .session-banner[hidden] { display: none; }
 .session-banner__text { flex: 1 1 18rem; margin: 0; }
+/* Dentro la scheda della sessione (a sinistra): un blocco compatto, testo sopra e pulsanti sotto */
+.tiles > .session-banner { flex-direction: column; align-items: stretch; gap: .5rem; margin: 0; padding: .6rem .75rem; box-shadow: none;
+  background: var(--brand-soft); border: 1px solid var(--brand-line); border-left: 6px solid var(--brand); border-radius: var(--radius-sm); }
+.tiles > .session-banner .session-banner__text { flex: none; font-size: .92rem; line-height: 1.35; }
+.tiles > .session-banner .row { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tiles > .session-banner .btn { flex: 1 1 auto; }
+@media (min-width: 600px) and (max-width: 1199px) {      /* barra larga: testo e pulsanti sulla stessa riga */
+  .tiles > .session-banner { flex-direction: row; align-items: center; }
+  .tiles > .session-banner .session-banner__text { flex: 1 1 14rem; }
+  .tiles > .session-banner .btn { flex: 0 0 auto; }
+}
 .goal-options { border: 0; padding: 0; margin: 0; display: grid; gap: .6rem; }
 .goal-options legend { font-weight: 600; padding: 0; margin-bottom: .25rem; }
 .goal-option { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
@@ -589,6 +600,10 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
   .play-layout--tiles .tiles__slot { grid-column: 1 / -1; grid-row: 2; }
   .play-layout--tiles .tiles__real { grid-column: 1 / -1; grid-row: 3; flex-direction: row; flex-wrap: wrap; }
   .play-layout--tiles .tiles__rbtn { width: auto; }
+  .tiles > .session-banner { grid-column: 1 / -1; grid-row: 1; }
+  .tiles--avviso .tiles__head, .tiles--avviso .tiles__list, .tiles--avviso .tiles__start { grid-row: 2; }
+  .tiles--avviso .tiles__slot { grid-row: 3; }
+  .tiles--avviso .tiles__real { grid-row: 4; }
 }
 /* Schermo largo (da 1200 px): tre fasce, le due laterali larghe uguali: la sessione a sinistra, lo schema al centro, le azioni a destra */
 @media (min-width: 1200px) {
