@@ -14,12 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.44.0',
-      data: '2026-12-23',
+      versione: '1.45.0',
+      data: '2026-12-24',
       novita: [
-        'Ogni tipo di puzzle e ogni app hanno il loro logo (provvisorio): nella pagina iniziale, in alto e nella scheda del browser.'
+        'La difficoltà si regola da sola dentro il grado scelto: sale dopo tre prove sicure di fila e scende se servono molti aiuti o ci sono errori.',
+        'Non si vedono più i «passi»: si sceglie solo il grado di difficoltà.'
       ],
       storia: [
+        { versione: '1.44.0', data: '2026-12-23', novita: [
+        'Ogni tipo di puzzle e ogni app hanno il loro logo (provvisorio): nella pagina iniziale, in alto e nella scheda del browser.'
+      ] },
         { versione: '1.43.0', data: '2026-12-23', novita: [
         'Logica Lab ha un logo (provvisorio): lo vedi in alto accanto al nome e nella scheda del browser.'
         ] },
@@ -253,27 +257,44 @@ LogicaLab.version = (function () {
     },
     apps: {
       'sudoku-regioni': {
-        versione: '1.0.0',
-        data: '2026-12-20',
+        versione: '1.1.0',
+        data: '2026-12-24',
         novita: [
+          'La difficoltà dentro il grado si regola da sola, in su e in giù, secondo come vanno le prove.',
+          'Sotto lo schema non compare più il numero del «passo».'
+        ],
+        storia: [
+          { versione: '1.0.0', data: '2026-12-20', novita: [
           'Un Sudoku 6 × 6 tagliato in sei regioni (i riquadri): alcune sono già al loro posto, le altre sono pezzi da rimettere senza ruotarli.',
           'I pezzi si scelgono e si toccano nel posto vuoto, oppure si trascinano; si può spostarli quante volte si vuole e poi si preme «Controlla lo schema».',
           'Quattro livelli, da Esploratore a Maestro: più sali, più pezzi ci sono da sistemare e meno indizi hai.'
+        ] }
         ]
       },
       'sudoku-errori': {
-        versione: '1.0.0',
-        data: '2026-12-20',
+        versione: '1.1.0',
+        data: '2026-12-24',
         novita: [
+          'La difficoltà dentro il grado si regola da sola, in su e in giù, secondo come vanno le prove.',
+          'Sotto lo schema non compare più il numero del «passo».'
+        ],
+        storia: [
+          { versione: '1.0.0', data: '2026-12-20', novita: [
           'Osserva un Sudoku 6 × 6 già completo e individua i numeri che non vanno.',
           'Quattro livelli, da Esploratore a Maestro: più sali, più errori ci possono essere. Prima i numeri cambiati, poi anche quelli scambiati di posto.',
           'Dopo aver trovato le celle sbagliate puoi scegliere anche il numero giusto (si attiva nelle impostazioni dell\'app).'
+        ] }
         ]
       },
       'star-battle-errori': {
-        versione: '1.10.0',
-        data: '2026-12-19',
-        novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
+        versione: '1.11.0',
+        data: '2026-12-24',
+        novita: [
+            'Ogni grado ha più stelle fuori posto: fino a 1, 2, 3 o 4.',
+            'La grandezza dello schema si regola da sola, secondo come vanno le prove.'
+          ],
+          storia: [
+            { versione: '1.10.0', data: '2026-12-19', novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [
           { versione: '1.9.0', data: '2026-12-19', novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'] },
           { versione: '1.8.0', data: '2026-12-19', novita: ['Livello suggerito: dopo qualche schema ti viene proposto, con gentilezza, un livello più alto o più facile; se forzi un livello compare una nota.'] },
@@ -286,14 +307,20 @@ LogicaLab.version = (function () {
           { versione: '1.1.0', data: '2026-12-15', novita: [
             'Colori delle regioni diversi per ogni tema, sempre riconoscibili anche dalle lettere e dai bordi.',
             'Colori, carattere e spaziatura del testo a scelta dalle impostazioni.'
+          ] }
           ] },
           { versione: '1.0.0', data: '2026-12-13', novita: ['Osserva uno schema già completo e individua le stelle che violano le regole.'] }
         ]
       },
       'hashi-errori': {
-        versione: '1.9.0',
-        data: '2026-12-19',
-        novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
+        versione: '1.10.0',
+        data: '2026-12-24',
+        novita: [
+            'La difficoltà dentro il grado si regola da sola, in su e in giù, secondo come vanno le prove.',
+            'Sotto lo schema non compare più il numero del «passo».'
+          ],
+          storia: [
+            { versione: '1.9.0', data: '2026-12-19', novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [
           { versione: '1.8.0', data: '2026-12-19', novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'] },
           { versione: '1.7.0', data: '2026-12-19', novita: ['Livello suggerito: dopo qualche schema ti viene proposto, con gentilezza, un livello più alto o più facile; se forzi un livello compare una nota.'] },
@@ -305,6 +332,7 @@ LogicaLab.version = (function () {
           { versione: '1.1.0', data: '2026-12-17', novita: ['Coordinate intorno allo schema, a scelta nelle impostazioni dell\'app (stile scacchi o foglio di calcolo), anche nei testi degli aiuti.'] },
           { versione: '1.0.1', data: '2026-12-17', novita: [
             'I ponti corti ora si selezionano senza fatica: basta toccare vicino al ponte.'
+          ] }
           ] },
           { versione: '1.0.0', data: '2026-12-17', novita: [
             'Osserva uno schema Hashi già disegnato, con un solo ponte tra le isole, e individua cosa non rispetta le regole.',
@@ -313,9 +341,14 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.8.0',
-        data: '2026-12-19',
-        novita: ['Maestro ora si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
+        versione: '1.9.0',
+        data: '2026-12-24',
+        novita: [
+            'La difficoltà dentro il grado si regola da sola, in su e in giù, secondo come vanno le prove.',
+            'Sotto lo schema non compare più il numero del «passo».'
+          ],
+          storia: [
+            { versione: '1.8.0', data: '2026-12-19', novita: ['Maestro ora si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [
           { versione: '1.7.0', data: '2026-12-19', novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'] },
           { versione: '1.6.0', data: '2026-12-19', novita: ['Livello suggerito: dopo qualche schema ti viene proposto, con gentilezza, un livello più alto o più facile; se forzi un livello compare una nota.'] },
@@ -328,12 +361,17 @@ LogicaLab.version = (function () {
           'Osserva uno schema Hashi già disegnato, dove tra due isole c\'è un ponte singolo o doppio, e individua cosa non rispetta le regole.',
           'Quattro livelli, da Esploratore a Maestro: più sali, più errori ci possono essere, e dentro ogni livello gli schemi diventano più impegnativi passo dopo passo.'
           ] }
+          ] }
         ]
       },
       'star-battle-ultime-stelle': {
-        versione: '1.10.0',
-        data: '2026-12-19',
-        novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
+        versione: '1.11.0',
+        data: '2026-12-24',
+        novita: [
+            'La grandezza dello schema non si sceglie più: si regola da sola dentro il grado, secondo come vanno le prove.'
+          ],
+          storia: [
+            { versione: '1.10.0', data: '2026-12-19', novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [
           { versione: '1.9.0', data: '2026-12-19', novita: ['Traguardi per livello e «Resoconto di allenamento»: quando risolvi con sicurezza e senza aiuti gli ultimi schemi di un livello ottieni il Traguardo, che puoi scaricare.'] },
           { versione: '1.8.0', data: '2026-12-19', novita: ['Livello suggerito: dopo qualche schema ti viene proposto, con gentilezza, un livello più alto o più facile; se forzi un livello compare una nota.'] },
@@ -346,6 +384,7 @@ LogicaLab.version = (function () {
           { versione: '1.1.0', data: '2026-12-15', novita: [
             'Colori delle regioni diversi per ogni tema, sempre riconoscibili anche dalle lettere e dai bordi.',
             'Colori, carattere e spaziatura del testo a scelta dalle impostazioni.'
+          ] }
           ] },
           { versione: '1.0.0', data: '2026-12-13', novita: ['Lo schema è quasi finito: trova dove vanno le ultime 1, 2 o 3 stelle.'] }
         ]

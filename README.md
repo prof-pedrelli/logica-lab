@@ -78,6 +78,19 @@ Le due app Hashi condividono motore (`shared/js/hashi.js`), interfaccia (`shared
 Ogni app ha solo: `index.html`, `puzzles.js` (livelli e passi, più la chiamata `LogicaLab.hashi.create({ maxBridges, … })`) e un `app.js` di una riga che avvia l'interfaccia.
 Per una nuova variante basta copiare una delle due cartelle e cambiare `maxBridges`, i livelli e i testi della pagina.
 
+## Progressione dentro il grado di difficoltà
+
+Il **grado** (Passeggiata, Sfida, Impresa, Leggenda) lo sceglie chi si allena e decide quanto si chiede (errori, stelle mancanti, pezzi). Il **passo**, invisibile, decide su che schema, e si regola da solo con `shared/js/ladder.js` (test: `node shared/js/ladder.test.js`):
+
+| Esito della prova | Serie | Fatica |
+|---|---|---|
+| risolta senza aiuti né errori | +1 | −1 |
+| risolta con aiuti | 0 | +1 |
+| almeno una risposta da rivedere | 0 | +2 |
+| soluzione vista o prova lasciata a metà | 0 | +3 |
+
+Con 3 prove sicure di fila si sale di un passo; con 4 punti di fatica si scende. I conti valgono per sessione, app e grado. Il lato degli schemi Star Battle è nel campo `sizes` dei `LEVELS` di ogni app.
+
 ## App Sudoku: come sono fatte
 
 Le app Sudoku condividono il motore (`shared/js/sudoku.js`), le parti comuni dell'interfaccia (`shared/js/sudoku-ui.js`) e gli stili (`shared/css/sudoku.css`).

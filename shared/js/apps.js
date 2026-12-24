@@ -7,7 +7,7 @@
    significa cambiare una parola. `fasce` dice quale livello interno dell'app corrisponde a ciascun grado di
    difficoltà (Passeggiata, Sfida, Impresa, Leggenda: vedi levels.js; qui le chiavi sono base, intermedio, avanzato,
    maestro) e che cosa significa per quell'app: `significato` è la frase breve, `dettagli` le righe della scheda sotto il
-   selettore (shared/js/grade-info.js). `passi` (facoltativo) dice come cambia la prova dentro il grado.
+   selettore (shared/js/grade-info.js). `passi` (facoltativo) dice come cambia la prova dentro il grado (regola comune: ladder.js).
    `maestro` (la Leggenda) è il grado che si apre con un patto.
    `logo` (di app e gruppi) è il nome del file in shared/loghi/.
    `nuova: true` mostra l'etichetta «Nuova» (toglila dopo qualche settimana). */
@@ -30,38 +30,39 @@ LogicaLab.apps = [
     icon: '⭐',
     fasce: {
       base: {
-        livello: 'esploratore', significato: 'Schema piccolo, 5 × 5',
+        livello: 'esploratore', significato: 'Al massimo 1 stella fuori posto',
         dettagli: [
-          'Lo schema ha 5 righe, 5 colonne e 5 stelle, già messe.',
-          'Al massimo una stella è fuori posto: può ripetersi in una riga, in una colonna o in una regione, oppure toccarne un\'altra.',
+          'Schemi da 5 × 5 a 6 × 6, con le stelle già messe.',
+          'Al massimo una stella è fuori posto.',
           'A volte lo schema è già giusto: allora premi «Zero errori».'
         ]
       },
       intermedio: {
-        livello: 'avventuriero', significato: 'Schema 6 × 6',
+        livello: 'avventuriero', significato: 'Fino a 2 stelle fuori posto',
         dettagli: [
-          'Lo schema ha 6 righe, 6 colonne e 6 stelle, già messe.',
-          'Ci sono più righe, colonne e regioni da controllare, ma al massimo una stella è fuori posto.',
+          'Schemi da 5 × 5 a 7 × 7.',
+          'Fino a 2 stelle sono fuori posto. Segna tutte le stelle che violano una regola: in una riga, in una colonna, in una regione o perché si toccano.',
           'A volte lo schema è già giusto: allora premi «Zero errori».'
         ]
       },
       avanzato: {
-        livello: 'esperto', significato: 'Schema grande, 8 × 8',
+        livello: 'esperto', significato: 'Fino a 3 stelle fuori posto',
         dettagli: [
-          'Lo schema ha 8 righe, 8 colonne e 8 stelle, già messe.',
-          'Al massimo una stella è fuori posto, ma tra tante stelle è più difficile accorgersene.',
+          'Schemi da 6 × 6 a 8 × 8.',
+          'Fino a 3 stelle sono fuori posto. Segna tutte le stelle che violano una regola: in una riga, in una colonna, in una regione o perché si toccano.',
           'Controllare con ordine, una riga o una regione alla volta, aiuta.'
         ]
       },
       maestro: {
-        livello: 'maestro', significato: 'Schema grande, 9 × 9',
+        livello: 'maestro', significato: 'Fino a 4 stelle fuori posto',
         dettagli: [
-          'Lo schema ha 9 righe, 9 colonne e 9 stelle: è il più grande.',
-          'Al massimo una stella è fuori posto, nascosta tra tante regioni di forme diverse.',
+          'Schemi da 7 × 7 a 9 × 9.',
+          'Fino a 4 stelle sono fuori posto. Segna tutte le stelle che violano una regola: in una riga, in una colonna, in una regione o perché si toccano.',
           'Ci vogliono pazienza e metodo; puoi sempre chiedere un aiuto.'
         ]
       }
     },
+    passi: 'Dentro il grado gli schemi diventano più grandi. Con tre prove sicure di fila si sale; con errori o molti aiuti si torna a schemi più semplici.',
     path: 'apps/star-battle-errori/',
     status: 'ready'
   },
@@ -79,7 +80,7 @@ LogicaLab.apps = [
         dettagli: [
           'Lo schema è quasi completo: manca una sola stella.',
           'Le stelle scure erano già al loro posto e non si spostano: usale per capire dove deve andare l\'ultima.',
-          'La grandezza dello schema si sceglie nelle impostazioni.'
+          'Schemi da 5 × 5 a 6 × 6.'
         ]
       },
       intermedio: {
@@ -87,7 +88,7 @@ LogicaLab.apps = [
         dettagli: [
           'Mancano due stelle: ognuna deve rispettare le regole anche rispetto all\'altra.',
           'Le stelle scure erano già al loro posto e non si spostano.',
-          'La grandezza dello schema si sceglie nelle impostazioni.'
+          'Schemi da 5 × 5 a 7 × 7.'
         ]
       },
       avanzato: {
@@ -95,7 +96,7 @@ LogicaLab.apps = [
         dettagli: [
           'Mancano tre stelle: conviene ragionare per esclusione, togliendo le celle in cui una stella non può stare.',
           'Le stelle scure erano già al loro posto e non si spostano.',
-          'La grandezza dello schema si sceglie nelle impostazioni.'
+          'Schemi da 6 × 6 a 8 × 8.'
         ]
       },
       maestro: {
@@ -103,10 +104,11 @@ LogicaLab.apps = [
         dettagli: [
           'Mancano quattro stelle: sono tante, e ogni scelta influenza le altre.',
           'Le stelle scure erano già al loro posto e non si spostano.',
-          'La grandezza dello schema si sceglie nelle impostazioni.'
+          'Schemi da 7 × 7 a 8 × 8.'
         ]
       }
     },
+    passi: 'Dentro il grado gli schemi diventano più grandi. Con tre prove sicure di fila si sale; con errori o molti aiuti si torna a schemi più semplici.',
     path: 'apps/star-battle-ultime-stelle/',
     status: 'ready'
   },
@@ -150,7 +152,7 @@ LogicaLab.apps = [
         ]
       }
     },
-    passi: 'Prova dopo prova gli errori diventano più sottili e gli schemi più grandi (puoi regolarlo nelle impostazioni).',
+    passi: 'Dentro il grado gli errori diventano più sottili e gli schemi più grandi. Con tre prove sicure di fila si sale; con errori o molti aiuti si torna a schemi più semplici.',
     path: 'apps/hashi-errori/',
     status: 'ready'
   },
@@ -194,7 +196,7 @@ LogicaLab.apps = [
         ]
       }
     },
-    passi: 'Prova dopo prova gli errori diventano più sottili e gli schemi più grandi (puoi regolarlo nelle impostazioni).',
+    passi: 'Dentro il grado gli errori diventano più sottili e gli schemi più grandi. Con tre prove sicure di fila si sale; con errori o molti aiuti si torna a schemi più semplici.',
     path: 'apps/hashi-errori-2-ponti/',
     nuova: true,
     status: 'ready'
@@ -238,7 +240,7 @@ LogicaLab.apps = [
         ]
       }
     },
-    passi: 'Prova dopo prova compaiono tipi di errore nuovi, dai numeri cambiati agli scambi dentro una riga, una colonna o un riquadro (puoi regolarlo nelle impostazioni).',
+    passi: 'Dentro il grado compaiono tipi di errore nuovi, dai numeri cambiati agli scambi dentro una riga, una colonna o un riquadro. Con tre prove sicure di fila si sale; con errori o molti aiuti si torna a schemi più semplici.',
     path: 'apps/sudoku-errori/',
     nuova: true,
     status: 'ready'
@@ -257,21 +259,21 @@ LogicaLab.apps = [
         dettagli: [
           'Il Sudoku 6 × 6 è tagliato in 6 riquadri: 3 sono già al loro posto, 3 sono pezzi da sistemare.',
           'Nei posti vuoti ci sono numeri-indizio che dicono dove va un pezzo.',
-          'All\'inizio, quando guardi un posto vuoto, si evidenziano le sue righe e le sue colonne.'
+          'Sugli schemi più semplici, quando guardi un posto vuoto, si evidenziano le sue righe e le sue colonne.'
         ]
       },
       intermedio: {
         livello: 'avventuriero', significato: '4 pezzi da sistemare',
         dettagli: [
           'Il Sudoku 6 × 6 è tagliato in 6 riquadri: 2 sono già al loro posto, 4 sono pezzi da sistemare.',
-          'Gli aiuti visivi su righe e colonne ci sono solo nei primi passi; poi bisogna ragionare da soli.'
+          'Gli aiuti visivi su righe e colonne ci sono solo sugli schemi più semplici; poi bisogna ragionare da soli.'
         ]
       },
       avanzato: {
         livello: 'esperto', significato: '5 pezzi da sistemare',
         dettagli: [
           'Il Sudoku 6 × 6 è tagliato in 6 riquadri: 1 è già al suo posto, 5 sono pezzi da sistemare.',
-          'Nei passi più alti più disposizioni sembrano giuste a prima vista: serve controllare bene righe e colonne.'
+          'Sugli schemi più impegnativi più disposizioni sembrano giuste a prima vista: serve controllare bene righe e colonne.'
         ]
       },
       maestro: {
@@ -282,7 +284,7 @@ LogicaLab.apps = [
         ]
       }
     },
-    passi: 'Prova dopo prova gli indizi diminuiscono (puoi regolarlo nelle impostazioni).',
+    passi: 'Dentro il grado gli indizi diminuiscono. Con tre prove sicure di fila si sale; con errori o molti aiuti si torna a schemi più semplici.',
     path: 'apps/sudoku-regioni/',
     nuova: true,
     status: 'ready'

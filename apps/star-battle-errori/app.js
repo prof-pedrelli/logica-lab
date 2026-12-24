@@ -8,11 +8,13 @@
 
   // Livelli con nomi non giudicanti, tutti sbloccati fin dall'inizio.
   const LEVELS = [
-    { id: 'esploratore',  name: 'Passeggiata',  n: 5 },
-    { id: 'avventuriero', name: 'Sfida', n: 6 },
-    { id: 'esperto',      name: 'Impresa',      n: 8 },
-    { id: 'maestro',      name: 'Leggenda',      n: 9 }   // si apre con un patto (levels.js)
+    // errors = quante stelle sono fuori posto; sizes = lato dello schema, un valore per ogni passo (ladder.js)
+    { id: 'esploratore',  name: 'Passeggiata', errors: 1, sizes: [5, 6] },
+    { id: 'avventuriero', name: 'Sfida',       errors: 2, sizes: [5, 6, 7] },
+    { id: 'esperto',      name: 'Impresa',     errors: 3, sizes: [6, 7, 8] },
+    { id: 'maestro',      name: 'Leggenda',    errors: 4, sizes: [7, 8, 9] }   // si apre con un patto (levels.js)
   ];
+  const levelOf = id => LEVELS.find(l => l.id === id) || LEVELS[0];
   const P_VALID = { rara: 0.12, media: 0.25, frequente: 0.4 };   // quanti schemi sono già corretti
   const PAUSE_EVERY = 5;                                          // messaggio gentile ogni 5 schemi
 
@@ -33,6 +35,7 @@
   const levelEl = $('#level');
   const timerEl = $('#timer');
   const emptyEl = $('#side-empty');
+  const statusEl = $('#status');
   const gameEl = $('.game-col');
   const paneSes = $('#pane-ses');
 
@@ -47,6 +50,7 @@
   let tally = LogicaLab.progress.newTally('');   // conto della prova in corso (vedi progress.js)
   let elapsed = 0;            // secondi passati su questo schema
   let sessionDone = 0;        // schemi conclusi in questa visita
+  let lastMove = null;        // come si è mosso il passo dopo l'ultima prova (ladder.js)
 
   /* ---------- Coordinate (shared/js/coords.js) ---------- */
 
@@ -79,9 +83,19 @@
     const show = LogicaLab.settings.getGlobal('showTimer');
     timerEl.hidden = !show;
     if (!show) return;
-    const best = (LogicaLab.progress.get(APP_ID).best || {})[levelEl.value];
+    const best = (LogicaLab.progress.get(APP_ID).best || {})[bucketOf()];
     timerEl.textContent = '⏱ ' + fmtTime(elapsed) + (best != null ? ' · il tuo record: ' + fmtTime(best) : '');
   }
+
+  const bucketOf = () => levelEl.value + '-' + ((puzzle && puzzle.step || 0) + 1);
+
+  function updateStatus() {
+    const e = levelOf(levelEl.value).errors;
+    statusEl.textContent = 'Stelle fuori posto: al massimo ' + e + '. Segna tutte quelle che violano una regola.';
+  }
+
+  /* Si dice solo quando si sale: quando si scende, succede e basta. */
+  const advanceLadder = () => lastMove === 'su' ? '<p>Il prossimo schema sarà un po\' più impegnativo.</p>' : '';
 
   /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
   function saveState() {
@@ -199,6 +213,7 @@
   function leaveProof() {
     if (recorded || !LogicaLab.progress.touched(tally)) return;
     LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
+    if (puzzle && puzzle.level) LogicaLab.ladder.registra(APP_ID, puzzle.level, levelOf(puzzle.level).sizes.length, tally, true);
   }
 
   /* Restituisce true se è il tuo nuovo tempo migliore. */
@@ -207,12 +222,13 @@
     let newBest = false;
     if (!recorded) {
       recorded = true;
-      const r = LogicaLab.progress.record(APP_ID, solved, elapsed, levelEl.value);
+      const r = LogicaLab.progress.record(APP_ID, solved, elapsed, bucketOf());
       newBest = r.newBest;
       sessionDone++;
       const lvl = LEVELS.find(l => l.id === levelEl.value);
       LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: lvl ? lvl.name : levelEl.value, solved: solved, helped: helped,
         hints: tally.hints, errors: tally.errors, solution: tally.solution });
+      lastMove = LogicaLab.ladder.registra(APP_ID, levelEl.value, levelOf(levelEl.value).sizes.length, tally);
     }
     updateProgress();
     updateTimer();
@@ -298,21 +314,25 @@
 
   function newPuzzle(byUser) {
     endOpening();
-    const level = LEVELS.find(l => l.id === levelEl.value) || LEVELS[0];
+    const level = levelOf(levelEl.value);
     const freq = LogicaLab.settings.getLocal(APP_ID, 'correctFreq');
-    puzzle = StarBattle.generate(level.n, P_VALID[freq]);
+    leaveProof();                    // prima del nuovo passo: la prova di prima era a metà?
+    const step = LogicaLab.ladder.passo(APP_ID, level.id, level.sizes.length);
+    puzzle = StarBattle.generate(level.sizes[step], P_VALID[freq], level.errors);
+    puzzle.level = level.id;
+    puzzle.step = step;
     applyNames();
     result = StarBattle.evaluate(puzzle);
     marked = new Set();
     history = [];
     finished = false;
-    leaveProof();                    // prima di azzerare: la prova di prima era a metà?
     tally = LogicaLab.progress.newTally(level.name);
     recorded = false; helped = false;
     hintStep = 0;
     elapsed = 0;
     clearFeedback();
     render();
+    updateStatus();
     updateTimer();
     saveState();
     playOpenEffect(!!byUser);      // il suono parte solo dopo un clic dell'utente
@@ -336,6 +356,7 @@
     elapsed = s.elapsed || 0;
     render();
     if (finished && !result.valid) highlightWrong();
+    updateStatus();
     updateTimer();
     return true;
   }
@@ -357,7 +378,7 @@
     if (sameSize && allIn) {
       highlightWrong();
       const nb = finish(true);
-      setFeedback('ok', '<strong>Ottimo lavoro!</strong> Hai trovato tutte le stelle da rivedere.' + reasonsHtml() + recordNote(nb) + pauseNote());
+      setFeedback('ok', '<strong>Ottimo lavoro!</strong> Hai trovato tutte le stelle da rivedere.' + reasonsHtml() + recordNote(nb) + advanceLadder() + pauseNote());
     } else if (allIn) {
       wrongAnswer();
       setFeedback('hint', 'Le stelle che hai segnato vanno davvero riviste, ma ne manca ancora qualcuna. Prova a pensare: con quale altra stella forma il conflitto?');
@@ -371,7 +392,7 @@
     if (finished) return;
     if (result.valid) {
       const nb = finish(true);
-      setFeedback('ok', '<strong>Esatto!</strong> Questo schema è corretto: una stella per riga, colonna e regione, e nessun contatto.' + recordNote(nb) + pauseNote());
+      setFeedback('ok', '<strong>Esatto!</strong> Questo schema è corretto: una stella per riga, colonna e regione, e nessun contatto.' + recordNote(nb) + advanceLadder() + pauseNote());
     } else {
       wrongAnswer();
       setFeedback('hint', 'Non ancora: in questo schema c\'è almeno un conflitto. Riprova a controllare con calma, oppure chiedi un aiuto.');

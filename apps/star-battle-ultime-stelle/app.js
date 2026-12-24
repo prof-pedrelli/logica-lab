@@ -9,20 +9,17 @@
   const APP_TITLE = 'Star Battle: le ultime stelle';
 
   // Stessi nomi dei livelli della prima app, tutti sbloccati fin dall'inizio.
-  // Qui il livello decide quante stelle mancano (k); la dimensione dello schema è un'impostazione locale.
+  // Qui il livello decide quante stelle mancano (k); la dimensione (sizes) segue il passo (ladder.js).
   const LEVELS = [
-    { id: 'esploratore',  name: 'Passeggiata',  k: 1 },
-    { id: 'avventuriero', name: 'Sfida', k: 2 },
-    { id: 'esperto',      name: 'Impresa',      k: 3 },
-    { id: 'maestro',      name: 'Leggenda',      k: 4 }   // si apre con un patto (levels.js)
+    { id: 'esploratore',  name: 'Passeggiata',  k: 1, sizes: [5, 6] },
+    { id: 'avventuriero', name: 'Sfida', k: 2, sizes: [5, 6, 7] },
+    { id: 'esperto',      name: 'Impresa',      k: 3, sizes: [6, 7, 8] },
+    { id: 'maestro',      name: 'Leggenda',      k: 4, sizes: [7, 8] }   // si apre con un patto (levels.js)
   ];
   const PAUSE_EVERY = 5;      // messaggio gentile ogni 5 schemi (come nella prima app)
 
   // Impostazioni locali (scheda "Solo per questa app" del pannello Impostazioni)
   LogicaLab.settings.registerLocal(APP_ID, [
-    { id: 'size', label: 'Dimensione dello schema', type: 'select', default: '6',
-      options: [['5', 'Piccolo (5 × 5)'], ['6', 'Medio (6 × 6)'], ['7', 'Grande (7 × 7)'], ['8', 'Molto grande (8 × 8)']],
-      help: 'Vale dal prossimo schema.' },
     { id: 'showLetters', label: 'Mostra le lettere sulle regioni', type: 'checkbox', default: true },
     LogicaLab.coords.field,
     { id: 'autoCheck', label: 'Mostra subito i conflitti', type: 'checkbox', default: false,
@@ -53,6 +50,7 @@
   let tally = LogicaLab.progress.newTally('');   // conto della prova in corso (vedi progress.js)
   let elapsed = 0;              // secondi passati su questo schema
   let sessionDone = 0;          // schemi conclusi in questa visita
+  let lastMove = null;          // come si è mosso il passo dopo l'ultima prova (ladder.js)
   let mode = 'star';            // cosa mette il tocco: 'star' | 'mark'
   let focusIdx = 0;
   let view = emptyView();       // evidenziazioni temporanee (conflitti, aiuti)
@@ -86,9 +84,14 @@
     const show = LogicaLab.settings.getGlobal('showTimer');
     timerEl.hidden = !show;
     if (!show) return;
-    const best = (LogicaLab.progress.get(APP_ID).best || {})[levelEl.value];
+    const best = (LogicaLab.progress.get(APP_ID).best || {})[bucketOf()];
     timerEl.textContent = '⏱ ' + fmtTime(elapsed) + (best != null ? ' · il tuo record: ' + fmtTime(best) : '');
   }
+
+  const bucketOf = () => levelEl.value + '-' + ((puzzle && puzzle.step || 0) + 1);
+
+  /* Si dice solo quando si sale: quando si scende, succede e basta. */
+  const advanceLadder = () => lastMove === 'su' ? '<p>Il prossimo schema sarà un po\' più impegnativo.</p>' : '';
 
   function updateStatus() {
     if (!puzzle) return;
@@ -268,6 +271,7 @@
   function leaveProof() {
     if (recorded || !LogicaLab.progress.touched(tally)) return;
     LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
+    if (puzzle && puzzle.level) LogicaLab.ladder.registra(APP_ID, puzzle.level, levelOf(puzzle.level).sizes.length, tally, true);
   }
 
   /* Restituisce true se è il tuo nuovo tempo migliore. */
@@ -276,11 +280,12 @@
     let newBest = false;
     if (!recorded) {
       recorded = true;
-      const r = LogicaLab.progress.record(APP_ID, solved, elapsed, levelEl.value);
+      const r = LogicaLab.progress.record(APP_ID, solved, elapsed, bucketOf());
       newBest = r.newBest;
       sessionDone++;
       LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(levelEl.value).name, solved: solved, helped: helped,
         hints: tally.hints, errors: tally.errors, solution: tally.solution });
+      lastMove = LogicaLab.ladder.registra(APP_ID, levelEl.value, levelOf(levelEl.value).sizes.length, tally);
     }
     updateProgress();
     updateTimer();
@@ -308,7 +313,7 @@
     render();
     const k = puzzle.k;
     setFeedback('ok', '<strong>Ottimo lavoro!</strong> Hai trovato ' +
-      (k === 1 ? 'la stella mancante' : 'le ' + k + ' stelle mancanti') + '.' + recordNote(nb) + pauseNote());
+      (k === 1 ? 'la stella mancante' : 'le ' + k + ' stelle mancanti') + '.' + recordNote(nb) + advanceLadder() + pauseNote());
   }
 
   /* ---------- Effetto di apertura di un nuovo schema (come nella prima app) ---------- */
@@ -373,13 +378,17 @@
   function newPuzzle(byUser, seed) {
     endOpening();
     const level = levelOf(levelEl.value);
-    const n = Number(LogicaLab.settings.getLocal(APP_ID, 'size')) || 6;
+    leaveProof();                    // prima del nuovo passo: la prova di prima era a metà?
+    // con ?schema= tutta la classe deve avere lo stesso schema: si usa sempre il primo passo
+    const step = typeof seed === 'number' ? 0 : LogicaLab.ladder.passo(APP_ID, level.id, level.sizes.length);
+    const n = level.sizes[step];
     puzzle = StarBattle.generate(n, level.k, typeof seed === 'number' ? seed : 1 + Math.floor(Math.random() * 99999));
+    puzzle.level = level.id;
+    puzzle.step = step;
     applyNames();
     marks = new Array(n * n).fill(0);
     history = [];
     finished = false;
-    leaveProof();                    // prima di azzerare: la prova di prima era a metà?
     tally = LogicaLab.progress.newTally(level.name);
     recorded = false; helped = false;
     resetView();
@@ -571,7 +580,7 @@
   setMode('star');
   updateProgress();
 
-  // ?schema=1234 nell'indirizzo: tutta la classe gioca lo stesso schema (stesso livello e stessa dimensione)
+  // ?schema=1234 nell'indirizzo: tutta la classe gioca lo stesso schema (stesso livello e stessa dimensione, quella del primo passo)
   const urlSeed = Number(new URLSearchParams(location.search).get('schema')) || null;
   const restored = restore();
   if (urlSeed && !(restored && puzzle.seed === urlSeed)) newPuzzle(false, urlSeed);

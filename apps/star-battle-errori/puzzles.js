@@ -100,10 +100,8 @@ window.StarBattle = (function () {
     return { wrong, reasons, valid: wrong.size === 0 };
   }
 
-  /* Sposta una stella per introdurre un errore (a volte uno di "contatto"). */
-  function breakSolution(n, cols) {
-    const out = cols.slice();
-    const r = rnd(n);
+  /* Sposta la stella della riga r (a volte creando un errore di "contatto"). */
+  function moveStar(n, cols, out, r) {
     let target;
     if (Math.random() < 0.4) {
       const r2 = r === 0 ? 1 : (r === n - 1 ? n - 2 : (Math.random() < 0.5 ? r - 1 : r + 1));
@@ -113,15 +111,26 @@ window.StarBattle = (function () {
       do { target = rnd(n); } while (target === cols[r]);
     }
     out[r] = target;
-    return out;
   }
 
-  /* Crea un puzzle; con probabilità pValid lo schema è corretto. */
-  function generate(n, pValid) {
+  /* Mette fuori posto `errors` stelle, in righe diverse; ognuna deve violare almeno una regola
+     (due stelle spostate potrebbero altrimenti «ripararsi» a vicenda). */
+  function breakSolution(n, cols, regions, errors) {
+    for (;;) {
+      const out = cols.slice();
+      const rows = shuffle(Array.from({ length: n }, (_, i) => i)).slice(0, errors);
+      rows.forEach(r => moveStar(n, cols, out, r));
+      const wrong = evaluate({ n, regions, stars: out.map((c, r) => [r, c]) }).wrong;
+      if (rows.every(r => wrong.has(r + ',' + out[r]))) return out;
+    }
+  }
+
+  /* Crea un puzzle; con probabilità pValid lo schema è corretto, altrimenti ha `errors` stelle fuori posto. */
+  function generate(n, pValid, errors) {
     const solution = genSolution(n);
     const regions = genRegions(n, solution);
     const makeValid = Math.random() < (pValid == null ? 0.25 : pValid);
-    const cols = makeValid ? solution : breakSolution(n, solution);
+    const cols = makeValid ? solution : breakSolution(n, solution, regions, errors || 1);
     const stars = cols.map((c, r) => [r, c]);
     const puzzle = { n, regions, stars };
     puzzle.valid = evaluate(puzzle).valid;

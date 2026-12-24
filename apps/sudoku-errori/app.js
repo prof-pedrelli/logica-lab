@@ -26,10 +26,6 @@
     LogicaLab.coords.field,
     UI.aidField,
     UI.fixField,
-    { id: 'passo', label: 'Progressione dentro il grado di difficoltà', type: 'select', default: 'auto',
-      options: [['auto', 'Cresce da sola, passo dopo passo'], ['1', 'Sempre il passo 1 (il più facile)'],
-                ['2', 'Sempre il passo 2'], ['3', 'Sempre il passo 3'], ['4', 'Sempre il passo 4 (il più difficile)']],
-      help: 'Vale dal prossimo schema. «Cresce da sola»: dopo ogni schema concluso, il successivo è un po\' più impegnativo.' },
     { id: 'correctFreq', label: 'Quanto spesso lo schema è già corretto', type: 'select', default: 'media',
       options: [['rara', 'Raramente'], ['media', 'A volte'], ['frequente', 'Spesso']] },
     { id: 'openEffect', label: 'Effetto quando appare un nuovo schema', type: 'select', default: 'si',
@@ -61,7 +57,7 @@
   let tally = LogicaLab.progress.newTally('');   // conto della prova in corso (vedi progress.js)
   let elapsed = 0;            // secondi passati su questo schema
   let sessionDone = 0;        // schemi conclusi in questa visita
-  let ladder = {};            // passo raggiunto in ogni livello (0 = primo)
+  let lastMove = null;        // come si è mosso il passo dopo l'ultima prova (ladder.js)
   let fix = null;             // fase «scegli il numero giusto»: { digits: {chiave: cifra}, tried: {chiave: [cifre]}, active: chiave }
   let cells = [];             // le celle disegnate, in ordine di lettura
   let pad = null;             // tastierino
@@ -106,7 +102,7 @@
   function updateStatus() {
     if (!puzzle) return;
     const lvl = levelOf(puzzle.level);
-    statusEl.textContent = 'Passo ' + (puzzle.step + 1) + ' di ' + lvl.steps + ' · al massimo ' +
+    statusEl.textContent = 'Da trovare: al massimo ' +
       lvl.errors + (lvl.errors === 1 ? ' errore' : ' errori');
   }
 
@@ -116,7 +112,7 @@
     LogicaLab.progress.saveGame(APP_ID, {
       level: levelEl.value, puzzle: puzzle, marks: [...marks], history: history,
       finished: finished, recorded: recorded, helped: helped, tally: tally, hintStep: hintStep, hintFor: hintFor,
-      elapsed: elapsed, ladder: ladder, fix: fix
+      elapsed: elapsed, fix: fix
     });
   }
 
@@ -195,29 +191,11 @@
 
   /* ---------- Progressione dentro il livello ---------- */
 
-  const autoLadder = () => LogicaLab.settings.getLocal(APP_ID, 'passo') === 'auto';
+  /* Il passo con cui nasce il prossimo schema (shared/js/ladder.js). */
+  const stepForNext = () => LogicaLab.ladder.passo(APP_ID, levelEl.value, levelOf(levelEl.value).steps);
 
-  /* Il passo con cui nasce il prossimo schema. */
-  function stepForNext() {
-    const lvl = levelOf(levelEl.value);
-    if (!autoLadder()) return Math.max(0, Math.min(parseInt(LogicaLab.settings.getLocal(APP_ID, 'passo'), 10) - 1 || 0, lvl.steps - 1));
-    return Math.max(0, Math.min(ladder[lvl.id] || 0, lvl.steps - 1));
-  }
-
-  /* Dopo uno schema risolto si sale di un passo (mai si scende). Restituisce una frase per il messaggio. */
-  function advanceLadder() {
-    if (!autoLadder() || LogicaLab.replay.active()) return '';
-    const lvl = levelOf(puzzle.level);
-    const cur = ladder[lvl.id] || 0;
-    if (puzzle.step < cur) return '';                        // schema più facile del passo raggiunto: niente da cambiare
-    if (cur < lvl.steps - 1) {
-      ladder[lvl.id] = cur + 1;
-      return '<p>Il prossimo schema sarà un po\' più impegnativo (passo ' + (cur + 2) + ' di ' + lvl.steps + ').</p>';
-    }
-    const idx = LEVELS.indexOf(lvl);
-    return '<p>Hai completato tutti i passi di questo grado di difficoltà: i prossimi schemi restano così.' +
-           (idx < LEVELS.length - 1 ? ' Quando ti va, prova il grado di difficoltà successivo.' : '') + '</p>';
-  }
+  /* Si dice solo quando si sale: quando si scende, succede e basta. */
+  const advanceLadder = () => lastMove === 'su' ? '<p>Il prossimo schema sarà un po\' più impegnativo.</p>' : '';
 
   /* ---------- Conclusione di uno schema ---------- */
 
@@ -228,6 +206,7 @@
   function leaveProof() {
     if (recorded || !LogicaLab.progress.touched(tally)) return;
     LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
+    LogicaLab.ladder.registra(APP_ID, puzzle.level, levelOf(puzzle.level).steps, tally, true);
   }
 
   /* Restituisce true se è il tuo nuovo tempo migliore. */
@@ -241,6 +220,7 @@
       sessionDone++;
       LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(puzzle.level).name, solved: solved, helped: helped,
         hints: tally.hints, errors: tally.errors, solution: tally.solution, puzzle: puzzle });
+      lastMove = LogicaLab.ladder.registra(APP_ID, puzzle.level, levelOf(puzzle.level).steps, tally);
     }
     if (LogicaLab.replay.active()) LogicaLab.replay.done(solved && !tally.solution);
     fixPane.hidden = true;
@@ -336,6 +316,7 @@
   function newPuzzle(byUser) {
     endOpening();
     const lvl = levelOf(levelEl.value);
+    leaveProof();                    // prima del nuovo passo: la prova di prima era a metà?
     const step = stepForNext();
     const freq = LogicaLab.settings.getLocal(APP_ID, 'correctFreq');
     const wantValid = Math.random() < (P_VALID[freq] || P_VALID.media);
@@ -350,7 +331,6 @@
     history = [];
     finished = false; fix = null;
     fixPane.hidden = true;
-    leaveProof();                    // prima di azzerare: la prova di prima era a metà?
     tally = LogicaLab.progress.newTally(lvl.name);
     recorded = false; helped = false;
     hintStep = 0; hintFor = null;
@@ -379,7 +359,6 @@
     hintStep = s.hintStep || 0;
     hintFor = s.hintFor || null;
     elapsed = s.elapsed || 0;
-    ladder = s.ladder || {};
     fix = s.fix && s.fix.digits ? s.fix : null;
     render();
     updateStatus();
