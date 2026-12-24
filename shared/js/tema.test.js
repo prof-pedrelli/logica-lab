@@ -21,7 +21,7 @@ function pagina(local) {
   const ctx = { CustomEvent: class {}, document: { documentElement: root, addEventListener() {}, dispatchEvent() {} }, localStorage: local, addEventListener() {}, Date: FakeDate };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, 'settings.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'js', 'settings.js'), 'utf8'), ctx);
   return { S: ctx.LogicaLab.settings, root: root };
 }
 

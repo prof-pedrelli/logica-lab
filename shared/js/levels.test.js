@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = { window: {}, document: {} }; ctx.window = ctx; vm.createContext(ctx);
-['apps.js', 'levels.js', 'messages.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), ctx, { filename: f }));
+['apps.js', 'levels.js', 'messages.js'].forEach(f => vm.runInContext(fs.readFileSync((require('fs').existsSync(path.join(__dirname, f)) ? path.join(__dirname, f) : path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'js', f)), 'utf8'), ctx, { filename: f }));
 const L = ctx.LogicaLab.levels, M = ctx.LogicaLab.messages, apps = ctx.LogicaLab.apps;
 let errori = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { errori++; console.log('✗ ' + m); } };

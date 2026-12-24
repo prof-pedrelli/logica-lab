@@ -92,6 +92,12 @@ Il **grado** (Passeggiata, Sfida, Impresa, Leggenda) lo sceglie chi si allena e 
 
 Con 3 prove sicure di fila si sale di un passo; con 4 punti di fatica si scende. I conti valgono per sessione, app e grado. Il lato degli schemi Star Battle è nel campo `sizes` dei `LEVELS` di ogni app.
 
+## Parti comuni: il nucleo
+
+Testata, sessioni, Resoconto, «Personalizza», «Come si usa», impostazioni, temi e caratteri stanno nel repo [`nucleo`](https://github.com/prof-pedrelli/nucleo)
+e le pagine li caricano da `https://prof-pedrelli.github.io/nucleo/v1/`. **Si modificano solo là**, anche dove questo file dice ancora `shared/js/…` o `shared/css/…`.
+L'identità della suite è in `shared/js/suite.js`. Per i test va clonato `nucleo` nella cartella accanto.
+
 ## App Sudoku: come sono fatte
 
 Le app Sudoku condividono il motore (`shared/js/sudoku.js`), le parti comuni dell'interfaccia (`shared/js/sudoku-ui.js`) e gli stili (`shared/css/sudoku.css`).

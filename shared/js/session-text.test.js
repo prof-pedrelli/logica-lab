@@ -3,8 +3,8 @@
    Controlla i testi della scheda «Il mio allenamento di oggi»: le due voci (tu / voi) hanno le stesse chiavi,
    nessun testo è vuoto, le frasi dell'intenzione escono giuste. */
 global.window = global; global.document = undefined;
-require('./messages.js');
-require('./session-text.js');
+require('../../../nucleo/v1/js/messages.js');
+require('../../../nucleo/v1/js/session-text.js');
 const X = LogicaLab.sessionText;
 let ko = 0, n = 0;
 function ck(c, m) { n++; if (!c) { ko++; console.log('KO:', m); } }

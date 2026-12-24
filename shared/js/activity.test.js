@@ -26,7 +26,7 @@ function scheda(local, tab) {
   ctx.window = ctx;
   vm.createContext(ctx);
   ['apps.js', 'levels.js', 'lesson-code.js', 'activity.js', 'progress.js', 'session.js'].forEach(f =>
-    vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), ctx, { filename: f }));
+    vm.runInContext(fs.readFileSync((require('fs').existsSync(path.join(__dirname, f)) ? path.join(__dirname, f) : path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'js', f)), 'utf8'), ctx, { filename: f }));
   return ctx.LogicaLab;
 }
 

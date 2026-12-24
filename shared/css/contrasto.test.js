@@ -7,9 +7,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const base = fs.readFileSync(path.join(__dirname, 'base.css'), 'utf8');
-const themes = fs.readFileSync(path.join(__dirname, 'themes.css'), 'utf8');
-const suite = fs.readFileSync(path.join(__dirname, 'temi-suite.css'), 'utf8');
+const base = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'css', 'base.css'), 'utf8');
+const themes = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'css', 'themes.css'), 'utf8');
+const suite = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'css', 'temi-suite.css'), 'utf8');
 
 /* ---------- lettura dei token ---------- */
 function tokensOf(block) {

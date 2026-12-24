@@ -16,7 +16,7 @@ class Store {
   removeItem(k) { delete this.m[k]; }
 }
 
-const codice = fs.readFileSync(path.join(__dirname, 'session.js'), 'utf8');
+const codice = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'js', 'session.js'), 'utf8');
 function scheda(local) {
   const ctx = {
     document: { addEventListener() {}, dispatchEvent() {}, hidden: false },
@@ -26,7 +26,7 @@ function scheda(local) {
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  ['apps.js', 'levels.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), ctx, { filename: f }));
+  ['apps.js', 'levels.js'].forEach(f => vm.runInContext(fs.readFileSync((require('fs').existsSync(path.join(__dirname, f)) ? path.join(__dirname, f) : path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'js', f)), 'utf8'), ctx, { filename: f }));
   vm.runInContext(codice, ctx, { filename: 'session.js' });
   scheda.ultimo = ctx;                       // per i test che vogliono toccare LogicaLab (es. il lessico)
   return ctx.LogicaLab.session;

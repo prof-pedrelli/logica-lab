@@ -3,7 +3,7 @@
      node tools/sync-core.js [cartella-di-circuiti]           copia i file in <circuiti>/shared/core/
      node tools/sync-core.js [cartella-di-circuiti] --check   non scrive: dice se le copie sono uguali (esce con errore se no)
    Se non indichi la cartella, usa «../circuiti» (i due repo uno accanto all'altro).
-   Il nucleo ha una sola origine: i file in shared/js/ di Logica Lab. Nelle altre suite NON si modificano. */
+   Il nucleo ha una sola origine: i file in v1/js/ del repo nucleo (clonato accanto). Nelle altre suite NON si modificano. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -12,7 +12,7 @@ const NUCLEO = ['levels.js', 'messages.js', 'tiles-core.js', 'session.js'];   //
 const args = process.argv.slice(2);
 const check = args.includes('--check');
 const dest = path.resolve(args.filter(a => a !== '--check')[0] || path.join(__dirname, '..', '..', 'circuiti'));
-const src = path.join(__dirname, '..', 'shared', 'js');
+const src = path.join(__dirname, '..', '..', 'nucleo', 'v1', 'js');
 const out = path.join(dest, 'shared', 'core');
 
 const intestazione = nome =>

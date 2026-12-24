@@ -14,7 +14,7 @@ class FakeCtx {
 }
 global.AudioContext = FakeCtx;
 global.LogicaLab = { settings: { getGlobal: id => id === 'suoniSessione' ? acceso : undefined } };
-require('./session-sound.js');
+require('../../../nucleo/v1/js/session-sound.js');
 const S = LogicaLab.sessionSound;
 
 ck(Object.keys(S.MOTIVI).join(',') === 'inizio,pausa,ripresa,conclusione', 'i quattro momenti');

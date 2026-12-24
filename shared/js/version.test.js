@@ -10,7 +10,7 @@ const vm = require('vm');
 const ctx = { window: {}, document: {} };
 ctx.window = ctx;
 vm.createContext(ctx);
-['apps.js', 'version.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), ctx, { filename: f }));
+['apps.js', 'version.js'].forEach(f => vm.runInContext(fs.readFileSync((require('fs').existsSync(path.join(__dirname, f)) ? path.join(__dirname, f) : path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'js', f)), 'utf8'), ctx, { filename: f }));
 const V = ctx.LogicaLab.version.DATI, registro = ctx.LogicaLab.apps;
 
 let errori = 0;

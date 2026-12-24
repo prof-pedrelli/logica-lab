@@ -18,7 +18,7 @@ const ctx = {
 ctx.window = ctx;
 vm.createContext(ctx);
 ['apps.js', 'levels.js', 'lesson-code.js', 'activity.js', 'progress.js', 'session.js', 'activity-report.js'].forEach(f =>
-  vm.runInContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), ctx, { filename: f }));
+  vm.runInContext(fs.readFileSync((require('fs').existsSync(path.join(__dirname, f)) ? path.join(__dirname, f) : path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'js', f)), 'utf8'), ctx, { filename: f }));
 const L = ctx.LogicaLab, C = L.lessonCode, R = L.activityReport;
 
 let errori = 0, prove = 0;

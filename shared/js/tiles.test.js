@@ -1,7 +1,7 @@
 'use strict';
 /* Uso: node shared/js/tiles.test.js */
 global.window = global; global.document = undefined;
-require('./tiles-core.js');
+require('../../../nucleo/v1/js/tiles-core.js');
 const T = LogicaLab.tilesCore;
 let ko = 0, n = 0;
 function ck(c, m) { n++; if (!c) { ko++; console.log('KO:', m); } }

@@ -18,7 +18,7 @@ const ctx = {
 ctx.window = ctx;
 ctx.LogicaLab = { session: { summary: () => sum, goalStatus: () => ({ text: 'circa 1 di 10 minuti' }) } };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname, 'time-bar.js'), 'utf8'), ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'js', 'time-bar.js'), 'utf8'), ctx);
 const T = ctx.LogicaLab.timeBar;
 
 let errori = 0, prove = 0;
