@@ -60,6 +60,8 @@ LogicaLab.tiles = (function () {
     tt.appendChild(el('span', 'tiles__modedet', dettaglio));
     m.append(badge, tt);
     come.appendChild(m);
+    const barra = LogicaLab.timeBar && LogicaLab.timeBar.node(sum);   /* solo con obiettivo a minuti (time-bar.js) */
+    if (barra) come.appendChild(barra);
     box.appendChild(come);
 
     const frase = ST.intentText(sum.intent, sum.who && sum.who.pair);

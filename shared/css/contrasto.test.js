@@ -141,7 +141,8 @@ COLORI.forEach(id => TEMI.forEach(tema => {
     ['--text', '--sess-soft', 4.5, 'testo sulle tessere esaminate'],
     ['--sess', '--bg', 3, 'cornice sul fondo della pagina'],
     ['--sess', '--surface', 3, 'bordo di fascia e tessere sulle schede'],
-    ['--sess', '--sess-soft', 3, 'bordo delle tessere esaminate']
+    ['--sess', '--sess-soft', 3, 'bordo delle tessere esaminate'],
+    ['--sess', '--surface-2', 3, 'riempimento della barra dei minuti sul suo fondo']
   ].forEach(([fg, bg, soglia, desc]) => {
     controlli++;
     const r = ratio(resolve(t[fg], t), resolve(t[bg], t));
