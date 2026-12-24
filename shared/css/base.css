@@ -867,3 +867,9 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 .tiles__rifai { display: block; margin-top: .4rem; }
 /* mentre si rifà non si cambia schema né grado: si torna con il pulsante nella barra */
 html[data-rifaccio] #btn-new, html[data-rifaccio] .topbar, html[data-rifaccio] .grade-info { display: none; }
+
+/* «Come si usa»: pulsante accanto al nome dell'app (layout.js). Su telefono resta la sola icona. */
+.ll-rules-btn { min-width: 40px; }
+@media (max-width: 520px) {
+  .ll-rules-btn .ll-btn-testo { display: none; }
+}

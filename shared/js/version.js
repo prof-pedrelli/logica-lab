@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.46.0',
+      versione: '1.47.0',
       data: '2026-12-24',
       novita: [
-        'Se ti alleni a tempo, nella scheda della sessione c\'è una barra sottile che si riempie mentre ti eserciti.',
-        'La barra segue il tempo di esercizio: se ti fermi, si ferma anche lei.'
+        'Accanto al nome dell\'app c\'è il pulsante «Come si usa»: apre le istruzioni quando ti servono.',
+        'Il riquadro delle istruzioni non occupa più spazio sopra lo schema.'
       ],
       storia: [
+        { versione: '1.46.0', data: '2026-12-24', novita: [
+        'Se ti alleni a tempo, nella scheda della sessione c\'è una barra sottile che si riempie mentre ti eserciti.',
+        'La barra segue il tempo di esercizio: se ti fermi, si ferma anche lei.'
+      ] },
         { versione: '1.45.0', data: '2026-12-24', novita: [
         'La difficoltà si regola da sola dentro il grado scelto: sale dopo tre prove sicure di fila e scende se servono molti aiuti o ci sono errori.',
         'Non si vedono più i «passi»: si sceglie solo il grado di difficoltà.'
