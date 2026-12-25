@@ -70,7 +70,7 @@ LogicaLab.hashiApp = (function () {
     const styleNow = () => LogicaLab.coords.styleOf(APP_ID);
     /* Imposta i nomi delle celle usati nei testi, secondo l'impostazione «Coordinate». */
     function applyNames() {
-      if (puzzle) Hashi.setNames(LogicaLab.coords.names(styleNow(), puzzle.n));
+      if (puzzle) Hashi.setNames(LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n));
     }
 
     /* ---------- Interfaccia ---------- */

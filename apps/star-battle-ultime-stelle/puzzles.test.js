@@ -67,7 +67,7 @@ for (const n of sizes) {
         E.setNames(C.names(style, n));
         // aiuto 3: «Metti una stella qui (c3)»: la coordinata deve essere quella della cella suggerita
         const h = E.hint(p, [], 3);
-        const m = /qui \(([^)]+)\)/.exec(h.text);
+        const m = /qui \(cella ([^)]+)\)/.exec(h.text);
         if (h.action === 'add' && m) {
           checked++;
           if (style === 'none') {

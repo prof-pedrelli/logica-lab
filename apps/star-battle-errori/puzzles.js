@@ -94,7 +94,7 @@ window.StarBattle = (function () {
       if (Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1) {
         wrong.add(a.join(',')); wrong.add(b.join(','));
         reasons.push({ type: 'contatto', index: a[0], where: 'le stelle vicine alla ' + N(n).rowText(a[0]),
-          text: 'Le stelle in ' + N(n).cellText(a[0], a[1]) + ' e in ' + N(n).cellText(b[0], b[1]) + ' si toccano.' });
+          text: 'Le stelle nelle celle ' + N(n).cellText(a[0], a[1]) + ' e ' + N(n).cellText(b[0], b[1]) + ' si toccano.' });
       }
     }
     return { wrong, reasons, valid: wrong.size === 0 };

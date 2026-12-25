@@ -167,7 +167,7 @@ ok(H.LEVELS.esploratore.errors < H.LEVELS.avventuriero.errors && H.LEVELS.avvent
           H.evaluate(p).problems.forEach((pr) => {
             if (pr.type !== 'conteggio') return;
             const isl = p.islands[Number(pr.id.split(':i')[1])];
-            const m = /^L'isola in (.+) ha il numero/.exec(pr.text);
+            const m = /^(?:Il |L')\d in (.+?) ha /.exec(pr.text);
             ok(m, `${style}: testo inatteso «${pr.text}»`);
             if (!m) return;
             checked++;

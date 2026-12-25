@@ -72,7 +72,7 @@
   const isPlaced = piece => slotOf(piece) !== undefined;
 
   /* Imposta i nomi delle celle usati nei testi, secondo l'impostazione «Coordinate». */
-  function applyNames() { if (puzzle) Regioni.setNames(namesNow()); }
+  function applyNames() { if (puzzle) Regioni.setNames(LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), GEO.n)); }
 
   /* ---------- Interfaccia ---------- */
 

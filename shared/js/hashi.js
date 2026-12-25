@@ -107,6 +107,7 @@
   const COORDS = (typeof LogicaLab !== 'undefined' && LogicaLab.coords) ||
                  (typeof require === 'function' ? require('./coords.js') : null);
 
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   function pontiText(d) { return d === 0 ? 'non parte nessun ponte' : d === 1 ? 'parte 1 ponte' : 'partono ' + d + ' ponti'; }
 
   /* Zona dello schema (per il primo aiuto): «in alto a sinistra», «il centro»... */
@@ -132,6 +133,8 @@
     function setNames(nm) { NAMES = nm; }
     function N() { return NAMES || COORDS.names('none', 9); }
     function cellText(isl) { return N().cellText(isl.r, isl.c); }
+    /* Un'isola in parole brevi: «il 4 in B1» (l'1, l'8). */
+    function isolaText(isl) { return (isl.num === 1 || isl.num === 8 ? 'l\'' : 'il ') + isl.num + ' in ' + cellText(isl); }
 
     /* ---------- Valutazione: quali regole sono violate? ----------
        Restituisce { valid, problems, groups, deg, comps }.
@@ -147,7 +150,7 @@
         if (deg[i] !== isl.num) {
           problems.push({
             id: 'conteggio:i' + i, type: 'conteggio', elements: ['i' + i],
-            text: 'L\'isola in ' + cellText(isl) + ' ha il numero ' + isl.num + ', ma da lei ' + pontiText(deg[i]) + '.',
+            text: cap(isolaText(isl)) + ' ha ' + (deg[i] === 0 ? 'nessun ponte' : deg[i] === 1 ? '1 ponte' : deg[i] + ' ponti') + ', ne servono ' + isl.num + '.',
             zone: zoneText(n, isl.c + 0.5, isl.r + 0.5)
           });
         }
@@ -156,7 +159,7 @@
       B.forEach((b, i) => {
         if (b.m <= 0) return;
         const A = I[b.a], Z = I[b.b];
-        const between = 'tra l\'isola in ' + cellText(A) + ' e l\'isola in ' + cellText(Z);
+        const between = 'tra ' + isolaText(A) + ' e ' + isolaText(Z);
         const mid = [(A.c + Z.c) / 2 + 0.5, (A.r + Z.r) / 2 + 0.5];
         if (b.m > MAXM) {
           problems.push({

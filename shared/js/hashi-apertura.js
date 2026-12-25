@@ -37,7 +37,11 @@
     let NAMES = null;
     const setNames = (nm) => { NAMES = nm; };
     const cellText = (i) => (NAMES || COORDS.names('none', 9)).cellText(i.r, i.c);
-    const isola = (p, i) => 'l\'isola in ' + cellText(p.islands[i]);
+    /* Un'isola in parole brevi: «il 4 in B1» (l'1, l'8). */
+    const isola = (p, i) => {
+      const s = p.islands[i];
+      return (s.num === 1 || s.num === 8 ? 'l\'' : 'il ') + s.num + ' in ' + cellText(s);
+    };
     const ponti = (m) => m === 1 ? '1 ponte' : m + ' ponti';
 
     /* ---------- Geometria ---------- */
@@ -228,14 +232,14 @@
       const an = analyse(p), links = linksOf(p)[i], isl = p.islands[i];
       const caps = links.map((l) => Math.min(MAXM, p.islands[l.j].num));
       const sum = caps.reduce((s, x) => s + x, 0);
-      const head = 'L\'isola in ' + cellText(isl) + ' ha il numero ' + isl.num;
-      if (links.length === 1) return head + ' e una sola vicina: tutti i suoi ponti vanno verso ' + isola(p, links[0].j) + '.';
+      const me = isola(p, i), head = me.charAt(0).toUpperCase() + me.slice(1);
+      if (links.length === 1) return head + ' ha una sola vicina: tutti i suoi ponti vanno verso ' + isola(p, links[0].j) + '.';
       const parts = links.map((l, k) => {
         const m = isl.num - (sum - caps[k]);
-        return m > 0 ? '<li>verso ' + isola(p, l.j) + ': le altre direzioni ricevono al massimo ' + (sum - caps[k]) +
-          ', quindi qui ' + (m === 1 ? 'va almeno 1 ponte' : 'vanno almeno ' + m + ' ponti') + '.</li>' : '';
+        return m > 0 ? '<li>verso ' + cellText(p.islands[l.j]) + ': le altre direzioni danno al massimo ' +
+          (sum - caps[k]) + ((sum - caps[k]) === 1 ? ' ponte' : ' ponti') + ', quindi qui almeno ' + m + '.</li>' : '';
       }).join('');
-      return head + '.<ul>' + parts + '</ul>';
+      return head + ':<ul>' + parts + '</ul>';
     }
 
     /* Le isole da cui si deducono i collegamenti indicati (tutti quelli certi se non si indica nulla). */

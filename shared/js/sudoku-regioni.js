@@ -191,8 +191,8 @@
       if (repRows.length) lines.push('in ' + (repRows.length === 1 ? 'una riga' : 'alcune righe') + ' un numero si ripete (' + repRows.map((r) => N().rowText(r)).join(', ') + ')');
       if (repCols.length) lines.push('in ' + (repCols.length === 1 ? 'una colonna' : 'alcune colonne') + ' un numero si ripete (' + repCols.map((c) => N().colText(c)).join(', ') + ')');
       if (ev.anchorMiss.length) lines.push(ev.anchorMiss.length === 1
-        ? 'un indizio è coperto da un numero diverso (in ' + cellText(ev.anchorMiss[0]) + ')'
-        : 'alcuni indizi sono coperti da numeri diversi (in ' + ev.anchorMiss.map(cellText).join(', ') + ')');
+        ? 'un indizio è coperto da un numero diverso (nella cella ' + cellText(ev.anchorMiss[0]) + ')'
+        : 'alcuni indizi sono coperti da numeri diversi (nelle celle ' + ev.anchorMiss.map(cellText).join(', ') + ')');
       return lines;
     }
 
@@ -212,7 +212,7 @@
       if (level === 2) {
         const a = p.anchors.find((c) => GEO.boxOf[c] === slot);
         return { id, slot: null, piece: null, text: a !== undefined
-          ? 'Aiuto 2: nel ' + name + ' c\'è un indizio (il ' + p.sol[a] + ' in ' + cellText(a) + '): cerca il pezzo che ha proprio quel numero in quella posizione.'
+          ? 'Aiuto 2: nel ' + name + ' c\'è un indizio (il ' + p.sol[a] + ' nella cella ' + cellText(a) + '): cerca il pezzo che ha proprio quel numero in quella posizione.'
           : 'Aiuto 2: guarda i numeri che ci sono già nelle righe e nelle colonne del ' + name + ': il pezzo giusto non li ripete.' };
       }
       return { id, slot, piece: slot,

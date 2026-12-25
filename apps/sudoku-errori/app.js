@@ -68,7 +68,8 @@
   const cellEl = key => boardEl.querySelector('[data-key="' + key + '"]');
 
   /* Imposta i nomi delle celle usati nei testi, secondo l'impostazione «Coordinate». */
-  function applyNames() { if (puzzle) Sudoku.setNames(namesNow()); }
+  const textNames = () => LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n);
+  function applyNames() { if (puzzle) Sudoku.setNames(textNames()); }
 
   /* ---------- Interfaccia ---------- */
 
@@ -437,7 +438,7 @@
     const left = orderedWrong().filter(k => !fix.digits[k]);
     const k = fix.active;
     fixTitle.textContent = k
-      ? 'Quale numero va in ' + namesNow().cellText(Sudoku.geo.rowOf[Sudoku.indexOfKey(k)], Sudoku.geo.colOf[Sudoku.indexOfKey(k)]) +
+      ? 'Quale numero va nella cella ' + textNames().cellText(Sudoku.geo.rowOf[Sudoku.indexOfKey(k)], Sudoku.geo.colOf[Sudoku.indexOfKey(k)]) +
         '? (ancora ' + left.length + (left.length === 1 ? ' cella' : ' celle') + ')'
       : '';
     pad.disable(k ? (fix.tried[k] || []) : []);
@@ -456,7 +457,7 @@
     if (!fix || finished || !fix.active) return;
     const k = fix.active;
     const idx = Sudoku.indexOfKey(k);
-    const where = namesNow().cellText(GEO.rowOf[idx], GEO.colOf[idx]);
+    const where = textNames().cellText(GEO.rowOf[idx], GEO.colOf[idx]);
     if (d === Sudoku.solutionDigit(puzzle, k)) {
       fix.digits[k] = d;
       const el = cellEl(k);
@@ -470,11 +471,11 @@
       }
       fix.active = left.find(x => Sudoku.indexOfKey(x) > idx) || left[0];
       hintStep = 0; hintFor = null;
-      setFeedback('info', '<strong>Giusto!</strong> In ' + where + ' va il ' + d + '. Passiamo alla prossima cella.');
+      setFeedback('info', '<strong>Giusto!</strong> Nella cella ' + where + ' va il ' + d + '. Passiamo alla prossima cella.');
     } else {
       wrongAnswer();
       fix.tried[k] = (fix.tried[k] || []).concat([d]);
-      setFeedback('hint', 'Il ' + d + ' non va in ' + where + '. Guarda quali numeri mancano nella riga, nella colonna e nel riquadro, poi riprova: puoi farlo quante volte vuoi.');
+      setFeedback('hint', 'Il ' + d + ' non va nella cella ' + where + '. Guarda quali numeri mancano nella riga, nella colonna e nel riquadro, poi riprova: puoi farlo quante volte vuoi.');
     }
     paintAll();
     updateFixPane();
@@ -499,15 +500,15 @@
     if (hintFor !== k) { hintFor = k; hintStep = 0; }
     hintStep = Math.min(hintStep + 1, 3);
     const idx = Sudoku.indexOfKey(k);
-    const nm = namesNow(), where = nm.cellText(GEO.rowOf[idx], GEO.colOf[idx]);
+    const nm = textNames(), where = nm.cellText(GEO.rowOf[idx], GEO.colOf[idx]);
     if (hintStep === 1) {
-      setFeedback('info', 'Aiuto 1: per ' + where + ' guarda i numeri che mancano nella ' + nm.rowText(GEO.rowOf[idx]) + ', nella ' +
+      setFeedback('info', 'Aiuto 1: per la cella ' + where + ' guarda i numeri che mancano nella ' + nm.rowText(GEO.rowOf[idx]) + ', nella ' +
                   nm.colText(GEO.colOf[idx]) + ' e nel ' + Sudoku.boxName(GEO.boxOf[idx]) + '.');
     } else if (hintStep === 2) {
       const c = candidates(idx);
-      setFeedback('info', 'Aiuto 2: in ' + where + ' può andare ' + (c.length === 1 ? 'solo il ' + c[0] + '.' : 'uno tra questi numeri: ' + c.join(', ') + '.'));
+      setFeedback('info', 'Aiuto 2: nella cella ' + where + ' può andare ' + (c.length === 1 ? 'solo il ' + c[0] + '.' : 'uno tra questi numeri: ' + c.join(', ') + '.'));
     } else {
-      setFeedback('info', 'Aiuto 3: in ' + where + ' va il ' + Sudoku.solutionDigit(puzzle, k) + '.');
+      setFeedback('info', 'Aiuto 3: nella cella ' + where + ' va il ' + Sudoku.solutionDigit(puzzle, k) + '.');
     }
     saveState();
   }

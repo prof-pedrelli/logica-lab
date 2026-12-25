@@ -287,14 +287,14 @@
     function textOf(p, f) {
       if (f.kind === 'cambio') {
         const i = f.cells[0], x = p.board[i], a = p.sol[i];
-        return 'In ' + cellText(i) + ' c\'è un ' + x + ' al posto del ' + a + ': il ' + x + ' compare due volte ' + joinUnits(dupUnits(p.board, i, x)) + '.';
+        return 'Nella cella ' + cellText(i) + ' c\'è un ' + x + ' al posto del ' + a + ': il ' + x + ' compare due volte ' + joinUnits(dupUnits(p.board, i, x)) + '.';
       }
       const i = f.cells[0], j = f.cells[1];
       const xi = p.board[i], xj = p.board[j];
       const ui = dupUnits(p.board, i, xi), uj = dupUnits(p.board, j, xj);
       const ripet = (x, us) => us.length ? 'il ' + x + ' si ripete ' + joinUnits(us) : '';
       const parts = [ripet(xi, ui), ripet(xj, uj)].filter(Boolean).join(' e ');
-      return 'I numeri in ' + cellText(i) + ' e in ' + cellText(j) + ' sono scambiati: in ' + cellText(i) + ' ci va il ' + p.sol[i] +
+      return 'I numeri nelle celle ' + cellText(i) + ' e ' + cellText(j) + ' sono scambiati: in ' + cellText(i) + ' ci va il ' + p.sol[i] +
              ' e in ' + cellText(j) + ' il ' + p.sol[j] + (parts ? ' (' + parts + ').' : '.');
     }
 

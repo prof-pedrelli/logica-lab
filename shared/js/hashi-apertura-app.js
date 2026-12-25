@@ -44,7 +44,7 @@ LogicaLab.hashiAperturaApp = (function () {
     const levelOf = id => LEVELS.find(l => l.id === id) || LEVELS[0];
     const styleNow = () => LogicaLab.coords.styleOf(APP_ID);
     const pos = i => LogicaLab.coords.names(styleNow(), puzzle.n).cellText(puzzle.islands[i].r, puzzle.islands[i].c);
-    function applyNames() { if (puzzle) Hashi.setNames(LogicaLab.coords.names(styleNow(), puzzle.n)); }
+    function applyNames() { if (puzzle) Hashi.setNames(LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n)); }
 
     function setFeedback(kind, html) {
       feedbackEl.className = 'feedback feedback--' + kind;

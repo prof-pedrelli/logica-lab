@@ -191,7 +191,7 @@ ok(H.maxBridges === 2, 'il motore deve essere a due ponti');
           H.evaluate(p).problems.forEach((pr) => {
             if (pr.type !== 'conteggio') return;
             const isl = p.islands[Number(pr.id.split(':i')[1])];
-            const m = /^L'isola in (.+) ha il numero/.exec(pr.text);
+            const m = /^(?:Il |L')\d in (.+?) ha /.exec(pr.text);
             ok(m, `${style}: testo inatteso «${pr.text}»`);
             if (!m) return;
             checked++;

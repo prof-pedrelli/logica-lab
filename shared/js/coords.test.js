@@ -59,4 +59,14 @@ ok(C.field.options.map((o) => o[0]).join() === C.STYLES.join(), 'le opzioni del 
 ok(C.styleOf('qualunque') === 'none', 'styleOf senza impostazioni deve dare «none»');
 
 if (fails) { console.log(`\n${fails} controlli falliti`); process.exit(1); }
+/* Quando un testo indica un punto, e le etichette brevi per i lettori di schermo. */
+{
+  const assert = require('assert');
+  ['nella cella B3', 'il 4 in H1', 'la riga 3', 'la colonna C', 'vicino a b2'].forEach(t => assert(C.pointsAt(t), t));
+  ['in ogni riga e in ogni colonna i numeri', 'riga, colonna e riquadro', 'guarda in alto a sinistra', 'la regione B', 'il pezzo C']
+    .forEach(t => assert(!C.pointsAt(t), t));
+  assert.strictEqual(C.shortLabel('Riga 3, colonna 2, regione A, vuota'), 'Cella B3, regione A, vuota');
+  assert.strictEqual(C.shortLabel('Isola in riga 1, colonna 8, numero 4'), 'Isola in H1, numero 4');
+}
+
 console.log('coords: nomi, andata e ritorno e campo impostazioni: tutto ok.');

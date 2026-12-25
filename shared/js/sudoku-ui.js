@@ -69,7 +69,7 @@ LogicaLab.sudokuUI = (function () {
       boardEl.appendChild(btn);
       cells.push(btn);
     }
-    LogicaLab.coords.mount(boardEl, n, opts.appId ? LogicaLab.coords.styleOf(opts.appId) : 'none');
+    if (opts.appId) LogicaLab.coords.mount(boardEl, n, LogicaLab.coords.styleOf(opts.appId));
     return cells;
   }
 

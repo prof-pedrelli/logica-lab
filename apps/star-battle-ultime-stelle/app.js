@@ -115,7 +115,7 @@
 
   /* Imposta i nomi di righe, colonne e celle usati nei testi, secondo l'impostazione «Coordinate». */
   function applyNames() {
-    if (puzzle) StarBattle.setNames(LogicaLab.coords.names(LogicaLab.coords.styleOf(APP_ID), puzzle.n));
+    if (puzzle) StarBattle.setNames(LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n));
   }
 
   /* ---------- Disegno dello schema ---------- */

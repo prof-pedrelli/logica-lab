@@ -14,6 +14,12 @@
           nm.cellLabel(r, c)   →  «Riga 3, colonna 8»  oppure «Cella C3» (inizio frase, etichette)
           nm.rowText(r)        →  «riga 3»             nm.colText(c)  →  «colonna C»
         r e c sono indici da 0, con r = 0 la riga in cima, come nei dati delle app.
+   Spiegazioni (principio del MetaProgetto: se un testo indica un punto, per quel tempo si mostra come trovarlo).
+     I testi si scrivono con textStyle(APP_ID): con «Nessuna» vale lo stile foglio, senza salvare nulla.
+     mount() riserva sempre lo spazio delle etichette; con «Nessuna» le mostra solo mentre nel messaggio (#feedback)
+     o nella domanda di correzione (#fix-title) si legge una cella, una riga o una colonna. Le app non devono
+     segnalare nulla. Su schermi stretti ogni messaggio passa sotto lo schema, che resta fermo in alto.
+
    Funziona anche in Node (per i test): node shared/js/coords.test.js */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -31,7 +37,7 @@
       ['scacchi', 'Stile scacchi (a1 in basso a sinistra)'],
       ['foglio', 'Stile foglio di calcolo (A1 in alto a sinistra)']
     ],
-    help: 'Mostra lettere e numeri ai lati dello schema e li usa nei messaggi, per esempio «la stella in C3». ' +
+    help: 'Mostra lettere e numeri ai lati dello schema. Con «Nessuna» compaiono solo mentre leggi una spiegazione. ' +
           'Nello stile scacchi le righe si contano dal basso; nello stile foglio di calcolo, dall\'alto.'
   };
 
@@ -83,18 +89,16 @@
      Si può richiamare dopo ogni disegno: ricostruisce solo le etichette.
      Le etichette sono nascoste ai lettori di schermo (le celle hanno già il loro nome). */
   function mount(board, n, style) {
-    const st = normStyle(style);
+    const saved = normStyle(style);
+    const st = textStyleOf(saved);
     let frame = board.parentElement && board.parentElement.classList.contains('coords-frame') ? board.parentElement : null;
-    if (st === 'none') {
-      if (frame) frame.replaceWith(board);
-      return;
-    }
     if (!frame) {
       frame = el('div', 'coords-frame');
       board.replaceWith(frame);
       frame.appendChild(board);
     }
     frame.dataset.coords = st;
+    frame.dataset.saved = saved;
     frame.style.setProperty('--n', n);
     frame.querySelectorAll('.coords-cols, .coords-rows').forEach((e) => e.remove());
     const nm = names(st, n);
@@ -105,6 +109,105 @@
     for (let c = 0; c < n; c++) cols.appendChild(el('span', '', nm.col(c)));
     for (let r = 0; r < n; r++) rows.appendChild(el('span', '', nm.row(r)));
     frame.append(cols, rows);
+    watch();
+    refresh();
+  }
+
+  /* ---------- Durante le spiegazioni ---------- */
+
+  const textStyleOf = (style) => (normStyle(style) === 'none' ? 'foglio' : normStyle(style));
+
+  /* Il testo indica un punto? Una cella («B3»), una riga («riga 3») o una colonna («colonna B»).
+     Le lettere a, e, i in minuscolo dopo «colonna» sono parole italiane («in ogni colonna i numeri…»). */
+  function pointsAt(text) {
+    return /\b[A-Ia-i][1-9]\b|\briga [1-9]\b|\bcolonna [A-Ibcdfgh](?![\wàèéìòù])/.test(String(text));
+  }
+
+  /* «Cella riga 3, colonna 2» → «Cella B3», per le etichette dei lettori di schermo mentre le lettere si vedono. */
+  function shortLabel(text) {
+    return String(text).replace(/([Rr])iga (\d+), colonna (\d+)/g,
+      (m, first, r, c) => (first === 'R' ? 'Cella ' : '') + String.fromCharCode(64 + Number(c)) + r);
+  }
+
+  /* Il testo che si legge davvero: senza le parti nascoste o dentro un «details» chiuso. */
+  function shownText(node) {
+    if (node.nodeType === 3) return node.nodeValue;
+    if (node.nodeType !== 1 || node.hidden) return '';
+    const kids = node.tagName === 'DETAILS' && !node.open
+      ? [...node.childNodes].filter((k) => k.tagName === 'SUMMARY') : [...node.childNodes];
+    return kids.map(shownText).join(' ');
+  }
+
+  const explains = (node) => !!node && !node.closest('[hidden]') && pointsAt(shownText(node));
+
+  function relabel(board, on) {
+    board.querySelectorAll('[aria-label]').forEach((e) => {
+      const now = e.getAttribute('aria-label');
+      if (on) {
+        const next = shortLabel(now);
+        if (next !== now) { e.dataset.labelFull = now; e.dataset.labelShort = next; e.setAttribute('aria-label', next); }
+      } else if (e.dataset.labelFull !== undefined) {
+        if (now === e.dataset.labelShort) e.setAttribute('aria-label', e.dataset.labelFull);
+        delete e.dataset.labelFull; delete e.dataset.labelShort;
+      }
+    });
+  }
+
+  /* Su schermi stretti: il messaggio va sotto lo schema, e lo schema resta in vista. */
+  let home = null, lastShown = '', startedAt = 0;
+  function place(feedback, frame, on) {
+    const wrap = frame.parentElement;
+    if (!wrap || !feedback) return;
+    const narrow = window.matchMedia('(max-width: 860px)').matches;
+    if (on && narrow) {
+      if (!home) {
+        home = document.createComment('posto del messaggio');
+        feedback.before(home);
+        wrap.after(feedback);
+        Object.assign(wrap.style, { position: 'sticky', top: '0', zIndex: '5', background: 'var(--surface)', padding: '.4rem 0' });
+        frame.style.maxWidth = 'min(100%, 44vh)';
+        lastShown = '';
+      }
+      const text = feedback.textContent;
+      if (text !== lastShown) {
+        lastShown = text;
+        /* Porta l'inizio del messaggio subito sotto lo schema fermo (scrollIntoView sullo schema non basta: è «sticky»). */
+        if (Date.now() - startedAt > 1500) window.scrollBy(0, feedback.getBoundingClientRect().top - wrap.offsetHeight - 4);
+      }
+    } else if (home) {
+      home.replaceWith(feedback);
+      home = null;
+      ['position', 'top', 'zIndex', 'background', 'padding'].forEach((k) => { wrap.style[k] = ''; });
+      frame.style.maxWidth = '';
+    }
+  }
+
+  function refresh() {
+    const frame = document.querySelector('.coords-frame');
+    if (!frame) return;
+    const feedback = document.getElementById('feedback');
+    const on = explains(feedback) || explains(document.getElementById('fix-title'));
+    const off = frame.dataset.saved === 'none' && !on;
+    frame.querySelectorAll('.coords-cols, .coords-rows').forEach((e) => {
+      const v = off ? 'hidden' : '';
+      if (e.style.visibility !== v) e.style.visibility = v;
+    });
+    relabel(frame, frame.dataset.saved === 'none' && on);
+    /* Sul telefono ogni messaggio (anche «guarda in alto a sinistra») sta vicino allo schema. Non durante la
+       correzione del Sudoku, dove il tastierino è più in basso e lo scorrimento porterebbe via da lì. */
+    const correcting = document.getElementById('fix-pane');
+    place(feedback, frame, !!feedback && !feedback.hidden && !(correcting && !correcting.hidden));
+  }
+
+  let watching = false;
+  function watch() {
+    if (watching || typeof MutationObserver === 'undefined') return;
+    watching = true;
+    startedAt = Date.now();
+    new MutationObserver(refresh).observe(document.body, {
+      subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'aria-label']
+    });
+    window.addEventListener('resize', refresh);
   }
 
   /* Lo stile scelto per un'app (impostazione locale «coords»). */
@@ -113,5 +216,9 @@
     catch (e) { return 'none'; }
   }
 
-  return { STYLES: STYLES, field: field, names: names, parse: parse, mount: mount, styleOf: styleOf };
+  /* Lo stile con cui scrivere i testi: quello scelto o, con «Nessuna», il foglio di calcolo. */
+  function textStyle(appId) { return textStyleOf(styleOf(appId)); }
+
+  return { STYLES: STYLES, field: field, names: names, parse: parse, mount: mount, styleOf: styleOf,
+           textStyle: textStyle, pointsAt: pointsAt, shortLabel: shortLabel };
 });

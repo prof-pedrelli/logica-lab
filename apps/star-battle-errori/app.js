@@ -56,7 +56,7 @@
 
   /* Imposta i nomi di righe, colonne e celle usati nei testi, secondo l'impostazione «Coordinate». */
   function applyNames() {
-    if (puzzle) StarBattle.setNames(LogicaLab.coords.names(LogicaLab.coords.styleOf(APP_ID), puzzle.n));
+    if (puzzle) StarBattle.setNames(LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n));
   }
 
   /* ---------- Interfaccia ---------- */
@@ -436,7 +436,7 @@
       boardEl.querySelectorAll('.is-hinted').forEach(el => el.classList.remove('is-hinted'));
       const cell = boardEl.querySelector('[data-key="' + key + '"]');
       if (cell) cell.classList.add('is-hinted');
-      setFeedback('info', 'Aiuto 3: la stella in ' + LogicaLab.coords.names(LogicaLab.coords.styleOf(APP_ID), puzzle.n).cellText(r, c) + ' è coinvolta in un conflitto (cerchiata in arancione). ' + first.text);
+      setFeedback('info', 'Aiuto 3: la stella nella cella ' + LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n).cellText(r, c) + ' è coinvolta in un conflitto (cerchiata in arancione). ' + first.text);
     }
   }
 

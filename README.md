@@ -99,6 +99,15 @@ Il passo decide il lato dello schema. Ogni schema porta il suo `carico`: volume 
 
 A prova conclusa (risolta o con la soluzione) le isole toccate dai ponti certi si colorano con il colore del tema (`--brand-soft` e `--brand`); un anello segna quelle da cui, guardando solo loro e le vicine, si deduce almeno un ponte (`highlights()`; stile in `apps/hashi-apertura/style.css`).
 
+## Coordinate durante le spiegazioni (suite 1.50.0, `shared/js/coords.js`)
+
+Se un testo indica un punto, per quel tempo l'app mostra come trovarlo, senza cambiare le scelte salvate.
+
+- I testi si scrivono con `coords.textStyle(APP_ID)`: con «Nessuna» vale lo stile foglio di calcolo.
+- `coords.mount()` riserva sempre lo spazio delle etichette; con «Nessuna» le mostra solo quando nel messaggio o nella domanda di correzione si legge una cella, una riga o una colonna (le app non segnalano nulla).
+- Intanto le etichette dei lettori di schermo usano gli stessi nomi.
+- Fino a 860 px di larghezza ogni messaggio passa sotto lo schema, che resta fermo in alto (non durante la correzione del Sudoku).
+
 ## Progressione dentro il grado di difficoltà
 
 Il **grado** (Passeggiata, Sfida, Impresa, Leggenda) lo sceglie chi si allena e decide quanto si chiede (errori, stelle mancanti, pezzi). Il **passo**, invisibile, decide su che schema, e si regola da solo con `shared/js/ladder.js` (test: `node shared/js/ladder.test.js`):

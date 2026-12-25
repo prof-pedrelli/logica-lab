@@ -183,7 +183,7 @@ for (const levelId of S.LEVEL_ORDER) {
           S.evaluate(p).problems.forEach((pr, k) => {
             if (pr.type !== 'cambio') return;
             const i = p.faults[k].cells[0];
-            const m = /^In (.+?) c'è un (\d) al posto del (\d):/.exec(pr.text);
+            const m = /^Nella cella (.+?) c'è un (\d) al posto del (\d):/.exec(pr.text);
             ok(m, `${style}: testo inatteso «${pr.text}»`);
             if (!m) return;
             checked++;

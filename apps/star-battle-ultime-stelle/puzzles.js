@@ -389,7 +389,7 @@
       return pick(
         [`Prova a guardare ${unitName(u)}.`,
           `Qui funziona l'esclusione: le stelle già messe escludono quasi tutte le celle ${unitOf(u)}, e ne resta libera una sola.`,
-          `Metti una stella qui (${cellName(t)}).`],
+          `Metti una stella qui (cella ${cellName(t)}).`],
         { type: 'single', technique: 'Esclusione', cells: u.cells, target: level === 3 ? t : null, action: 'add' });
     }
 
@@ -399,7 +399,7 @@
     return pick(
       [`Prova a guardare ${unitName(best.unit)}: ci sono poche celle libere.`,
         'Prova per esclusione: immagina una stella in una cella libera e controlla se le altre righe, colonne e zone hanno ancora posto.',
-        `Metti una stella qui (${cellName(t)}).`],
+        `Metti una stella qui (cella ${cellName(t)}).`],
       { type: 'reason', technique: 'Esclusione', cells: best.unit.cells, target: level === 3 ? t : null, action: 'add' });
   }
 
