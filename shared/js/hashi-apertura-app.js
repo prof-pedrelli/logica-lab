@@ -74,7 +74,9 @@ LogicaLab.hashiAperturaApp = (function () {
       island: i => {
         let tot = 0;
         puzzle.edges.forEach((e, k) => { if (e.a === i || e.b === i) tot += drawn[k]; });
-        return 'Isola in ' + pos(i) + ', numero ' + puzzle.islands[i].num + ', ponti tracciati: ' + tot;
+        const h = finished ? Hashi.highlights(puzzle) : null;
+        return 'Isola in ' + pos(i) + ', numero ' + puzzle.islands[i].num + ', ponti tracciati: ' + tot +
+          (h && h.starters.includes(i) ? ', da qui si poteva partire' : '');
       },
       bridge: (b, k) => 'Tra l\'isola in ' + pos(b.a) + ' e l\'isola in ' + pos(b.b) + ': ' + WORD[b.m]
     };
@@ -88,6 +90,11 @@ LogicaLab.hashiAperturaApp = (function () {
       if (selected !== null) {
         addClass('i' + selected, 'marked');
         boardNode('i' + selected).setAttribute('aria-pressed', 'true');
+      }
+      if (finished) {
+        const h = Hashi.highlights(puzzle);
+        h.touched.forEach(i => addClass('i' + i, 'is-touched'));
+        h.starters.forEach(i => addClass('i' + i, 'is-starter'));
       }
       if (focused && boardNode(focused)) {
         boardEl.querySelectorAll('[data-key]').forEach(g => g.setAttribute('tabindex', '-1'));
@@ -143,6 +150,8 @@ LogicaLab.hashiAperturaApp = (function () {
     function clearHighlights() {
       boardEl.querySelectorAll('.is-hinted, .is-wrong, .is-early').forEach(e => e.classList.remove('is-hinted', 'is-wrong', 'is-early'));
     }
+
+    const LEGEND = '<p>Isole colorate: quelle raggiunte dai ponti certi. Con l\'anello: quelle da cui si poteva partire.</p>';
 
     function reasonsHtml() {
       return '<details><summary>Perché sono certi</summary><ul>' +
@@ -237,6 +246,7 @@ LogicaLab.hashiAperturaApp = (function () {
       if (history.length) tally.moved = true;
       hintStep = s.hintStep || 0; hintFor = s.hintFor || null;
       render();
+      if (finished) setFeedback('info', '<strong>Prova conclusa.</strong>' + LEGEND + reasonsHtml());
       return true;
     }
 
@@ -251,10 +261,11 @@ LogicaLab.hashiAperturaApp = (function () {
       const ck = Hashi.check(puzzle, drawn);
       if (ck.solved) {
         finish(true);
+        render();
         const next = advanceLadder();
         saveState();
         setFeedback('ok', '<strong>Ottimo lavoro!</strong> Hai tracciato tutti e soli i ponti certi: qui ci si ferma.' +
-          reasonsHtml() + next + pauseNote());
+          LEGEND + reasonsHtml() + next + pauseNote());
         return;
       }
       wrongAnswer();
@@ -322,7 +333,7 @@ LogicaLab.hashiAperturaApp = (function () {
       finish(false);
       render();
       saveState();
-      setFeedback('info feedback--fine', '<strong>Ecco i ponti certi.</strong> Gli altri, per ora, non si deducono.' + reasonsHtml() +
+      setFeedback('info feedback--fine', '<strong>Ecco i ponti certi.</strong> Gli altri, per ora, non si deducono.' + LEGEND + reasonsHtml() +
         '<p>Se vuoi, prova con un nuovo schema.</p>');
     }
 

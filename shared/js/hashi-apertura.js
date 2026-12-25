@@ -245,6 +245,15 @@
       return [...new Set(list.map((k) => why[k].i))].sort((a, b) => a - b);
     }
 
+    /* Per l'evidenziazione finale: le isole toccate dai ponti certi, e tra queste quelle da cui, guardando
+       solo loro e le vicine, si deduce almeno un ponte (tutte, non solo la più facile per ogni ponte). */
+    function highlights(p) {
+      const certain = analyse(p).certain, touched = new Set();
+      p.edges.forEach((e, k) => { if (certain[k]) { touched.add(e.a); touched.add(e.b); } });
+      const all = [...touched].sort((a, b) => a - b);
+      return { touched: all, starters: all.filter((i) => analyse(p, i).certain.some(Boolean)) };
+    }
+
     /* Tre aiuti sempre più espliciti. Un ponte di troppo viene prima di quelli mancanti.
        → { id, text, island, edge } */
     function hint(p, drawn, level) {
@@ -292,7 +301,7 @@
     }
 
     return { LEVELS, LEVEL_ORDER, maxBridges: MAXM, edgesOf, crosses, analyse, caricoOf, solve, generate, check, hint, explain,
-             sources, between, pick, setNames };
+             sources, highlights, between, pick, setNames };
   }
 
   return { create: create };

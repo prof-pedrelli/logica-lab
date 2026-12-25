@@ -103,6 +103,7 @@ for (let n = 0; n < 8; n++) {
 COPPIE.push(['--on-brand', '--brand', 4.5, 'testo sul pulsante principale']);
 COPPIE.push(['--on-brand', '--brand-dark', 4.5, 'testo sul pulsante principale (hover)']);
 COPPIE.push(['--brand-dark', '--brand-soft', 4.5, 'testo su brand-soft']);
+COPPIE.push(['--brand', '--brand-soft', 3, 'bordo delle isole evidenziate']);
 COPPIE.push(['--text', '--brand-soft', 4.5, 'testo su brand-soft (elenchi, riquadri)']);
 ['ok', 'hint', 'mark'].forEach(k => {
   COPPIE.push(['--' + k + '-text', '--' + k + '-soft', 4.5, k + '-text su ' + k + '-soft']);

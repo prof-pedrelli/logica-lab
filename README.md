@@ -97,6 +97,8 @@ Si parte dalle sole isole, si tracciano i ponti **già certi** e ci si ferma. Ce
 
 Il passo decide il lato dello schema. Ogni schema porta il suo `carico`: volume (ponti certi), coordinazione (l'isola più le vicine «1» da notare), spunti (= volume), catena (1), isole (da cui si può partire).
 
+A prova conclusa (risolta o con la soluzione) le isole toccate dai ponti certi si colorano con il colore del tema (`--brand-soft` e `--brand`); un anello segna quelle da cui, guardando solo loro e le vicine, si deduce almeno un ponte (`highlights()`; stile in `apps/hashi-apertura/style.css`).
+
 ## Progressione dentro il grado di difficoltà
 
 Il **grado** (Passeggiata, Sfida, Impresa, Leggenda) lo sceglie chi si allena e decide quanto si chiede (errori, stelle mancanti, pezzi). Il **passo**, invisibile, decide su che schema, e si regola da solo con `shared/js/ladder.js` (test: `node shared/js/ladder.test.js`):

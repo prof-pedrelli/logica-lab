@@ -76,5 +76,17 @@ for (const levelId of H.LEVEL_ORDER) {
   });
 }
 
+/* Evidenziazione finale: le isole toccate dai ponti certi e quelle da cui si poteva partire. */
+H.LEVEL_ORDER.forEach(id => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const p = H.generate(id, 1, seed), h = H.highlights(p), certain = H.analyse(p).certain;
+    const ends = new Set();
+    p.edges.forEach((e, k) => { if (certain[k]) { ends.add(e.a); ends.add(e.b); } });
+    ok(h.touched.length === ends.size && h.touched.every(i => ends.has(i)), id + ' ' + seed + ': isole toccate');
+    ok(h.starters.every(i => ends.has(i)), id + ' ' + seed + ': chi parte è tra le toccate');
+    ok(H.sources(p).every(i => h.starters.includes(i)), id + ' ' + seed + ': le isole spiegate hanno l\'anello');
+  }
+});
+
 console.log(fails ? `\n${fails} controlli non superati.` : '\nTutti i controlli sono passati.');
 process.exit(fails ? 1 : 0);
