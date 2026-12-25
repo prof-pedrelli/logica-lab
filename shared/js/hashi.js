@@ -654,7 +654,15 @@
       throw new Error('Hashi: impossibile generare lo schema (' + levelId + ', passo ' + stepNo + ', seed ' + seed + ')');
     }
 
+    /* Solo lo schema corretto (senza errori), nell'ordine di lettura: lo usa l'«apertura» (hashi-apertura.js).
+       Stesso seed = stesso schema; null se con quel seed le isole non ci stanno. */
+    function base(n, k, extra, double, seed) {
+      const S = buildBase(makeRng(seed >>> 0), n, k, extra, double || 0);
+      return S && finalize(S);
+    }
+
     return {
+      base,
       LEVELS, LEVEL_ORDER, PROBLEM_OF_KIND, mulberry32, generate, evaluate, check, hint, pick, zoneText, setNames,
       maxBridges: MAXM
     };

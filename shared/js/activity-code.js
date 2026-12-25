@@ -6,7 +6,7 @@
   const VERSIONE = 'LLR1';
   const APP = {
     'star-battle-errori': 'BE', 'star-battle-ultime-stelle': 'BU', 'hashi-errori': 'H1',
-    'hashi-errori-2-ponti': 'H2', 'sudoku-errori': 'SE', 'sudoku-regioni': 'SR'
+    'hashi-errori-2-ponti': 'H2', 'sudoku-errori': 'SE', 'sudoku-regioni': 'SR', 'hashi-apertura': 'H3'
   };
   const GRADO = { base: '1', intermedio: '2', avanzato: '3', maestro: '4' };
   const SEGNI = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';

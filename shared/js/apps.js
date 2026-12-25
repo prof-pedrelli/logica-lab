@@ -202,6 +202,51 @@ LogicaLab.apps = [
     status: 'ready'
   },
   {
+    id: 'hashi-apertura',
+    logo: 'hashi-apertura.svg',
+    gruppo: 'hashi',
+    livello: 3,
+    title: 'Hashi (2 ponti): l\'apertura',
+    description: 'Parti dalle sole isole e traccia i ponti che sono già certi. Poi fermati: non serve risolvere tutto.',
+    icon: '🧭',
+    nuova: true,
+    fasce: {
+      base: {
+        livello: 'esploratore', significato: 'Isole piene',
+        dettagli: [
+          'Schemi da 6 × 6 a 7 × 7. Tra due isole possono esserci uno o due ponti.',
+          'Le isole da cui partire sono piene: basta guardare il numero e contare le direzioni (per esempio un 4 in un angolo).',
+          'Si tracciano solo i ponti certi, poi ci si ferma.'
+        ]
+      },
+      intermedio: {
+        livello: 'avventuriero', significato: 'Anche isole quasi piene',
+        dettagli: [
+          'Schemi da 6 × 6 a 8 × 8.',
+          'Oltre alle isole piene ce ne sono di quasi piene: non tutti i ponti sono certi, ma almeno uno per direzione sì.'
+        ]
+      },
+      avanzato: {
+        livello: 'esperto', significato: 'Conta chi c’è vicino',
+        dettagli: [
+          'Schemi da 7 × 7 a 9 × 9.',
+          'Alcune isole diventano piene solo se noti che una vicina vale 1: conviene leggere anche i numeri intorno.'
+        ]
+      },
+      maestro: {
+        livello: 'maestro', significato: 'Certezze nascoste',
+        dettagli: [
+          'Schemi da 8 × 8 a 9 × 9.',
+          'Molte isole danno certezze solo in alcune direzioni, per via delle vicine che valgono 1.',
+          'Ci vogliono pazienza e metodo; puoi sempre chiedere un aiuto.'
+        ]
+      }
+    },
+    passi: 'Dentro il grado gli schemi diventano più grandi. Con tre prove sicure di fila si sale; con errori o molti aiuti si torna a schemi più piccoli.',
+    path: 'apps/hashi-apertura/',
+    status: 'ready'
+  },
+  {
     id: 'sudoku-errori',
     logo: 'sudoku-trova-errori.svg',
     gruppo: 'sudoku',

@@ -30,6 +30,9 @@ logica-lab/
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
+│       ├── hashi-board.js      lo schema Hashi sullo schermo (SVG, tastiera, tocco, effetto di apertura), per tutte le app Hashi
+│       ├── hashi-apertura.js   motore dell'«apertura»: regola dei ponti certi, risolutore, generatore, controllo, aiuti; funziona anche in Node
+│       ├── hashi-apertura-app.js  interfaccia dell'«apertura»
 │       ├── sudoku.js           motore comune delle app Sudoku (geometria dei riquadri, soluzione casuale, ricerca di schemi «vicini», generatore e controllo «trova gli errori»); funziona anche in Node
 │       ├── sudoku-ui.js        interfaccia comune delle app Sudoku: `LogicaLab.sudokuUI` (disegno della griglia, anche non interattiva, tastiera a frecce, tastierino, campi delle impostazioni «aiuto colori» e «correzione»)
 │       ├── sudoku-regioni.js   motore del «Puzzle delle regioni» (disposizioni valide dei pezzi, scelta degli indizi, controllo, aiuti); funziona anche in Node
@@ -59,6 +62,8 @@ logica-lab/
     │                           (`node apps/hashi-errori/puzzles.test.js`); lo schema è disegnato in SVG
     ├── hashi-errori-2-ponti/   Hashi (fino a 2 ponti tra le isole), trova gli errori, 4 livelli
     │                           (`node apps/hashi-errori-2-ponti/puzzles.test.js`)
+    ├── hashi-apertura/         Hashi (2 ponti), l'apertura: si tracciano i soli ponti certi, 4 gradi
+    │                           (`node apps/hashi-apertura/puzzles.test.js`)
     ├── sudoku-errori/          Sudoku 6 × 6 già completo, trova gli errori (numeri cambiati o scambiati), 4 livelli
     │                           (`node apps/sudoku-errori/puzzles.test.js`)
     └── sudoku-regioni/         Sudoku 6 × 6 tagliato nei suoi 6 riquadri: si rimettono i pezzi al loro posto, 4 livelli
@@ -75,9 +80,22 @@ logica-lab/
 
 ## App Hashi: come sono fatte
 
-Le due app Hashi condividono motore (`shared/js/hashi.js`), interfaccia (`shared/js/hashi-app.js`) e stili (`shared/css/hashi.css`).
+Le app Hashi condividono motore (`shared/js/hashi.js`), schema sullo schermo (`shared/js/hashi-board.js`) e stili (`shared/css/hashi.css`); le due «trova gli errori» anche l'interfaccia (`shared/js/hashi-app.js`).
 Ogni app ha solo: `index.html`, `puzzles.js` (livelli e passi, più la chiamata `LogicaLab.hashi.create({ maxBridges, … })`) e un `app.js` di una riga che avvia l'interfaccia.
 Per una nuova variante basta copiare una delle due cartelle e cambiare `maxBridges`, i livelli e i testi della pagina.
+
+### L'apertura (`apps/hashi-apertura/`)
+
+Si parte dalle sole isole, si tracciano i ponti **già certi** e ci si ferma. Certo = si deduce da una sola isola e dalle sue vicine: per ogni direzione, numero dell'isola meno il massimo delle altre direzioni (minore tra 2 e il numero della vicina). I certi si calcolano con la regola, non dalla soluzione; si generano solo schemi con **una** soluzione. Le deduzioni sul collegamento tra tutte le isole (1–1, 2=2) per ora non contano.
+
+| Grado | Deduzioni richieste |
+|---|---|
+| Passeggiata | isole piene (numero = 2 × direzioni, o una sola vicina) |
+| Sfida | anche quasi piene (numero = 2 × direzioni − 1, vicine ≥ 2) |
+| Impresa | anche piene grazie alle vicine «1» |
+| Leggenda | anche certe solo in parte, con poche isole piene |
+
+Il passo decide il lato dello schema. Ogni schema porta il suo `carico`: volume (ponti certi), coordinazione (l'isola più le vicine «1» da notare), spunti (= volume), catena (1), isole (da cui si può partire).
 
 ## Progressione dentro il grado di difficoltà
 

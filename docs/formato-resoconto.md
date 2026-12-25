@@ -28,7 +28,7 @@ L'ID della sessione è scritto in maiuscolo; l'originale è tutto minuscolo (`mi
 
 | Parte | Valori |
 |---|---|
-| APP | `BE` star-battle-errori · `BU` star-battle-ultime-stelle · `H1` hashi-errori · `H2` hashi-errori-2-ponti · `SE` sudoku-errori · `SR` sudoku-regioni · `XX` sconosciuta |
+| APP | `BE` star-battle-errori · `BU` star-battle-ultime-stelle · `H1` hashi-errori · `H2` hashi-errori-2-ponti · `H3` hashi-apertura · `SE` sudoku-errori · `SR` sudoku-regioni · `XX` sconosciuta |
 | GRADO | `1` Passeggiata · `2` Sfida · `3` Impresa · `4` Leggenda · `0` sconosciuto |
 | ESITO | `R` risolta · `N` conclusa e non risolta · `L` lasciata a metà (cambiata dopo almeno una mossa) |
 | ERRORI | risposte sbagliate («Zero errori», «N errori», «Controlla lo schema»); `-` se non registrate |

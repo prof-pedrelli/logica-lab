@@ -14,13 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.47.0',
-      data: '2026-12-24',
+      versione: '1.48.0',
+      data: '2026-12-25',
       novita: [
-        'Accanto al nome dell\'app c\'è il pulsante «Come si usa»: apre le istruzioni quando ti servono.',
-        'Il riquadro delle istruzioni non occupa più spazio sopra lo schema.'
+        'Nuova app Hashi (2 ponti): l\'apertura. Si parte dalle sole isole e si tracciano i ponti già certi.'
       ],
       storia: [
+        { versione: '1.47.0', data: '2026-12-24', novita: [
+        'Accanto al nome dell\'app c\'è il pulsante «Come si usa»: apre le istruzioni quando ti servono.',
+        'Il riquadro delle istruzioni non occupa più spazio sopra lo schema.'
+      ] },
         { versione: '1.46.0', data: '2026-12-24', novita: [
         'Se ti alleni a tempo, nella scheda della sessione c\'è una barra sottile che si riempie mentre ti eserciti.',
         'La barra segue il tempo di esercizio: se ti fermi, si ferma anche lei.'
@@ -347,6 +350,14 @@ LogicaLab.version = (function () {
             'Più sali di livello, più errori ci possono essere; dentro ogni livello gli schemi diventano più impegnativi passo dopo passo.'
           ] }
         ]
+      },
+      'hashi-apertura': {
+        versione: '1.0.0',
+        data: '2026-12-25',
+        novita: [
+          'Parti dallo schema con le sole isole, traccia i ponti già certi e controlla.'
+        ],
+        storia: []
       },
       'hashi-errori-2-ponti': {
         versione: '1.9.0',
