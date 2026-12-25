@@ -213,3 +213,10 @@ Una nuova app: oltre alla voce in `apps.js`, aggiungi la sua scheda in `version.
 ## Nucleo comune con le altre suite
 
 `levels.js`, `messages.js`, `tiles-core.js` e `session.js` contengono solo logica (niente interfaccia; `session.js` salva in `localStorage` e si aspetta che la suite definisca `LogicaLab.apps` e `LogicaLab.sessionUI`) e sono il **nucleo comune**: l'origine è qui. Per portarli in `circuiti` (cartella accanto a questa) si usa `node tools/sync-core.js`, che li copia in `circuiti/shared/core/` con l'intestazione «non modificare qui»; `node tools/sync-core.js --check` verifica che le copie siano uguali. Nelle altre suite il nucleo non si modifica a mano.
+
+## Carico ed esercizi
+
+I criteri comuni alle suite stanno in [`metaprogetto01/didattica/carico-ed-esercizi.md`](https://github.com/prof-pedrelli/metaprogetto01/blob/main/didattica/carico-ed-esercizi.md) (repo privato): leggerlo prima di progettare una prova, senza copiarlo qui.
+
+- **App:** dichiara che cos'è una mossa e quali sono i vincoli (o perché le misure non si applicano).
+- **Prova:** ha i propri valori di Volume, Coordinazione, Spunti e Catena.
