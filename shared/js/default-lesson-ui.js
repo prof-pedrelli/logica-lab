@@ -105,9 +105,13 @@
   function conferma() {
     const box = el('div', 'stack');
     box.appendChild(el('p', '', 'La lezione si chiude. Le sessioni restano su questo computer e il lavoro non si perde; si cancella l\u2019avatar.'));
+    if (LL.consegna) {
+      box.appendChild(el('p', '', 'Prima di concludere, copia i dati della lezione e incollali nel modulo su Classroom: servono a migliorare le app e non contengono nomi.'));
+      box.appendChild(LL.consegna.riquadro());
+    }
     let d;
     const row = el('div', 'row');
-    row.append(btn('Concludi attività', 'btn btn--primary', () => { L.conclude(); d.close(); aggiorna(); }), btn('Annulla', 'btn', () => d.close()));
+    row.append(btn('Concludi attività', 'btn btn--primary', () => { L.conclude(); if (LL.misure) LL.misure.chiudi(); d.close(); aggiorna(); }), btn('Annulla', 'btn', () => d.close()));
     box.appendChild(row);
     d = LL.ui.dialog('Concludi l\u2019attività', box);
   }

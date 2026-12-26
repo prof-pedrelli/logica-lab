@@ -18,7 +18,7 @@
   <main class="container stack">
     <section>
       <h1>Dati delle prove</h1>
-      <p>Pagina per l'insegnante. I dati stanno solo in questo browser di questo computer: non contengono nomi e non vengono inviati in rete. Si cancellano da sé dopo 7 giorni.</p>
+      <p>Pagina per l'insegnante. I dati stanno solo in questo browser di questo computer: non contengono nomi e non vengono inviati in rete. Si cancellano quando inizia la lezione successiva, e comunque dopo 7 giorni.</p>
     </section>
 
     <section class="card stack" aria-labelledby="h-riepilogo">
@@ -34,9 +34,19 @@
         <span id="esito" role="status"></span>
       </div>
     </section>
+
+    <section class="card stack" aria-labelledby="h-risposte">
+      <h2 id="h-risposte">Risposte del modulo</h2>
+      <p>Copia la colonna con le risposte dal foglio del modulo e incollala qui: scarichi un solo CSV, senza doppioni. Resta tutto in questa pagina.</p>
+      <textarea class="text-input" id="risposte" rows="6" aria-label="Risposte incollate"></textarea>
+      <p id="lette" role="status"></p>
+      <div class="row"><button type="button" class="btn btn--primary" id="unisci" disabled>Scarica CSV unico</button></div>
+    </section>
   </main>
 
   <script src="../shared/js/apps.js"></script>
+  <script src="../shared/js/activity-code.js"></script>
+  <script src="../shared/js/consegna.js"></script>
   <script src="https://prof-pedrelli.github.io/nucleo/v1/js/ui.js"></script>
   <script src="../shared/js/version.js"></script>
   <script src="https://prof-pedrelli.github.io/nucleo/v1/js/header.js"></script>

@@ -75,7 +75,7 @@ assert.ok(righe[3].includes('non conclusa'));
 assert.ok(righe[0].includes(';passo;dimensione schema;'));
 assert.ok(M.csv().includes(t.mid));                    // numero casuale della riga
 assert.strictEqual(ultima().passo, 2);
-assert.ok(!JSON.stringify(M.leggi()).includes('lez'));
+assert.ok(!JSON.stringify(M.leggi().prove).includes('lez'));   // nessun segno di lezione nei riepiloghi
 
 /* Rifacimento: tentativo a sé; la partita in corso non cambia */
 let rifacendo = false, lezione = 1;
@@ -101,18 +101,47 @@ assert.deepStrictEqual([riga().esito, riga().mosse, riga().ripresa], ['aperta', 
 lezione = 2;
 M.conto(partita);
 assert.strictEqual(riga().ripresa, true);
+assert.strictEqual(M.leggi().prove.length, 1);          // lezione nuova: resta solo la prova sullo schermo
 delete ctx.LogicaLab.replay;
 delete ctx.LogicaLab.lesson;
 
 /* Scadenza a 7 giorni e cancellazione */
 const GIORNO = 24 * 60 * 60 * 1000;
 M.pulisci(Date.now() + 6 * GIORNO);
-assert.strictEqual(M.leggi().prove.length, 5);
+assert.strictEqual(M.leggi().prove.length, 1);
 M.pulisci(Date.now() + 7 * GIORNO);
 assert.strictEqual(M.leggi().prove.length, 0);
 M.prova('hashi-errori', schema, t2);
 assert.strictEqual(M.leggi().prove.length, 1);
 M.cancella();
 assert.strictEqual(M.leggi().prove.length, 0);
+
+/* Una lezione alla volta */
+let def = null;
+ctx.LogicaLab.lesson = { sync: () => ({ def: def }) };
+const t0 = Date.now();
+const nuova = seed => { const c = conto(); M.prova('sudoku-errori', { level: 'esploratore', step: 0, seed: seed, n: 6 }, c); return c; };
+nuova(1);                                                   // prima che la lezione parta
+def = { startedAt: 1, endsAt: t0 + 3600000 };
+const due_ = nuova(2);
+assert.strictEqual(M.leggi().prove.length, 2);              // stessa lezione
+const num = M.leggi().lezione.num;
+def = null;
+nuova(3);                                                   // dopo la fine: è della prossima
+assert.strictEqual(M.leggi().prove.filter(p => p.dopo).length, 1);
+def = { startedAt: 2, endsAt: t0 + 3600000 };
+nuova(4);
+assert.strictEqual(M.leggi().prove.map(p => p.schema.split('-s')[1]).join(), '3,4');
+assert.notStrictEqual(M.leggi().lezione.num, num);
+/* Il codice inserito a lezione in corso subentra: non cancella */
+ctx.LogicaLab.activity = { current: () => ({ code: 'LL1-2B-261226-60-A-XX' }) };
+ctx.LogicaLab.lesson = { sync: () => ({ off: { id: 'ABC' } }) };
+nuova(5);
+assert.strictEqual(M.leggi().prove.length, 3);
+assert.strictEqual(M.leggi().lezione.codice, 'LL1-2B-261226-60-A-XX');
+/* Un altro codice: lezione nuova */
+ctx.LogicaLab.activity = { current: () => ({ code: 'LL1-3C-261226-60-B-XX' }) };
+nuova(6);
+assert.strictEqual(M.leggi().prove.length, 1);
 
 console.log('OK: misure');
