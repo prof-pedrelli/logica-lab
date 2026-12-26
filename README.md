@@ -206,7 +206,7 @@ Si registra soltanto: l'app non cambia comportamento. **Un riepilogo per prova**
 | aperture | «Come si usa» (solo volute) e, a parte, «Regole del…» |
 | errori tecnici | tipo, file e riga, senza messaggio |
 
-«Rifai questa prova» non si registra. In una nuova app: caricare `misure.js` nel `<head>` e chiamare `prova`, `conto`, `fine`, `lascia`, `mossa`, `annulla`, `ricomincia` (e `utile` per i gesti che scelgono senza muovere), come in `star-battle-errori/app.js`. Le aperture di «Come si usa» si contano osservando `.ll-rules-btn`, creato da `layout.js` nel nucleo: se cambia là, va cambiato qui.
+«Rifai questa prova» è un tentativo a sé (`rifacimento`). Una prova continuata in un altro giorno o in un’altra lezione ha il segno `ripresa`. Ogni riga ha anche passo, dimensione dello schema e un numero casuale per scartare i doppioni. In una nuova app: caricare `misure.js` nel `<head>` e chiamare `prova` (e `rifai`, se sa rifare una prova), `conto`, `fine`, `lascia`, `mossa`, `annulla`, `ricomincia` (e `utile` per i gesti che scelgono senza muovere), come in `star-battle-errori/app.js`. Le aperture di «Come si usa» si contano osservando `.ll-rules-btn`, creato da `layout.js` nel nucleo: se cambia là, va cambiato qui.
 
 ## Versioni e scheda «Informazioni sulla versione»
 

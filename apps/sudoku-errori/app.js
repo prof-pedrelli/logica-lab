@@ -229,7 +229,10 @@
         hints: tally.hints, errors: tally.errors, solution: tally.solution, puzzle: puzzle });
       lastMove = LogicaLab.ladder.registra(APP_ID, puzzle.level, levelOf(puzzle.level).steps, tally);
     }
-    if (LogicaLab.replay.active()) LogicaLab.replay.done(solved && !tally.solution);
+    if (LogicaLab.replay.active()) {
+      LogicaLab.misure.fine(tally, solved);
+      LogicaLab.replay.done(solved && !tally.solution);
+    }
     fixPane.hidden = true;
     paintAll();
     updateProgress();
@@ -666,9 +669,12 @@
       tally = LogicaLab.progress.newTally(levelOf(p.level).name);
       recorded = true; helped = false; hintStep = 0; hintFor = null; elapsed = 0;
       clearFeedback();
-      render(); updateStatus(); updateTimer(); saveState();
+      render(); updateStatus(); updateTimer();
+      LogicaLab.misure.rifai(APP_ID, puzzle, tally, { valid: result.valid });
+      saveState();
     },
     close: function () {
+      LogicaLab.misure.lascia(tally);
       endOpening();
       fixPane.hidden = true;
       clearFeedback();
