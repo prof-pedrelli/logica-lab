@@ -3,3 +3,6 @@
 .docente-campi .field { margin: 0; }
 .docente-codice { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 2rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
 .docente-codice--vuoto { font: inherit; }
+.docente-tabella { border-collapse: collapse; }
+.docente-tabella[hidden] { display: none; }
+.docente-tabella th, .docente-tabella td { text-align: left; padding: .35rem .8rem .35rem 0; border-bottom: 1px solid var(--line); }

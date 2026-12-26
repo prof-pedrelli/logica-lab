@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Dati delle prove · Logica Lab</title>
+  <link rel="icon" type="image/svg+xml" href="../shared/loghi/logo-logica-lab.svg">
+  <link rel="stylesheet" href="https://prof-pedrelli.github.io/nucleo/v1/css/base.css">
+  <link rel="stylesheet" href="https://prof-pedrelli.github.io/nucleo/v1/css/temi-suite.css">
+  <link rel="stylesheet" href="https://prof-pedrelli.github.io/nucleo/v1/css/themes.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../shared/js/suite.js"></script>
+  <script src="../shared/js/misure.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/settings.js"></script>
+</head>
+<body data-root="../">
+  <main class="container stack">
+    <section>
+      <h1>Dati delle prove</h1>
+      <p>Pagina per l'insegnante. I dati stanno solo in questo browser di questo computer: non contengono nomi e non vengono inviati in rete. Si cancellano da sé dopo 7 giorni.</p>
+    </section>
+
+    <section class="card stack" aria-labelledby="h-riepilogo">
+      <h2 id="h-riepilogo">Su questo computer</h2>
+      <p id="totale" role="status"></p>
+      <table class="docente-tabella" id="tabella">
+        <thead><tr><th scope="col">App</th><th scope="col">Prove</th><th scope="col">Risolte</th><th scope="col">Lasciate o non concluse</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="row">
+        <button type="button" class="btn btn--primary" id="scarica">Scarica CSV</button>
+        <button type="button" class="btn" id="cancella">Cancella tutto</button>
+        <span id="esito" role="status"></span>
+      </div>
+    </section>
+  </main>
+
+  <script src="../shared/js/apps.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/ui.js"></script>
+  <script src="../shared/js/version.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/header.js"></script>
+  <script src="dati.js"></script>
+</body>
+</html>

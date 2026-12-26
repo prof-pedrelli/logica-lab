@@ -99,6 +99,7 @@
 
   /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
   function saveState() {
+    LogicaLab.misure.conto(tally);
     if (history.length) tally.moved = true;
     LogicaLab.progress.saveGame(APP_ID, {
       level: levelEl.value, puzzle: puzzle, marked: [...marked], history: history,
@@ -173,12 +174,14 @@
     if (finished) return;
     setMark(key, !marked.has(key));
     history.push(key);
+    LogicaLab.misure.mossa();
     saveState();
   }
 
   /* Annulla l'ultima segnalazione (nessuna conseguenza). */
   function undo() {
     if (finished || history.length === 0) return;
+    LogicaLab.misure.annulla();
     const key = history.pop();
     setMark(key, !marked.has(key));
     saveState();
@@ -186,6 +189,7 @@
 
   /* Ricomincia lo stesso schema da capo. */
   function restart() {
+    LogicaLab.misure.ricomincia();
     marked.clear(); history = []; hintStep = 0; elapsed = 0;
     finished = false;
     clearFeedback();
@@ -211,6 +215,7 @@
 
   /* Una prova cambiata senza concluderla, dopo averci lavorato, resta segnata come «lasciata». */
   function leaveProof() {
+    LogicaLab.misure.lascia(tally);
     if (recorded || !LogicaLab.progress.touched(tally)) return;
     LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
     if (puzzle && puzzle.level) LogicaLab.ladder.registra(APP_ID, puzzle.level, levelOf(puzzle.level).sizes.length, tally, true);
@@ -222,6 +227,7 @@
     let newBest = false;
     if (!recorded) {
       recorded = true;
+      LogicaLab.misure.fine(tally, solved);
       const r = LogicaLab.progress.record(APP_ID, solved, elapsed, bucketOf());
       newBest = r.newBest;
       sessionDone++;
@@ -334,6 +340,7 @@
     render();
     updateStatus();
     updateTimer();
+    LogicaLab.misure.prova(APP_ID, puzzle, tally);
     saveState();
     playOpenEffect(!!byUser);      // il suono parte solo dopo un clic dell'utente
   }
@@ -358,6 +365,7 @@
     if (finished && !result.valid) highlightWrong();
     updateStatus();
     updateTimer();
+    LogicaLab.misure.prova(APP_ID, puzzle, tally, { finished: finished, recorded: recorded });
     return true;
   }
 

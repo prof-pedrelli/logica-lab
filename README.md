@@ -22,6 +22,7 @@ logica-lab/
 │   ├── css/contrasto.test.js   controlla i contrasti WCAG di tutti i temi: `node shared/css/contrasto.test.js`
 │   ├── fonts/                  Atkinson Hyperlegible e OpenDyslexic (licenza OFL) incorporati, funzionano offline
 │   └── js/
+│       ├── misure.js           riepilogo per prova, solo sul dispositivo (test: `node shared/js/misure.test.js`)
 │       ├── apps.js             registro dei gruppi e delle app (una voce per app)
 │       ├── home.js             costruisce la Home: gruppi, schede, progressi, «Da riprendere»
 │       ├── version.js          versioni della suite e delle app + scheda «Informazioni sulla versione» (test: `node shared/js/version.test.js`)
@@ -52,7 +53,7 @@ logica-lab/
 │       ├── session-text.js     tutti i testi della scheda, in due voci (`uno` = tu, `coppia` = voi), bottoni rapidi e frasi «Cosa voglio allenare» (test: `node shared/js/session-text.test.js`)
 │       ├── certificate.js      resoconto di allenamento e Traguardi, esportabili in PNG o PDF (legge la sessione; si apre da solo, senza passare dalla conclusione)
 │       └── progress.js         progressi in localStorage (tentati / risolti)
-├── docente/                    pagina per l’insegnante: prepara il codice lezione (non è collegata alla Home)
+├── docente/                    pagine per l’insegnante, non collegate alla Home: codice lezione (index.html) e dati delle prove (dati.html)
 └── apps/
     ├── star-battle-errori/     una cartella per app
     │   ├── index.html
@@ -187,6 +188,25 @@ Bordi di pulsanti e campi: `--control-line` (contrasto ≥ 3:1); filetti decorat
 Se aggiungi o cambi un colore dei temi, lancia `node shared/css/contrasto.test.js`: verifica 4,5:1 per il testo e 3:1 per bordi, focus e stelle in ogni tema (regioni comprese).
 
 Altre scelte di inclusione: anello di focus uniforme, «Vai al contenuto» per la tastiera, lettera delle regioni più leggibile. Lo stesso sistema è usato in EduFin (repo `edufin`): quando cambi un temi.css, tienili allineati.
+
+## Misure per migliorare le app (suite 1.55.0, `shared/js/misure.js`)
+
+Si registra soltanto: l'app non cambia comportamento. **Un riepilogo per prova**, in `localStorage` (`logicalab.misure.v1`), aggiornato mentre si lavora. Niente nomi, testi, avatar, identificativi di sessione o di lezione; nessun invio in rete. Il docente legge, scarica (CSV) e cancella da `docente/dati.html`; dopo 7 giorni i dati si cancellano da sé, alla prima apertura successiva di una pagina della suite. Test: `node shared/js/misure.test.js`.
+
+| Dato | Come si conta |
+|---|---|
+| codice schema | grado, passo e seme (`-ok` = schema senza errori); Star Battle: `SB…`, e in «trova gli errori» lo schema intero |
+| esito | risolta, soluzione, lasciata (cambiata con «Cambia schema» o cambiando grado), non conclusa |
+| tempo | secondi a pagina visibile, fermo dopo 2 minuti senza gesti |
+| mosse | ogni cambiamento sullo schema (non Annulla, Ricomincia, risposte) |
+| errori, aiuti | gli stessi della sessione |
+| clic a vuoto, clic sullo sfondo | gesti che non fanno nulla, sullo schema o fuori (comandi e finestre esclusi) |
+| primo clic | secondi da quando lo schema è utilizzabile |
+| primo incontro | prima prova di quell'app nella lezione |
+| aperture | «Come si usa» (solo volute) e, a parte, «Regole del…» |
+| errori tecnici | tipo, file e riga, senza messaggio |
+
+«Rifai questa prova» non si registra. In una nuova app: caricare `misure.js` nel `<head>` e chiamare `prova`, `conto`, `fine`, `lascia`, `mossa`, `annulla`, `ricomincia` (e `utile` per i gesti che scelgono senza muovere), come in `star-battle-errori/app.js`. Le aperture di «Come si usa» si contano osservando `.ll-rules-btn`, creato da `layout.js` nel nucleo: se cambia là, va cambiato qui.
 
 ## Versioni e scheda «Informazioni sulla versione»
 

@@ -110,6 +110,7 @@
 
   /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
   function saveState() {
+    LogicaLab.misure.conto(tally);
     if (history.length) tally.moved = true;
     LogicaLab.progress.saveGame(APP_ID, {
       level: levelEl.value, puzzle: puzzle, slots: slots, history: history,
@@ -267,8 +268,9 @@
      (chi era nel posto va dove stava il pezzo mosso, oppure torna nel vassoio). */
   function moveTo(piece, slot) {
     const from = slotOf(piece);
-    if (from === slot) { selected = null; paint(); return; }
+    if (from === slot) { LogicaLab.misure.utile(); selected = null; paint(); return; }
     snapshot();
+    LogicaLab.misure.mossa();
     const other = slots[slot];
     if (from !== undefined) {
       if (other !== undefined && other !== null) slots[from] = other; else delete slots[from];
@@ -281,6 +283,7 @@
     const from = slotOf(piece);
     if (from === undefined) return;
     snapshot();
+    LogicaLab.misure.mossa();
     delete slots[from];
     afterMove();
   }
@@ -291,12 +294,14 @@
     if (from === null) {
       selected = selected === piece ? null : piece;
       hinted = null;
+      LogicaLab.misure.utile();
       paint();
       return;
     }
     if (selected !== null && selected !== piece) { moveTo(selected, from); return; }
     // senza altra scelta, il pezzo torna nel vassoio e resta scelto, pronto per un altro posto
     snapshot();
+    LogicaLab.misure.mossa();
     delete slots[from];
     wrongCells = []; hinted = null; selected = piece;
     paint();
@@ -308,6 +313,7 @@
     const piece = slots[s];
     if (piece !== undefined && piece !== null) { tapPiece(piece, s); return; }
     if (selected === null) {
+      LogicaLab.misure.utile();
       setFeedback('info', 'Scegli prima un pezzo dal vassoio, poi tocca il posto dove vuoi metterlo.');
       return;
     }
@@ -316,6 +322,7 @@
 
   function undo() {
     if (finished || history.length === 0) return;
+    LogicaLab.misure.annulla();
     slots = JSON.parse(history.pop());
     wrongCells = []; hinted = null; selected = null;
     paint();
@@ -324,6 +331,7 @@
 
   /* Ricomincia lo stesso schema da capo. */
   function restart() {
+    LogicaLab.misure.ricomincia();
     slots = {}; history = []; selected = null; wrongCells = []; hinted = null;
     hintStep = 0; hintFor = null; elapsed = 0; finished = false;
     clearFeedback();
@@ -458,6 +466,7 @@
 
   /* Una prova cambiata senza concluderla, dopo averci lavorato, resta segnata come «lasciata». */
   function leaveProof() {
+    LogicaLab.misure.lascia(tally);
     if (recorded || !LogicaLab.progress.touched(tally)) return;
     LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
     LogicaLab.ladder.registra(APP_ID, puzzle.level, levelOf(puzzle.level).steps, tally, true);
@@ -469,6 +478,7 @@
     let newBest = false;
     if (!recorded) {
       recorded = true;
+      LogicaLab.misure.fine(tally, solved);
       const r = LogicaLab.progress.record(APP_ID, solved, elapsed, bucketOf());
       newBest = r.newBest;
       sessionDone++;
@@ -639,6 +649,7 @@
     clearFeedback();
     paint();
     updateTimer();
+    LogicaLab.misure.prova(APP_ID, puzzle, tally);
     saveState();
     playOpenEffect();
   }
@@ -664,6 +675,7 @@
     elapsed = s.elapsed || 0;
     paint();
     updateTimer();
+    LogicaLab.misure.prova(APP_ID, puzzle, tally, { finished: finished, recorded: recorded });
     return true;
   }
 

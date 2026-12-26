@@ -60,6 +60,7 @@ LogicaLab.hashiAperturaApp = (function () {
     function updateProgress() { LogicaLab.sessionUI.renderLine($('#progress')); }
 
     function saveState() {
+      LogicaLab.misure.conto(tally);
       if (history.length) tally.moved = true;
       LogicaLab.progress.saveGame(APP_ID, {
         level: levelEl.value, puzzle: puzzle, drawn: drawn, history: history,
@@ -106,11 +107,13 @@ LogicaLab.hashiAperturaApp = (function () {
     function cycle(k) {
       const from = drawn[k], to = (from + 1) % (Hashi.maxBridges + 1);
       if (!from && Hashi.crosses(puzzle)[k].some(j => drawn[j])) {
+        LogicaLab.misure.utile();
         setFeedback('hint', 'Qui passa già un ponte: due ponti non possono incrociarsi.');
         return;
       }
       drawn[k] = to;
       history.push({ e: k, from: from });
+      LogicaLab.misure.mossa();
       clearFeedback();
       render();
       saveState();
@@ -121,9 +124,9 @@ LogicaLab.hashiAperturaApp = (function () {
       if (finished || board.isRevealing()) return;
       const n = Number(key.slice(1));
       if (key[0] === 'b') { selected = null; cycle(n); return; }
-      if (selected === null || selected === n) { selected = selected === n ? null : n; render(); return; }
+      if (selected === null || selected === n) { selected = selected === n ? null : n; LogicaLab.misure.utile(); render(); return; }
       const k = puzzle.edges.findIndex(e => (e.a === n && e.b === selected) || (e.b === n && e.a === selected));
-      if (k < 0) { selected = n; render(); return; }
+      if (k < 0) { selected = n; LogicaLab.misure.utile(); render(); return; }
       selected = null;
       cycle(k);
       render();
@@ -131,6 +134,7 @@ LogicaLab.hashiAperturaApp = (function () {
 
     function undo() {
       if (finished || !history.length) return;
+      LogicaLab.misure.annulla();
       const last = history.pop();
       drawn[last.e] = last.from;
       selected = null;
@@ -140,6 +144,7 @@ LogicaLab.hashiAperturaApp = (function () {
     }
 
     function restart() {
+      LogicaLab.misure.ricomincia();
       drawn = puzzle.edges.map(() => 0);
       history = []; selected = null; hintStep = 0; hintFor = null; finished = false;
       clearFeedback();
@@ -181,6 +186,7 @@ LogicaLab.hashiAperturaApp = (function () {
     function wrongAnswer() { tally.errors++; saveState(); }
 
     function leaveProof() {
+      LogicaLab.misure.lascia(tally);
       if (recorded || !LogicaLab.progress.touched(tally)) return;
       LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
       LogicaLab.ladder.registra(APP_ID, puzzle.level, levelOf(puzzle.level).steps, tally, true);
@@ -191,6 +197,7 @@ LogicaLab.hashiAperturaApp = (function () {
       selected = null;
       if (!recorded) {
         recorded = true;
+        LogicaLab.misure.fine(tally, solved);
         LogicaLab.progress.record(APP_ID, solved);
         sessionDone++;
         LogicaLab.session.record({ app: APP_ID, appTitle: APP_TITLE, level: levelOf(puzzle.level).name, solved: solved, helped: helped,
@@ -229,6 +236,7 @@ LogicaLab.hashiAperturaApp = (function () {
       hintStep = 0; hintFor = null;
       clearFeedback();
       render();
+      LogicaLab.misure.prova(APP_ID, puzzle, tally);
       saveState();
       board.playOpening(0, !!byUser, () => setFeedback('info', 'Preparo il nuovo schema…'), clearFeedback);
     }
@@ -247,6 +255,7 @@ LogicaLab.hashiAperturaApp = (function () {
       hintStep = s.hintStep || 0; hintFor = s.hintFor || null;
       render();
       if (finished) setFeedback('info', '<strong>Prova conclusa.</strong>' + LEGEND + reasonsHtml());
+      LogicaLab.misure.prova(APP_ID, puzzle, tally, { finished: finished, recorded: recorded });
       return true;
     }
 

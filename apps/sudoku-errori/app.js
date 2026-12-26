@@ -109,6 +109,7 @@
 
   /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
   function saveState() {
+    LogicaLab.misure.conto(tally);
     if (history.length) tally.moved = true;
     LogicaLab.progress.saveGame(APP_ID, {
       level: levelEl.value, puzzle: puzzle, marks: [...marks], history: history,
@@ -159,12 +160,14 @@
     if (finished || revealing || fix) return;
     setMark(key, !marks.has(key));
     history.push(key);
+    LogicaLab.misure.mossa();
     saveState();
   }
 
   /* Annulla l'ultima segnalazione (nessuna conseguenza). */
   function undo() {
     if (finished || fix || history.length === 0) return;
+    LogicaLab.misure.annulla();
     const key = history.pop();
     setMark(key, !marks.has(key));
     saveState();
@@ -172,6 +175,7 @@
 
   /* Ricomincia lo stesso schema da capo. */
   function restart() {
+    LogicaLab.misure.ricomincia();
     marks.clear(); history = []; hintStep = 0; hintFor = null; elapsed = 0;
     finished = false; fix = null;
     fixPane.hidden = true;
@@ -205,6 +209,7 @@
 
   /* Una prova cambiata senza concluderla, dopo averci lavorato, resta segnata come «lasciata». */
   function leaveProof() {
+    LogicaLab.misure.lascia(tally);
     if (recorded || !LogicaLab.progress.touched(tally)) return;
     LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
     LogicaLab.ladder.registra(APP_ID, puzzle.level, levelOf(puzzle.level).steps, tally, true);
@@ -216,6 +221,7 @@
     let newBest = false;
     if (!recorded) {
       recorded = true;
+      LogicaLab.misure.fine(tally, solved);
       const r = LogicaLab.progress.record(APP_ID, solved, elapsed, bucketOf());
       newBest = r.newBest;
       sessionDone++;
@@ -340,6 +346,7 @@
     render();
     updateStatus();
     updateTimer();
+    LogicaLab.misure.prova(APP_ID, puzzle, tally, { valid: result.valid });
     saveState();
     playOpenEffect(!!byUser);      // il suono parte solo dopo un clic dell'utente
   }
@@ -365,6 +372,7 @@
     updateStatus();
     updateTimer();
     if (fix && !finished) showFixPane();
+    LogicaLab.misure.prova(APP_ID, puzzle, tally, { valid: result.valid, finished: finished, recorded: recorded });
     return true;
   }
 
@@ -446,6 +454,7 @@
 
   function selectFix(key) {
     if (!fix || finished || !wrong.has(key) || fix.digits[key]) return;
+    LogicaLab.misure.utile();
     fix.active = key;
     hintStep = 0; hintFor = null;
     paintAll();
@@ -455,6 +464,7 @@
 
   function pickDigit(d) {
     if (!fix || finished || !fix.active) return;
+    LogicaLab.misure.mossa();
     const k = fix.active;
     const idx = Sudoku.indexOfKey(k);
     const where = textNames().cellText(GEO.rowOf[idx], GEO.colOf[idx]);
