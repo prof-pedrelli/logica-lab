@@ -116,6 +116,7 @@ LogicaLab.hashiApp = (function () {
 
     /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
     function saveState() {
+      LogicaLab.misure.conto(tally);
       if (history.length) tally.moved = true;
       LogicaLab.progress.saveGame(APP_ID, {
         level: levelEl.value, puzzle: puzzle, marks: [...marks], history: history,
@@ -151,12 +152,14 @@ LogicaLab.hashiApp = (function () {
       if (finished || board.isRevealing()) return;
       setMark(key, !marks.has(key));
       history.push(key);
+      LogicaLab.misure.mossa();
       saveState();
     }
 
     /* Annulla l'ultima segnalazione (nessuna conseguenza). */
     function undo() {
       if (finished || history.length === 0) return;
+      LogicaLab.misure.annulla();
       const key = history.pop();
       setMark(key, !marks.has(key));
       saveState();
@@ -164,6 +167,7 @@ LogicaLab.hashiApp = (function () {
 
     /* Ricomincia lo stesso schema da capo. */
     function restart() {
+      LogicaLab.misure.ricomincia();
       marks.clear(); history = []; hintStep = 0; hintFor = null; elapsed = 0;
       finished = false;
       clearFeedback();
@@ -226,6 +230,7 @@ LogicaLab.hashiApp = (function () {
 
     /* Una prova cambiata senza concluderla, dopo averci lavorato, resta segnata come «lasciata». */
     function leaveProof() {
+      LogicaLab.misure.lascia(tally);
       if (recorded || !LogicaLab.progress.touched(tally)) return;
       LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
     LogicaLab.ladder.registra(APP_ID, puzzle.level, levelOf(puzzle.level).steps, tally, true);
@@ -237,6 +242,7 @@ LogicaLab.hashiApp = (function () {
       let newBest = false;
       if (!recorded) {
         recorded = true;
+        LogicaLab.misure.fine(tally, solved);
         const r = LogicaLab.progress.record(APP_ID, solved, elapsed, bucketOf());
         newBest = r.newBest;
         sessionDone++;
@@ -299,6 +305,7 @@ LogicaLab.hashiApp = (function () {
       render();
       updateStatus();
       updateTimer();
+      LogicaLab.misure.prova(APP_ID, puzzle, tally, { valid: result.valid });
       saveState();
       playOpenEffect(!!byUser);      // il suono parte solo dopo un clic dell'utente
     }
@@ -324,6 +331,7 @@ LogicaLab.hashiApp = (function () {
       updateStatus();
       if (finished && !result.valid) highlightWrong();
       updateTimer();
+      LogicaLab.misure.prova(APP_ID, puzzle, tally, { valid: result.valid, finished: finished, recorded: recorded });
       return true;
     }
 

@@ -104,6 +104,7 @@
 
   /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
   function saveState() {
+    LogicaLab.misure.conto(tally);
     if (history.length) tally.moved = true;
     LogicaLab.progress.saveGame(APP_ID, {
       level: levelEl.value, puzzle: puzzle, marks: marks, history: history.slice(-200),
@@ -219,6 +220,7 @@
     if (from === to) return;
     marks[i] = to;
     if (record !== false) history.push({ i: i, from: from, to: to });
+    LogicaLab.misure.mossa();
     resetView();
     clearFeedback();
     render();
@@ -241,6 +243,7 @@
   /* Annulla l'ultima mossa (nessuna conseguenza). */
   function undo() {
     if (finished || revealing || history.length === 0) return;
+    LogicaLab.misure.annulla();
     const h = history.pop();
     marks[h.i] = h.from;
     resetView();
@@ -252,6 +255,7 @@
   /* Ricomincia lo stesso schema da capo. */
   function restart() {
     if (revealing) return;
+    LogicaLab.misure.ricomincia();
     marks = new Array(puzzle.n * puzzle.n).fill(0);
     history = []; elapsed = 0;
     finished = false;
@@ -269,6 +273,7 @@
 
   /* Una prova cambiata senza concluderla, dopo averci lavorato, resta segnata come «lasciata». */
   function leaveProof() {
+    LogicaLab.misure.lascia(tally);
     if (recorded || !LogicaLab.progress.touched(tally)) return;
     LogicaLab.session.leave({ app: APP_ID, appTitle: APP_TITLE, level: tally.level, hints: tally.hints, errors: tally.errors });
     if (puzzle && puzzle.level) LogicaLab.ladder.registra(APP_ID, puzzle.level, levelOf(puzzle.level).sizes.length, tally, true);
@@ -280,6 +285,7 @@
     let newBest = false;
     if (!recorded) {
       recorded = true;
+      LogicaLab.misure.fine(tally, solved);
       const r = LogicaLab.progress.record(APP_ID, solved, elapsed, bucketOf());
       newBest = r.newBest;
       sessionDone++;
@@ -397,6 +403,7 @@
     clearFeedback();
     render();
     updateTimer();
+    LogicaLab.misure.prova(APP_ID, puzzle, tally);
     saveState();
     playOpenEffect(byUser === true);      // il suono parte solo dopo un clic dell'utente
   }
@@ -421,6 +428,7 @@
     resetView();
     render();
     updateTimer();
+    LogicaLab.misure.prova(APP_ID, puzzle, tally, { finished: finished, recorded: recorded });
     return true;
   }
 
