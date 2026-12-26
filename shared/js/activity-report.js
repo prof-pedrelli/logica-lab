@@ -198,6 +198,10 @@ LogicaLab.activityReport = (function () {
         if (!navigator.clipboard) { aMano(); return; }
         navigator.clipboard.writeText(area.value).then(() => { stato.salvato = true; esito.textContent = 'Codice copiato.'; }, aMano);
       }
+      if (LogicaLab.consegna) {
+        wrap.appendChild(el('p', '', 'Per migliorare le app: ' + t('copia', 'copiate') + ' anche i dati della lezione e ' + t('incollali', 'incollateli') + ' nel modulo su Classroom. Non contengono nomi.'));
+        wrap.appendChild(LogicaLab.consegna.riquadro());
+      }
       wrap.appendChild(el('p', 'ses-note', 'Facoltativo: se ' + t('vuoi', 'volete') + ', ' + t('invia', 'inviate') + ' l\u2019immagine all\u2019insegnante su Classroom.'));
       wrap.appendChild(el('p', 'ses-note', 'Attenzione: il file scaricato resta su questo computer, di solito nella cartella Download, anche dopo aver concluso l\u2019attività.'));
       fila(btn('Avanti', 'btn btn--outline', () => vai(3)), btn('Indietro', 'btn', () => vai(1)));

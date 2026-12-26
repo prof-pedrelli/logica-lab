@@ -3,15 +3,16 @@
    - Un riepilogo per prova, aggiornato mentre si lavora (così restano anche le prove lasciate a metà).
    - Niente nomi, testi scritti, avatar, identificativi di sessione o di lezione; nessun invio in rete.
      Ogni riga ha un numero casuale, solo per riconoscere i doppioni quando si uniscono più file.
-   - Si cancella da sé dopo 7 giorni (alla prima apertura successiva di una pagina della suite).
-   - Il docente legge e cancella da docente/dati.html.
+   - I dati sono quelli di una lezione: si cancellano quando inizia la successiva (nuovo codice, nuova lezione senza
+     codice, o 2 ore di silenzio), e comunque dopo 7 giorni.
+   - Si consegnano con «Copia i dati» (consegna.js); il docente può anche leggerli da docente/dati.html.
    Va caricato nel <head>, dopo suite.js, così vede anche gli errori di avvio.
    Le app chiamano: prova, rifai, conto, fine, lascia, mossa, annulla, ricomincia, utile.
    Test: node shared/js/misure.test.js */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.misure = (function () {
-  const KEY = 'logicalab.misure.v1';            // { prove: [...], guasti: [...] }
+  const KEY = 'logicalab.misure.v1';            // { prove: [...], guasti: [...], lezione: {...} }
   const VISTE_KEY = 'logicalab.misure.viste.v1'; // { k, apps, at }: serve solo a sapere se è il primo incontro; non si esporta
   const GIORNI = 7;
   const MAX_PROVE = 1500, MAX_GUASTI = 50, MAX_PER_PROVA = 5;
@@ -38,12 +39,12 @@ LogicaLab.misure = (function () {
   }
   function leggi() {
     const db = leggiChiave(KEY) || {};
-    return { prove: Array.isArray(db.prove) ? db.prove : [], guasti: Array.isArray(db.guasti) ? db.guasti : [] };
+    return { prove: Array.isArray(db.prove) ? db.prove : [], guasti: Array.isArray(db.guasti) ? db.guasti : [], lezione: db.lezione || null };
   }
   function pulisci(ora) {
     const db = leggi();
     const prove = scadute(db.prove, ora || adesso()), guasti = scadute(db.guasti, ora || adesso());
-    if (prove.length !== db.prove.length || guasti.length !== db.guasti.length) scriviChiave(KEY, { prove: prove, guasti: guasti });
+    if (prove.length !== db.prove.length || guasti.length !== db.guasti.length) scriviChiave(KEY, { prove: prove, guasti: guasti, lezione: db.lezione });
   }
   function cancella() {
     try { localStorage.removeItem(KEY); localStorage.removeItem(VISTE_KEY); } catch (e) { /* ignora */ }
@@ -73,6 +74,52 @@ LogicaLab.misure = (function () {
     }
     if (puzzle.k !== undefined) return 'SB' + puzzle.n + 'k' + puzzle.k + '-s' + puzzle.seed;
     return puzzle.level + '-p' + puzzle.step + '-s' + puzzle.seed + (valido ? '-ok' : '');
+  }
+
+  /* ---------- La lezione a cui appartengono i dati ---------- */
+
+  /* k riconosce la lezione (non si esporta); codice è quello del docente; fino è la scadenza. */
+  function contesto() {
+    const L = LogicaLab.lesson;
+    if (!L) return { k: null };
+    const st = L.sync();
+    if (st.off) {
+      const a = LogicaLab.activity && LogicaLab.activity.current();
+      const cod = (a && a.code) || null;
+      return { k: 'u' + (cod || st.off.id), codice: cod };
+    }
+    return st.def ? { k: 'd' + st.def.startedAt, codice: null, fino: st.def.endsAt } : { k: null };
+  }
+  const numeroCasuale = () => Math.random().toString(36).slice(2, 10);
+
+  /* Da chiamare prima di scrivere: se è iniziata un'altra lezione, toglie i dati di quella di prima.
+     Restano le prove fatte dopo la sua fine (dopo = true) e quella sullo schermo. */
+  function blocco(db, ora) {
+    const c = contesto();
+    let m = db.lezione;
+    if (m && ora - m.at > LEZIONE_MS) { db.prove = []; db.guasti = []; m = null; }
+    else if (m && c.k && m.k && c.k !== m.k) {
+      // il codice inserito a lezione senza codice ancora in corso subentra: è la stessa lezione
+      const subentra = m.k.charAt(0) === 'd' && c.k.charAt(0) === 'u' && m.fino > ora && !db.prove.some(p => p.dopo);
+      if (!subentra) {
+        db.prove = db.prove.filter(p => p.dopo || p.id === corrente);
+        db.prove.forEach(function (p) { if (!p.dopo) p.ripresa = true; delete p.dopo; });
+        db.guasti = [];
+        m = null;
+      }
+    }
+    m = m || { k: null, codice: null, fino: 0, num: numeroCasuale(), at: ora };
+    if (c.k) { m.k = c.k; m.codice = c.codice; m.fino = c.fino || 0; }
+    m.at = ora;
+    db.lezione = m;
+    return c;
+  }
+  /* «Concludi attività» nella lezione senza codice. */
+  function chiudi() {
+    const db = leggi();
+    if (!db.lezione) return;
+    db.lezione.fino = 0;
+    scriviChiave(KEY, db);
   }
 
   /* ---------- Primo incontro con l'app (nella lezione) ---------- */
@@ -116,6 +163,8 @@ LogicaLab.misure = (function () {
 
   function nuovaRiga(appId, puzzle, tally, stato, rifacimento) {
     const db = leggi(), ora = adesso(), v = versioneDi(appId);
+    corrente = null;
+    const c = blocco(db, ora);
     tally.mid = nuovoId();
     const riga = {
       id: tally.mid, giorno: giorno(ora), app: appId, versione: v.app, suite: v.suite,
@@ -127,6 +176,7 @@ LogicaLab.misure = (function () {
       finestra: (window.innerWidth || 0) + 'x' + (window.innerHeight || 0), comandi: [], guasti: []
     };
     controllaRipresa(riga, tally);
+    if (db.lezione.k && !c.k) riga.dopo = true;          // la lezione di prima è finita: è della prossima
     db.prove.push(riga);
     if (db.prove.length > MAX_PROVE) db.prove.splice(0, db.prove.length - MAX_PROVE);
     scriviChiave(KEY, db);
@@ -157,7 +207,13 @@ LogicaLab.misure = (function () {
   const mio = tally => !!tally && !!corrente && tally.mid === corrente;
   function copiaConto(p, tally) { p.errori = tally.errors || 0; p.aiuti = tally.hints || 0; p.tempo += secondi; secondi = 0; }
 
-  function conto(tally) { if (mio(tally)) inCorso(p => { copiaConto(p, tally); controllaRipresa(p, tally); }); }
+  function conto(tally) {
+    if (!mio(tally)) return;
+    const db = leggi();
+    blocco(db, adesso());
+    scriviChiave(KEY, db);
+    inCorso(p => { copiaConto(p, tally); controllaRipresa(p, tally); });
+  }
   function fine(tally, risolta) {
     if (mio(tally)) inCorso(p => { copiaConto(p, tally); p.esito = tally.solution ? 'soluzione' : risolta ? 'risolta' : 'non risolta'; });
   }
@@ -209,17 +265,19 @@ LogicaLab.misure = (function () {
     v = v === undefined || v === null ? '' : String(v);
     return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   }
-  /* Un file per i fogli di calcolo italiani: separatore «;», virgola decimale. */
-  function csv() {
-    const db = leggi();
-    const righe = [COLONNE.map(c => c[1]).join(';')];
-    db.prove.forEach(p => righe.push(COLONNE.map(c => cella(p, c[0])).join(';')));
-    db.guasti.forEach(g => {
-      const p = { giorno: g.giorno, esito: 'errore fuori da una prova', guasti: [g] };
-      righe.push(COLONNE.map(c => cella(p, c[0])).join(';'));
+  /* Un file per i fogli di calcolo italiani: separatore «;», virgola decimale. prima = colonne in testa. */
+  function tabella(prove, guasti, prima) {
+    const colonne = (prima || []).concat(COLONNE);
+    const righe = [colonne.map(c => c[1]).join(';')];
+    prove.forEach(p => righe.push(colonne.map(c => cella(p, c[0])).join(';')));
+    guasti.forEach(g => {
+      const p = Object.assign({}, g, { esito: 'errore fuori da una prova', guasti: [g] });
+      delete p.tipo; delete p.file; delete p.riga;
+      righe.push(colonne.map(c => cella(p, c[0])).join(';'));
     });
     return righe.join('\r\n') + '\r\n';
   }
+  function csv() { const db = leggi(); return tabella(db.prove, db.guasti); }
 
   /* ---------- Gesti sulla pagina ---------- */
 
@@ -234,6 +292,8 @@ LogicaLab.misure = (function () {
     if (!w || w.inert || document.querySelector('dialog[open]')) return;
     pronto = azione = adesso();
   }
+
+  function salva() { if (secondi) inCorso(p => { p.tempo += secondi; secondi = 0; }); }
 
   function ascolta() {
     let giu = null;
@@ -267,12 +327,11 @@ LogicaLab.misure = (function () {
       if (campo) cambia(corrente, false, p => { if (scrivibile(p)) p[campo]++; });
     }, true);
 
-    const salva = () => { if (secondi) inCorso(p => { p.tempo += secondi; secondi = 0; }); };
     setInterval(function () {
       controllaPronto();
     }, 200);
     setInterval(function () {
-      if (pronto === null || document.hidden || adesso() - azione > FERMO_MS) return;
+      if (pronto === null || document.hidden || document.querySelector('dialog[open]') || adesso() - azione > FERMO_MS) return;
       secondi++;
       if (secondi >= 5) salva();
     }, 1000);
@@ -297,6 +356,6 @@ LogicaLab.misure = (function () {
   return {
     prova: sicura(prova), rifai: sicura(rifai), conto: sicura(conto), fine: sicura(fine), lascia: sicura(lascia),
     mossa: sicura(mossa), annulla: sicura(annulla), ricomincia: sicura(ricomincia), utile: sicura(utile),
-    codice, guasto, leggi, pulisci, cancella, csv
+    codice, guasto, leggi, pulisci, cancella, csv, tabella, salva: sicura(salva), chiudi: sicura(chiudi)
   };
 })();

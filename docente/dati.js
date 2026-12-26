@@ -24,11 +24,11 @@
     $('scarica').disabled = $('cancella').disabled = !db.prove.length && !db.guasti.length;
   }
 
-  $('scarica').addEventListener('click', () => {
+  function scaricaFile(testo, inizio, stato) {
     const d = new Date(), due = n => (n < 10 ? '0' : '') + n;
-    const nome = 'logica-lab-prove-' + d.getFullYear() + due(d.getMonth() + 1) + due(d.getDate()) + '-' + due(d.getHours()) + due(d.getMinutes()) + '.csv';
+    const nome = inizio + '-' + d.getFullYear() + due(d.getMonth() + 1) + due(d.getDate()) + '-' + due(d.getHours()) + due(d.getMinutes()) + '.csv';
     // il segno iniziale (BOM) fa leggere bene le lettere accentate ai fogli di calcolo
-    const url = URL.createObjectURL(new Blob(['\ufeff' + M.csv()], { type: 'text/csv;charset=utf-8' }));
+    const url = URL.createObjectURL(new Blob(['\ufeff' + testo], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = nome;
@@ -36,7 +36,26 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    $('esito').textContent = 'File scaricato: ' + nome;
+    $(stato).textContent = 'File scaricato: ' + nome;
+  }
+  $('scarica').addEventListener('click', () => scaricaFile(M.csv(), 'logica-lab-prove', 'esito'));
+
+  const risposte = () => LogicaLab.consegna.raccogli($('risposte').value);
+  $('risposte').addEventListener('input', () => {
+    const r = risposte();
+    const n = r.resoconti.length, prove = r.resoconti.reduce((t, x) => t + x.prove.length, 0);
+    $('lette').textContent = !$('risposte').value.trim() ? '' :
+      'Resoconti letti: ' + n + ' · prove: ' + prove + ' · doppi invii scartati: ' + r.doppi + ' · testi incompleti o alterati: ' + r.rotti + '.';
+    $('unisci').disabled = !n;
+  });
+  $('unisci').addEventListener('click', () => {
+    const prove = [], guasti = [];
+    risposte().resoconti.forEach(x => {
+      const extra = { lezione: x.codice || 'senza codice', resoconto: x.numero };
+      x.prove.forEach(p => prove.push(Object.assign(p, extra)));
+      x.guasti.forEach(g => guasti.push(Object.assign(g, extra)));
+    });
+    scaricaFile(M.tabella(prove, guasti, [['lezione', 'codice lezione'], ['resoconto', 'numero resoconto']]), 'logica-lab-risposte', 'lette');
   });
 
   $('cancella').addEventListener('click', () => {

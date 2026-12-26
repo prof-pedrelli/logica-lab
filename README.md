@@ -22,6 +22,7 @@ logica-lab/
 │   ├── css/contrasto.test.js   controlla i contrasti WCAG di tutti i temi: `node shared/css/contrasto.test.js`
 │   ├── fonts/                  Atkinson Hyperlegible e OpenDyslexic (licenza OFL) incorporati, funzionano offline
 │   └── js/
+│       ├── consegna.js         testo da copiare a fine lezione e sua lettura (test: `node shared/js/consegna.test.js`)
 │       ├── misure.js           riepilogo per prova, solo sul dispositivo (test: `node shared/js/misure.test.js`)
 │       ├── apps.js             registro dei gruppi e delle app (una voce per app)
 │       ├── home.js             costruisce la Home: gruppi, schede, progressi, «Da riprendere»
@@ -189,9 +190,14 @@ Se aggiungi o cambi un colore dei temi, lancia `node shared/css/contrasto.test.j
 
 Altre scelte di inclusione: anello di focus uniforme, «Vai al contenuto» per la tastiera, lettera delle regioni più leggibile. Lo stesso sistema è usato in EduFin (repo `edufin`): quando cambi un temi.css, tienili allineati.
 
-## Misure per migliorare le app (suite 1.55.0, `shared/js/misure.js`)
+## Misure per migliorare le app (`shared/js/misure.js`, consegna in `consegna.js`)
 
-Si registra soltanto: l'app non cambia comportamento. **Un riepilogo per prova**, in `localStorage` (`logicalab.misure.v1`), aggiornato mentre si lavora. Niente nomi, testi, avatar, identificativi di sessione o di lezione; nessun invio in rete. Il docente legge, scarica (CSV) e cancella da `docente/dati.html`; dopo 7 giorni i dati si cancellano da sé, alla prima apertura successiva di una pagina della suite. Test: `node shared/js/misure.test.js`.
+L'app non cambia comportamento. **Un riepilogo per tentativo**, in `localStorage` (`logicalab.misure.v1`), aggiornato mentre si lavora. Niente nomi, testi, avatar, identificativi di sessione; nessun invio in rete.
+
+- **Consegna:** «Copia i dati della lezione» in «Concludi attività» e nella Home; il testo si incolla nel modulo del docente. Formato: `docs/formato-dati.md`.
+- **Lettura:** `docente/dati.html` unisce le risposte del modulo in un CSV (e scarica anche i dati del solo computer).
+- **Durata:** i dati sono di una lezione sola. Si cancellano quando inizia la successiva (nuovo codice, nuova lezione senza codice, 2 ore di silenzio) e comunque dopo 7 giorni.
+- **Test:** `node shared/js/misure.test.js` e `node shared/js/consegna.test.js`.
 
 | Dato | Come si conta |
 |---|---|
