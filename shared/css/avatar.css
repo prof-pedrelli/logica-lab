@@ -24,14 +24,31 @@
   border: 2px solid var(--sess); border-radius: var(--radius-sm); }
 .av-ask p { margin: 0; font-weight: 700; }
 
-/* «Lezione», sotto la scheda della sessione: a sinistra titolo e «Concludi attività», a destra l'avatar.
-   L'altezza è la stessa in tutti i casi, anche con l'avviso «+1 ora», che prende il posto di titolo e pulsante. */
-.lesson-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .4rem .75rem; box-shadow: var(--shadow); display: flex; align-items: center; gap: .5rem; min-height: calc(56px + .8rem + 2px); box-sizing: border-box; }
+/* Zona 2 della colonna sinistra, «Lezione»: fascia, elenco delle sessioni, poi «Concludi attività» e avatar affiancati.
+   La fascia è grigio-blu, chiara o scura secondo il tema, per non confondersi con il colore della sessione. */
+:root { --lez: #d9e2ec; --lez-on: #1f2d3d; }
+:root[data-tema="caldo"] { --lez: #dbe1e4; --lez-on: #22303c; }
+:root[data-tema="scuro"] { --lez: #33415a; --lez-on: #eef2f8; }
+:root[data-tema="contrasto"] { --lez: #14161c; --lez-on: #ffffff; }
+.lesson-box { display: flex; flex-direction: column; gap: .4rem; }
 .lesson-box[hidden] { display: none; }
-.lesson-box__side { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; margin-right: auto; }
-.lesson-box__title { margin: 0; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; color: var(--text-soft); }
-.lesson-box__side .btn { min-height: 2rem; padding-block: .2rem; margin: 0; font-size: .9rem; }
+.lesson-box__band { background: var(--lez); color: var(--lez-on); border-radius: var(--radius-sm); padding: .35rem .65rem .4rem; line-height: 1.25; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .6rem; }
+.lesson-box__title { flex: 1 0 100%; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; }
+.lesson-box__code { font-size: 1rem; font-weight: 600; }
+.lesson-box__code[hidden], .lesson-box__sessions[hidden] { display: none; }
+.lesson-box__start { font-size: .8rem; }
+.lesson-box__label { margin: 0; font-size: .72rem; font-weight: 600; color: var(--text-soft); line-height: 1.3; }
+.lesson-box__list { list-style: none; margin: 0; padding: 0 .25rem; font-size: .82rem; line-height: 1.25rem; max-height: 3.75rem; overflow-y: auto; }
+.lesson-box__list li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lesson-box__list li::before { content: ''; display: inline-block; width: .5rem; height: .5rem; margin-right: .4rem; border-radius: 50%; }
+.lesson-box__list .lesson-box__now { font-weight: 700; }
+.lesson-box__now::before { background: var(--sess); }
+.lesson-box__foot { display: flex; align-items: center; gap: .5rem; min-height: 56px; }
+.lesson-box__side { display: flex; margin-right: auto; }
+.lesson-box__side .btn { min-height: 2.25rem; padding-block: .25rem; margin: 0; font-size: .9rem; }
 .lesson-box__avatars { display: flex; gap: .25rem; }
+/* Schermo molto basso: due nomi invece di tre, per lasciare posto alla sessione. */
+@media (min-width: 1200px) and (max-height: 699px) { .lesson-box__list { max-height: 2.5rem; } }
 .lesson-box__img { display: block; width: 56px; height: 56px; border-radius: var(--radius-sm); }
 .lesson-box--piccolo .lesson-box__img { width: 32px; height: 32px; }
 .lesson-box--offerta .lesson-box__side { display: none; }
@@ -43,9 +60,14 @@
 .lesson-offer .btn { flex: 1 1 auto; min-height: 2rem; padding-block: .15rem; margin: 0; font-size: .9rem; }
 .lesson-size { border: 0; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .lesson-size legend { font-weight: 700; margin-bottom: .5rem; padding: 0; }
-/* Sotto i 1200 px la sessione è una barra: «Lezione» è una riga sotto di lei, con l'avatar piccolo. */
+/* Sotto i 1200 px la colonna è un riquadro sopra lo schema: fascia su una riga, avatar piccolo. */
 @media (max-width: 1199px) {
-  .lesson-box { min-height: 0; flex-wrap: wrap; }
-  .lesson-box__side { flex-direction: row; align-items: center; flex-wrap: wrap; gap: .6rem; }
+  .lesson-box__title { flex: 0 0 auto; }
+  .lesson-box__foot { min-height: 0; }
   .lesson-box .lesson-box__img { width: 32px; height: 32px; }
+  .lesson-box__side { margin-right: 0; }
+}
+/* Sul telefono l'elenco si apre con «Mostra dettagli» della sessione, per non spingere giù lo schema. */
+@media (max-width: 860px) {
+  .tiles-col:has(.tiles__apri):not(:has(.tiles--aperta)) .lesson-box__sessions { display: none; }
 }

@@ -14,12 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.56.0',
+      versione: '1.57.0',
       data: '2026-12-26',
       novita: [
-        'Miglioramenti interni: nell\'uso non cambia niente.'
+        'La colonna a sinistra è un riquadro solo: in alto la sessione, sotto la lezione.',
+        'Nella zona «Lezione» ci sono l\'orario di inizio e l\'elenco delle sessioni fatte.'
       ],
       storia: [
+        { versione: '1.56.0', data: '2026-12-26', novita: [
+        'Miglioramenti interni: nell\'uso non cambia niente.'
+      ] },
         { versione: '1.55.0', data: '2026-12-26', novita: [ 'Miglioramenti interni: nell\'uso non cambia niente.' ] },
         { versione: '1.54.0', data: '2026-12-26', novita: [
         '«Concludi attività» ora sta a sinistra, nel riquadro «Lezione», sotto la sessione.',

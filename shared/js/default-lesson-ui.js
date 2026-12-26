@@ -1,5 +1,5 @@
-/* Logica Lab – la lezione sullo schermo: sotto la scheda della sessione lo spazio «Lezione» con
-   «Concludi attività», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
+/* Logica Lab – la lezione sullo schermo: nella colonna sinistra, sotto la sessione, la zona «Lezione»:
+   fascia (codice e orario), elenco delle sessioni, «Concludi attività», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
    Nelle pagine senza la colonna della sessione «Concludi attività» sta nell'intestazione.
    Va caricato dopo header.js e prima delle app. */
 (function () {
@@ -30,9 +30,13 @@
     if (!spazio) {
       spazio = el('section', 'lesson-box');
       spazio.setAttribute('aria-label', 'Lezione');
-      const lato = el('div', 'lesson-box__side');
-      lato.appendChild(el('p', 'lesson-box__title', 'Lezione'));
-      spazio.append(lato, el('div', 'lesson-box__avatars'));
+      const fascia = el('div', 'lesson-box__band');
+      fascia.append(el('span', 'lesson-box__title', 'Lezione'), el('strong', 'lesson-box__code'), el('small', 'lesson-box__start'));
+      const elenco = el('div', 'lesson-box__sessions');
+      elenco.append(el('p', 'lesson-box__label', 'Sessioni della lezione'), el('ol', 'lesson-box__list'));
+      const fondo = el('div', 'lesson-box__foot');
+      fondo.append(el('div', 'lesson-box__side'), el('div', 'lesson-box__avatars'));
+      spazio.append(fascia, elenco, fondo);
       casa.appendChild(spazio);
       visto = '';
     }
@@ -42,12 +46,32 @@
     if (concludi && concludi.parentNode !== lato) lato.appendChild(concludi);
     const dim = L.size();
     const scelti = dim === 'nascosto' ? [] : (L.avatar() || []).filter(Boolean);
-    const chiave = JSON.stringify(scelti) + dim + !!avviso + c;
+    const info = L.info();
+    const corrente = S.summary();
+    const ora = corrente ? corrente.id : '';
+    const chiave = JSON.stringify([scelti, info, ora, dim, !!avviso, c]);
     if (chiave === visto) return;
     visto = chiave;
     spazio.hidden = !c && !avviso;                       // senza avatar nessuna figura: restano titolo e pulsante
     spazio.classList.toggle('lesson-box--offerta', !!avviso);
     spazio.classList.toggle('lesson-box--piccolo', dim === 'piccolo');
+    const codice = info && info.code && LL.lessonCode ? LL.lessonCode.parse(info.code) : null;
+    const nome = spazio.querySelector('.lesson-box__code');
+    nome.hidden = !(codice && codice.ok);
+    nome.textContent = nome.hidden ? '' : codice.classe + ' \u00b7 ' + codice.lezione;
+    nome.title = nome.hidden ? '' : info.code;
+    spazio.querySelector('.lesson-box__start').textContent = info ? 'Iniziata alle ' + S.clockText(info.startedAt) : '';
+    const lista = spazio.querySelector('.lesson-box__list');
+    lista.textContent = '';
+    (info ? info.sessions : []).forEach(function (s) {
+      const li = el('li', s.id === ora ? 'lesson-box__now' : '', s.title);
+      li.title = s.title;
+      if (s.id === ora) li.setAttribute('aria-current', 'true');
+      lista.appendChild(li);
+    });
+    spazio.querySelector('.lesson-box__sessions').hidden = !lista.children.length;
+    const qui = lista.querySelector('.lesson-box__now');
+    if (qui) lista.scrollTop = qui.offsetTop - lista.offsetTop - lista.clientHeight + qui.offsetHeight;
     const fila = spazio.querySelector('.lesson-box__avatars');
     fila.textContent = '';
     scelti.forEach(function (a) {
@@ -56,7 +80,8 @@
       i.alt = scelti.length > 1 ? 'Avatar della coppia' : 'Il tuo avatar';
       fila.appendChild(i);
     });
-    if (avviso && avviso.parentNode !== spazio) spazio.appendChild(avviso);
+    const fondo = spazio.querySelector('.lesson-box__foot');
+    if (avviso && avviso.parentNode !== fondo) fondo.appendChild(avviso);
   }
 
   if (LL.personalizza) LL.personalizza.aggiungiScheda({ id: 'avatar', titolo: 'Avatar', crea: function () {
@@ -123,7 +148,7 @@
   });
 
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => L.touch(), { capture: true, passive: true }));
-  document.addEventListener('logicalab:session', aggiorna);
+  document.addEventListener('logicalab:session', function () { aggiorna(); setTimeout(disegna, 0); });
   window.addEventListener('storage', aggiorna);
   setInterval(aggiorna, 30000);
   /* La scelta nella scheda della sessione arriva dopo l'evento della sessione: si ridisegna subito. */

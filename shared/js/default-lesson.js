@@ -70,6 +70,22 @@ LogicaLab.lesson = (function () {
     write(st);
     return true;
   }
+  /* Che cosa mostra la zona «Lezione»: orario di inizio, codice (solo lezione ufficiale) e nomi delle sessioni.
+     null se non c'è una lezione. */
+  function info(now) {
+    const st = sync(now), all = sessions();
+    let inizio, codice = null, mie;
+    if (st.off) {
+      const a = LogicaLab.activity.current();
+      inizio = a.startedAt; codice = a.code;
+      mie = all.filter(s => s.activity === st.off.id);
+    } else if (st.def) {
+      inizio = st.def.startedAt;
+      mie = all.filter(s => st.def.sessions.indexOf(s.id) >= 0);
+    } else return null;
+    mie = mie.slice().sort((x, y) => (x.startedAt || 0) - (y.startedAt || 0));
+    return { startedAt: inizio, code: codice, sessions: mie.map(s => ({ id: s.id, title: String(s.title || '').trim() || 'Senza nome' })) };
+  }
   /* La sessione fa parte della lezione in corso? */
   function contains(id, now) {
     const st = sync(now);
@@ -111,5 +127,5 @@ LogicaLab.lesson = (function () {
 
   if (typeof document !== 'undefined') sync();
 
-  return { sync, type, avatar, setAvatar, size, setSize, contains, touch, needsCheck, takeOffer, extend, conclude };
+  return { sync, type, avatar, setAvatar, size, setSize, info, contains, touch, needsCheck, takeOffer, extend, conclude };
 })();
