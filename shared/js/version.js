@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.53.0',
+      versione: '1.54.0',
       data: '2026-12-26',
       novita: [
-        'A sinistra c\'è il titoletto «Sessione», con un bordo del colore che hai scelto.',
-        'Sotto compare «Lezione» con il tuo avatar. Da «Personalizza» puoi ridurlo o nasconderlo.'
+        '«Concludi attività» ora sta a sinistra, nel riquadro «Lezione», sotto la sessione.',
+        'La scheda della sessione è più compatta: quando le tessere sono tante scorrono solo loro.'
       ],
       storia: [
+        { versione: '1.53.0', data: '2026-12-26', novita: [
+        'A sinistra c\'è il titoletto «Sessione», con un bordo del colore che hai scelto.',
+        'Sotto compare «Lezione» con il tuo avatar. Da «Personalizza» puoi ridurlo o nasconderlo.'
+      ] },
         { versione: '1.52.0', data: '2026-12-26', novita: [
         'Quando inizi una sessione puoi scegliere un avatar, se vuoi: vale per tutta la lezione.',
         'Anche senza codice c\'è una lezione: dura un\'ora, si può allungare di un\'altra e si chiude con «Concludi attività».'

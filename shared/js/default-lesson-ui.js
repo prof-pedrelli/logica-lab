@@ -1,11 +1,12 @@
-/* Logica Lab – la lezione sullo schermo: «Concludi attività» in alto (lezione di default), l'avviso «+1 ora», e sotto la
-   scheda della sessione lo spazio «Lezione» con l'avatar (in posa base, fermo), regolabile da «Personalizza».
+/* Logica Lab – la lezione sullo schermo: sotto la scheda della sessione lo spazio «Lezione» con
+   «Concludi attività», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
+   Nelle pagine senza la colonna della sessione «Concludi attività» sta nell'intestazione.
    Va caricato dopo header.js e prima delle app. */
 (function () {
   const LL = window.LogicaLab;
   const L = LL.lesson, S = LL.session;
   const nav = document.querySelector('.ll-header__nav');
-  let fine = null, avviso = null;
+  let fine = null, ufficiale = null, avviso = null;
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -14,7 +15,10 @@
     return n;
   }
   function btn(text, cls, fai) { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fai); return b; }
-  function coppia() { return !!(S.getWho && S.getWho().pair); }
+  /* In modalità lezione il pulsante lo crea header.js (nucleo), nell'intestazione: qui lo si porta nello spazio «Lezione». */
+  if (nav && LL.activity && LL.activity.current && LL.activity.current()) {
+    ufficiale = Array.prototype.find.call(nav.children, b => b.textContent === 'Concludi attività') || null;
+  }
 
   function chiudiAvviso() { if (avviso) avviso.remove(); avviso = null; disegna(); }
 
@@ -26,16 +30,23 @@
     if (!spazio) {
       spazio = el('section', 'lesson-box');
       spazio.setAttribute('aria-label', 'Lezione');
-      spazio.append(el('p', 'lesson-box__title', 'Lezione'), el('div', 'lesson-box__avatars'));
+      const lato = el('div', 'lesson-box__side');
+      lato.appendChild(el('p', 'lesson-box__title', 'Lezione'));
+      spazio.append(lato, el('div', 'lesson-box__avatars'));
       casa.appendChild(spazio);
       visto = '';
     }
+    const c = L.type();
+    const concludi = c === 'default' ? fine : c === 'ufficiale' ? ufficiale : null;
+    const lato = spazio.querySelector('.lesson-box__side');
+    if (concludi && concludi.parentNode !== lato) lato.appendChild(concludi);
     const dim = L.size();
     const scelti = dim === 'nascosto' ? [] : (L.avatar() || []).filter(Boolean);
-    const chiave = JSON.stringify(scelti) + dim + !!avviso;
+    const chiave = JSON.stringify(scelti) + dim + !!avviso + c;
     if (chiave === visto) return;
     visto = chiave;
-    spazio.hidden = !scelti.length && !avviso;           // senza avatar nessuna figura, e niente titolo vuoto
+    spazio.hidden = !c && !avviso;                       // senza avatar nessuna figura: restano titolo e pulsante
+    spazio.classList.toggle('lesson-box--offerta', !!avviso);
     spazio.classList.toggle('lesson-box--piccolo', dim === 'piccolo');
     const fila = spazio.querySelector('.lesson-box__avatars');
     fila.textContent = '';
@@ -84,17 +95,17 @@
       fine.setAttribute('aria-haspopup', 'dialog');
       nav.insertBefore(fine, nav.querySelector('#ll-open-settings'));
     }
-    if (!c) { if (fine) fine.remove(); fine = null; if (avviso) chiudiAvviso(); }
+    if (!c) { if (fine) fine.remove(); fine = null; }
+    if (!L.type() && avviso) chiudiAvviso();
     disegna();
   }
 
   /* Un riquadro non bloccante, nella scheda della sessione: non copre lo schema e non ruba il fuoco. */
   function proponi() {
     if (avviso || !L.takeOffer()) return;
-    const due = coppia();
     avviso = el('div', 'lesson-offer');
     avviso.setAttribute('role', 'status');
-    avviso.appendChild(el('p', '', 'La lezione sta per finire. ' + (due ? 'Volete' : 'Vuoi') + ' un\u2019altra ora?'));
+    avviso.appendChild(el('p', '', 'Finisce tra poco. Un\u2019altra ora?'));
     const row = el('div', 'row');
     row.append(btn('+1 ora', 'btn btn--primary', () => { L.extend(); chiudiAvviso(); }), btn('No, va bene', 'btn', chiudiAvviso));
     avviso.appendChild(row);
