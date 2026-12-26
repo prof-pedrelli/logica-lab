@@ -83,5 +83,11 @@ ok(L.lesson.avatar() === null && L.session.summary(c1), '«Concludi attività» 
 const c2 = sessione(L); L.session.remove(c2); L.lesson.sync();
 ok(L.lesson.type() === null, 'cancellate le sue sessioni, la lezione finisce');
 
+L = nuovo();                                             // misura dell'avatar nella colonna
+sessione(L); L.lesson.setSize('piccolo'); attivita = 'a';
+ok(L.lesson.size() === 'piccolo', 'la misura passa alla lezione ufficiale');
+attivita = null; sessione(L);
+ok(L.lesson.size() === 'normale', 'lezione nuova, misura normale');
+
 console.log(errori ? errori + ' da correggere' : 'OK: lezione di default e avatar');
 process.exit(errori ? 1 : 0);

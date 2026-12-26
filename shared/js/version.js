@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.52.0',
+      versione: '1.53.0',
       data: '2026-12-26',
       novita: [
-        'Quando inizi una sessione puoi scegliere un avatar, se vuoi: vale per tutta la lezione.',
-        'Anche senza codice c\'è una lezione: dura un\'ora, si può allungare di un\'altra e si chiude con «Concludi attività».'
+        'A sinistra c\'è il titoletto «Sessione», con un bordo del colore che hai scelto.',
+        'Sotto compare «Lezione» con il tuo avatar. Da «Personalizza» puoi ridurlo o nasconderlo.'
       ],
       storia: [
+        { versione: '1.52.0', data: '2026-12-26', novita: [
+        'Quando inizi una sessione puoi scegliere un avatar, se vuoi: vale per tutta la lezione.',
+        'Anche senza codice c\'è una lezione: dura un\'ora, si può allungare di un\'altra e si chiude con «Concludi attività».'
+      ] },
         { versione: '1.51.0', data: '2026-12-26', novita: [
         'Lo schema è centrato e più grande: lo spazio per le coordinate non resta più vuoto.',
         'Quando un messaggio indica una cella, lo schema si stringe un poco per mostrare le coordinate, poi torna come prima.'

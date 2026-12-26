@@ -1,4 +1,5 @@
-/* Logica Lab – la lezione di default sullo schermo: «Concludi attività» in alto e l'avviso «+1 ora».
+/* Logica Lab – la lezione sullo schermo: «Concludi attività» in alto (lezione di default), l'avviso «+1 ora», e sotto la
+   scheda della sessione lo spazio «Lezione» con l'avatar (in posa base, fermo), regolabile da «Personalizza».
    Va caricato dopo header.js e prima delle app. */
 (function () {
   const LL = window.LogicaLab;
@@ -15,7 +16,55 @@
   function btn(text, cls, fai) { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fai); return b; }
   function coppia() { return !!(S.getWho && S.getWho().pair); }
 
-  function chiudiAvviso() { if (avviso) avviso.remove(); avviso = null; }
+  function chiudiAvviso() { if (avviso) avviso.remove(); avviso = null; disegna(); }
+
+  /* Lo spazio «Lezione» sta in .tiles-extra, che il nucleo mette sotto la scheda della sessione. */
+  let spazio = null, visto = '';
+  function disegna() {
+    const casa = document.querySelector('.tiles-extra');
+    if (!casa) return;                                   // nucleo senza lo spazio, o pagina senza colonna
+    if (!spazio) {
+      spazio = el('section', 'lesson-box');
+      spazio.setAttribute('aria-label', 'Lezione');
+      spazio.append(el('p', 'lesson-box__title', 'Lezione'), el('div', 'lesson-box__avatars'));
+      casa.appendChild(spazio);
+      visto = '';
+    }
+    const dim = L.size();
+    const scelti = dim === 'nascosto' ? [] : (L.avatar() || []).filter(Boolean);
+    const chiave = JSON.stringify(scelti) + dim + !!avviso;
+    if (chiave === visto) return;
+    visto = chiave;
+    spazio.hidden = !scelti.length && !avviso;           // senza avatar nessuna figura, e niente titolo vuoto
+    spazio.classList.toggle('lesson-box--piccolo', dim === 'piccolo');
+    const fila = spazio.querySelector('.lesson-box__avatars');
+    fila.textContent = '';
+    scelti.forEach(function (a) {
+      const i = el('img', 'lesson-box__img');
+      i.src = (document.body.dataset.root || './') + 'shared/avatar/' + (a.n < 10 ? '0' : '') + a.n + '-base.png';
+      i.alt = scelti.length > 1 ? 'Avatar della coppia' : 'Il tuo avatar';
+      fila.appendChild(i);
+    });
+    if (avviso && avviso.parentNode !== spazio) spazio.appendChild(avviso);
+  }
+
+  if (LL.personalizza) LL.personalizza.aggiungiScheda({ id: 'avatar', titolo: 'Avatar', crea: function () {
+    const box = el('fieldset', 'lesson-size');
+    box.appendChild(el('legend', '', 'Avatar nella colonna'));
+    const c = !!L.type();
+    [['normale', 'Normale'], ['piccolo', 'Piccolo'], ['nascosto', 'Nascosto']].forEach(function (v) {
+      const lab = el('label');
+      const r = el('input');
+      r.type = 'radio'; r.name = 'lesson-size'; r.value = v[0]; r.checked = L.size() === v[0]; r.disabled = !c;
+      r.addEventListener('change', function () { L.setSize(v[0]); disegna(); });
+      lab.append(r, document.createTextNode(' ' + v[1]));
+      box.appendChild(lab);
+    });
+    box.appendChild(el('p', 'field__help', c
+      ? 'Vale per questa lezione. Sugli schermi stretti l\u2019avatar è sempre piccolo.'
+      : 'Si può scegliere quando c\u2019è una lezione in corso.'));
+    return box;
+  } });
 
   function conferma() {
     const box = el('div', 'stack');
@@ -35,21 +84,25 @@
       fine.setAttribute('aria-haspopup', 'dialog');
       nav.insertBefore(fine, nav.querySelector('#ll-open-settings'));
     }
-    if (!c) { if (fine) fine.remove(); fine = null; chiudiAvviso(); }
+    if (!c) { if (fine) fine.remove(); fine = null; if (avviso) chiudiAvviso(); }
+    disegna();
   }
 
   /* Un riquadro non bloccante, nella scheda della sessione: non copre lo schema e non ruba il fuoco. */
   function proponi() {
     if (avviso || !L.takeOffer()) return;
     const due = coppia();
-    avviso = el('section', 'card session-banner lesson-offer');
+    avviso = el('div', 'lesson-offer');
     avviso.setAttribute('role', 'status');
-    avviso.appendChild(el('p', 'session-banner__text', 'La lezione sta per finire. ' + (due ? 'Volete' : 'Vuoi') + ' un\u2019altra ora?'));
+    avviso.appendChild(el('p', '', 'La lezione sta per finire. ' + (due ? 'Volete' : 'Vuoi') + ' un\u2019altra ora?'));
     const row = el('div', 'row');
     row.append(btn('+1 ora', 'btn btn--primary', () => { L.extend(); chiudiAvviso(); }), btn('No, va bene', 'btn', chiudiAvviso));
     avviso.appendChild(row);
-    const casa = document.querySelector('.tiles') || document.querySelector('main') || document.body;
-    casa.insertBefore(avviso, casa.firstChild);
+    if (document.querySelector('.tiles-extra')) disegna();
+    else {
+      const casa = document.querySelector('.tiles') || document.querySelector('main') || document.body;
+      casa.insertBefore(avviso, casa.firstChild);
+    }
   }
 
   /* Tra una prova e l'altra: quando una si conclude o si lascia. */
@@ -62,6 +115,11 @@
   document.addEventListener('logicalab:session', aggiorna);
   window.addEventListener('storage', aggiorna);
   setInterval(aggiorna, 30000);
+  /* La scelta nella scheda della sessione arriva dopo l'evento della sessione: si ridisegna subito. */
+  const scegli = L.setAvatar;
+  L.setAvatar = function () { const r = scegli.apply(L, arguments); disegna(); return r; };
+  /* La colonna nasce a pagina caricata (tiles.js): si disegna dopo. */
+  document.addEventListener('DOMContentLoaded', aggiorna);
   L.touch();
   aggiorna();
 })();

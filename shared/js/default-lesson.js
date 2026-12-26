@@ -27,8 +27,9 @@ LogicaLab.lesson = (function () {
     if (!st || !Array.isArray(st.known)) st = { known: ids, def: null, off: null };   // le sessioni già presenti non aprono una lezione
     const aid = officialId();
     if (aid) {
-      const viva = st.def && now < st.def.endsAt ? st.def.avatar : null;
-      if (!st.off || st.off.id !== aid) st.off = { id: aid, avatar: viva };            // subentra: l'avatar scelto resta
+      const prima = st.def && now < st.def.endsAt ? st.def : null;
+      const viva = prima && prima.avatar;
+      if (!st.off || st.off.id !== aid) st.off = { id: aid, avatar: viva, size: prima && prima.size };   // subentra: l'avatar scelto resta
       else if (!st.off.avatar && viva) st.off.avatar = viva;
       st.def = null;
     } else {
@@ -57,6 +58,15 @@ LogicaLab.lesson = (function () {
     if (!l) return false;
     l.avatar = a && a.some(Boolean) ? a : null;
     if (st.def) { st.def.check = false; st.def.seenAt = now || Date.now(); }
+    write(st);
+    return true;
+  }
+  /* Quanto si vede l'avatar nella colonna («Personalizza»): si azzera con la lezione (computer condivisi). */
+  function size(now) { const st = sync(now); return (st.off || st.def || {}).size || 'normale'; }
+  function setSize(v, now) {
+    const st = sync(now), l = st.off || st.def;
+    if (!l) return false;
+    l.size = v;
     write(st);
     return true;
   }
@@ -101,5 +111,5 @@ LogicaLab.lesson = (function () {
 
   if (typeof document !== 'undefined') sync();
 
-  return { sync, type, avatar, setAvatar, contains, touch, needsCheck, takeOffer, extend, conclude };
+  return { sync, type, avatar, setAvatar, size, setSize, contains, touch, needsCheck, takeOffer, extend, conclude };
 })();

@@ -141,6 +141,7 @@ COLORI.forEach(id => TEMI.forEach(tema => {
     ['--sess-on', '--sess', 4.5, 'testo sull\'intestazione e sulle tessere risolte'],
     ['--text', '--sess-soft', 4.5, 'testo sulle tessere esaminate'],
     ['--sess', '--bg', 3, 'cornice sul fondo della pagina'],
+    ['--sess', '--surface', 4.5, 'titoletto «Sessione» sulla scheda'],
     ['--sess', '--surface', 3, 'bordo di fascia e tessere sulle schede'],
     ['--sess', '--sess-soft', 3, 'bordo delle tessere esaminate'],
     ['--sess', '--surface-2', 3, 'riempimento della barra dei minuti sul suo fondo']
