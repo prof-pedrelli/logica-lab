@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.51.0',
+      versione: '1.52.0',
       data: '2026-12-26',
       novita: [
-        'Lo schema è centrato e più grande: lo spazio per le coordinate non resta più vuoto.',
-        'Quando un messaggio indica una cella, lo schema si stringe un poco per mostrare le coordinate, poi torna come prima.'
+        'Quando inizi una sessione puoi scegliere un avatar, se vuoi: vale per tutta la lezione.',
+        'Anche senza codice c\'è una lezione: dura un\'ora, si può allungare di un\'altra e si chiude con «Concludi attività».'
       ],
       storia: [
+        { versione: '1.51.0', data: '2026-12-26', novita: [
+        'Lo schema è centrato e più grande: lo spazio per le coordinate non resta più vuoto.',
+        'Quando un messaggio indica una cella, lo schema si stringe un poco per mostrare le coordinate, poi torna come prima.'
+      ] },
         { versione: '1.50.0', data: '2026-12-25', novita: [ 'Quando un messaggio indica una cella, le coordinate compaiono intorno allo schema, anche se sono impostate su «Nessuna».', 'Sul telefono il messaggio sta subito sotto lo schema, che resta in vista.' ] },
           { versione: '1.49.0', data: '2026-12-25', novita: [ 'Nell\'apertura Hashi, a prova conclusa, le isole raggiunte dai ponti certi si colorano.', 'Un anello segna le isole da cui si poteva partire.' ] },
         { versione: '1.48.0', data: '2026-12-25', novita: [

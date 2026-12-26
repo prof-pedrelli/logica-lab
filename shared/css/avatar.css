@@ -1,0 +1,25 @@
+/* Logica Lab – avatar nella scheda della sessione. I PNG sono 124×124: mai oltre 60 px. */
+.av-block h3 { margin: 1.5rem 0 .5rem; }
+.av-img { display: block; width: 56px; height: 56px; border-radius: var(--radius-sm); }
+.av-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.25rem; align-items: start; }
+.av-person, .av-poses { border: 0; margin: 0; padding: 0; min-width: 0; }
+.av-person[hidden], .av-poses[hidden] { display: none; }
+.av-person > legend, .av-poses > legend { font-weight: 700; margin-bottom: .4rem; padding: 0; }
+.av-poses { margin-top: .9rem; }
+.av-poses > label { display: inline-block; margin: 0 .4rem .4rem 0; vertical-align: top; }
+.av-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: .4rem; }
+.av-opt { position: relative; display: grid; place-items: center; padding: .2rem; cursor: pointer;
+  border: 2px solid var(--control-line); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+.av-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.av-opt:has(input:checked) { border-color: var(--sess); background: var(--sess-soft); box-shadow: 0 0 0 3px var(--sess); }
+.av-opt:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 4px; }
+.av-without { display: grid; place-items: center; width: 56px; height: 56px; font-size: .75rem; line-height: 1.2; text-align: center; }
+.av-pose { display: grid; justify-items: center; gap: .2rem; min-width: 4.5rem; font-size: .8rem; text-align: center; }
+.av-pair { display: flex; gap: 1.25rem; align-items: flex-start; }
+.av-pair figure { margin: 0; display: grid; justify-items: center; gap: .2rem; font-size: .85rem; overflow-wrap: anywhere; max-width: 9rem; }
+.av-none { display: grid; place-items: center; width: 56px; height: 56px; border: 2px dashed var(--control-line); border-radius: var(--radius-sm); }
+.av-preview:not(:empty) { margin-bottom: .9rem; }
+.av-recap:not(:empty) { display: flex; justify-content: center; margin-bottom: .75rem; }
+.av-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .9rem; padding: .6rem .75rem;
+  border: 2px solid var(--sess); border-radius: var(--radius-sm); }
+.av-ask p { margin: 0; font-weight: 700; }
