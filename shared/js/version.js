@@ -14,13 +14,14 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.50.0',
-      data: '2026-12-25',
+      versione: '1.51.0',
+      data: '2026-12-26',
       novita: [
-        'Quando un messaggio indica una cella, le coordinate compaiono intorno allo schema, anche se sono impostate su «Nessuna».',
-        'Sul telefono il messaggio sta subito sotto lo schema, che resta in vista.'
+        'Lo schema è centrato e più grande: lo spazio per le coordinate non resta più vuoto.',
+        'Quando un messaggio indica una cella, lo schema si stringe un poco per mostrare le coordinate, poi torna come prima.'
       ],
       storia: [
+        { versione: '1.50.0', data: '2026-12-25', novita: [ 'Quando un messaggio indica una cella, le coordinate compaiono intorno allo schema, anche se sono impostate su «Nessuna».', 'Sul telefono il messaggio sta subito sotto lo schema, che resta in vista.' ] },
           { versione: '1.49.0', data: '2026-12-25', novita: [ 'Nell\'apertura Hashi, a prova conclusa, le isole raggiunte dai ponti certi si colorano.', 'Un anello segna le isole da cui si poteva partire.' ] },
         { versione: '1.48.0', data: '2026-12-25', novita: [
         'Nuova app Hashi (2 ponti): l\'apertura. Si parte dalle sole isole e si tracciano i ponti già certi.'
@@ -273,12 +274,13 @@ LogicaLab.version = (function () {
     },
     apps: {
       'sudoku-regioni': {
-        versione: '1.2.0',
-        data: '2026-12-25',
+        versione: '1.3.0',
+        data: '2026-12-26',
         novita: [
-          'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.'
+          'Lo schema è centrato e più grande; si stringe un poco solo quando servono le coordinate.'
         ],
         storia: [
+          { versione: '1.2.0', data: '2026-12-25', novita: [ 'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.' ] },
           { versione: '1.1.0', data: '2026-12-24', novita: [ 'La difficoltà dentro il grado si regola da sola, in su e in giù, secondo come vanno le prove.', 'Sotto lo schema non compare più il numero del «passo».' ] },
           { versione: '1.0.0', data: '2026-12-20', novita: [
           'Un Sudoku 6 × 6 tagliato in sei regioni (i riquadri): alcune sono già al loro posto, le altre sono pezzi da rimettere senza ruotarli.',
@@ -288,12 +290,13 @@ LogicaLab.version = (function () {
         ]
       },
       'sudoku-errori': {
-        versione: '1.2.0',
-        data: '2026-12-25',
+        versione: '1.3.0',
+        data: '2026-12-26',
         novita: [
-          'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.'
+          'Lo schema è centrato e più grande; si stringe un poco solo quando servono le coordinate.'
         ],
         storia: [
+          { versione: '1.2.0', data: '2026-12-25', novita: [ 'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.' ] },
           { versione: '1.1.0', data: '2026-12-24', novita: [ 'La difficoltà dentro il grado si regola da sola, in su e in giù, secondo come vanno le prove.', 'Sotto lo schema non compare più il numero del «passo».' ] },
           { versione: '1.0.0', data: '2026-12-20', novita: [
           'Osserva un Sudoku 6 × 6 già completo e individua i numeri che non vanno.',
@@ -303,12 +306,13 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-errori': {
-        versione: '1.12.0',
-        data: '2026-12-25',
+        versione: '1.13.0',
+        data: '2026-12-26',
         novita: [
-          'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.'
+          'Lo schema è centrato e più grande; si stringe un poco solo quando servono le coordinate.'
         ],
-          storia: [
+        storia: [
+          { versione: '1.12.0', data: '2026-12-25', novita: [ 'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.' ] },
           { versione: '1.11.0', data: '2026-12-24', novita: [ 'Ogni grado ha più stelle fuori posto: fino a 1, 2, 3 o 4.', 'La grandezza dello schema si regola da sola, secondo come vanno le prove.' ] },
             { versione: '1.10.0', data: '2026-12-19', novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [
@@ -329,12 +333,13 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.11.0',
-        data: '2026-12-25',
+        versione: '1.12.0',
+        data: '2026-12-26',
         novita: [
-          'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.'
+          'Lo schema è centrato e più grande; si stringe un poco solo quando servono le coordinate.'
         ],
-          storia: [
+        storia: [
+          { versione: '1.11.0', data: '2026-12-25', novita: [ 'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.' ] },
           { versione: '1.10.0', data: '2026-12-24', novita: [ 'La difficoltà dentro il grado si regola da sola, in su e in giù, secondo come vanno le prove.', 'Sotto lo schema non compare più il numero del «passo».' ] },
             { versione: '1.9.0', data: '2026-12-19', novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [
@@ -357,23 +362,25 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-apertura': {
-        versione: '1.2.0',
-        data: '2026-12-25',
+        versione: '1.3.0',
+        data: '2026-12-26',
         novita: [
-          'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.'
+          'Lo schema è centrato e più grande; si stringe un poco solo quando servono le coordinate.'
         ],
         storia: [
+          { versione: '1.2.0', data: '2026-12-25', novita: [ 'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.' ] },
           { versione: '1.1.0', data: '2026-12-25', novita: [ 'A prova conclusa le isole si colorano: l\'anello segna quelle da cui si poteva partire.' ] },
           { versione: '1.0.0', data: '2026-12-25', novita: ['Parti dallo schema con le sole isole, traccia i ponti già certi e controlla.'] }
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.10.0',
-        data: '2026-12-25',
+        versione: '1.11.0',
+        data: '2026-12-26',
         novita: [
-          'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.'
+          'Lo schema è centrato e più grande; si stringe un poco solo quando servono le coordinate.'
         ],
-          storia: [
+        storia: [
+          { versione: '1.10.0', data: '2026-12-25', novita: [ 'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.' ] },
           { versione: '1.9.0', data: '2026-12-24', novita: [ 'La difficoltà dentro il grado si regola da sola, in su e in giù, secondo come vanno le prove.', 'Sotto lo schema non compare più il numero del «passo».' ] },
             { versione: '1.8.0', data: '2026-12-19', novita: ['Maestro ora si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [
@@ -392,12 +399,13 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-ultime-stelle': {
-        versione: '1.12.0',
-        data: '2026-12-25',
+        versione: '1.13.0',
+        data: '2026-12-26',
         novita: [
-          'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.'
+          'Lo schema è centrato e più grande; si stringe un poco solo quando servono le coordinate.'
         ],
-          storia: [
+        storia: [
+          { versione: '1.12.0', data: '2026-12-25', novita: [ 'Le spiegazioni sono più brevi e mostrano le coordinate finché le leggi.' ] },
           { versione: '1.11.0', data: '2026-12-24', novita: [ 'La grandezza dello schema non si sceglie più: si regola da sola dentro il grado, secondo come vanno le prove.' ] },
             { versione: '1.10.0', data: '2026-12-19', novita: ['Maestro: un nuovo livello con schemi più grandi, che si apre con un patto (una sessione con un obiettivo, qualche schema Avanzato risolto e un obiettivo per la sessione in corso).'],
         storia: [

@@ -104,9 +104,10 @@ A prova conclusa (risolta o con la soluzione) le isole toccate dai ponti certi s
 Se un testo indica un punto, per quel tempo l'app mostra come trovarlo, senza cambiare le scelte salvate.
 
 - I testi si scrivono con `coords.textStyle(APP_ID)`: con «Nessuna» vale lo stile foglio di calcolo.
-- `coords.mount()` riserva sempre lo spazio delle etichette; con «Nessuna» le mostra solo quando nel messaggio o nella domanda di correzione si legge una cella, una riga o una colonna (le app non segnalano nulla).
+- Con «Nessuna» non si riserva spazio (suite 1.51.0): lo schema è centrato e grande quanto il suo posto. Le etichette compaiono solo quando nel messaggio o nella domanda di correzione si legge una cella, una riga o una colonna (le app non segnalano nulla): lo schema si restringe di 1,5rem, il riquadro resta alto uguale e per 0,4 s i tocchi sullo schema sono ignorati. La disposizione è in `nucleo` (`v1/css/base.css`, attributo `data-compact`).
+- Con uno stile scelto lo spazio delle etichette c'è sempre.
 - Intanto le etichette dei lettori di schermo usano gli stessi nomi.
-- Fino a 860 px di larghezza ogni messaggio passa sotto lo schema, che resta fermo in alto (non durante la correzione del Sudoku).
+- Fino a 860 px di larghezza il messaggio che indica un punto (con uno stile scelto: ogni messaggio) passa sotto lo schema, che resta fermo in alto (non durante la correzione del Sudoku).
 
 ## Progressione dentro il grado di difficoltà
 

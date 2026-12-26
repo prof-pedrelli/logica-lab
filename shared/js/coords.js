@@ -16,9 +16,13 @@
         r e c sono indici da 0, con r = 0 la riga in cima, come nei dati delle app.
    Spiegazioni (principio del MetaProgetto: se un testo indica un punto, per quel tempo si mostra come trovarlo).
      I testi si scrivono con textStyle(APP_ID): con «Nessuna» vale lo stile foglio, senza salvare nulla.
-     mount() riserva sempre lo spazio delle etichette; con «Nessuna» le mostra solo mentre nel messaggio (#feedback)
-     o nella domanda di correzione (#fix-title) si legge una cella, una riga o una colonna. Le app non devono
-     segnalare nulla. Su schermi stretti ogni messaggio passa sotto lo schema, che resta fermo in alto.
+     Con «Nessuna» non si riserva spazio: lo schema è centrato e grande quanto il suo posto. Mentre nel messaggio
+     (#feedback) o nella domanda di correzione (#fix-title) si legge una cella, una riga o una colonna, lo schema
+     si restringe quanto basta per le etichette (il riquadro resta alto uguale, così la pagina non salta) e per un
+     istante non accetta tocchi. Le app non devono segnalare nulla. La disposizione è in nucleo (v1/css/base.css,
+     attributo data-compact). Con uno stile scelto lo spazio delle etichette c'è sempre.
+     Su schermi stretti il messaggio che indica un punto (con uno stile scelto: ogni messaggio) passa sotto lo
+     schema, che resta fermo in alto.
 
    Funziona anche in Node (per i test): node shared/js/coords.test.js */
 (function (root, factory) {
@@ -110,8 +114,30 @@
     for (let r = 0; r < n; r++) rows.appendChild(el('span', '', nm.row(r)));
     frame.append(cols, rows);
     watch();
+    guard(frame);
     refresh();
   }
+
+  /* ---------- Niente tocchi sbagliati mentre lo schema cambia misura ---------- */
+
+  const PAUSE_MS = 400;
+
+  /* Ferma i tocchi sullo schema fino a frame.dataset.until. I comandi da tastiera (clic con detail 0) passano. */
+  function guard(frame) {
+    if (frame.coordsGuard) return;
+    frame.coordsGuard = true;
+    const busy = () => Date.now() < Number(frame.dataset.until || 0);
+    let swallow = false;   // il clic di un tocco cominciato durante la pausa va fermato anche se arriva dopo
+    const stop = (e) => { e.stopPropagation(); e.preventDefault(); };
+    frame.addEventListener('pointerdown', (e) => { swallow = busy(); if (swallow) stop(e); }, true);
+    frame.addEventListener('click', (e) => {
+      if (e.detail === 0) return;
+      if (swallow || busy()) stop(e);
+      swallow = false;
+    }, true);
+  }
+
+  const pause = (frame) => { frame.dataset.until = Date.now() + PAUSE_MS; };
 
   /* ---------- Durante le spiegazioni ---------- */
 
@@ -192,11 +218,18 @@
       const v = off ? 'hidden' : '';
       if (e.style.visibility !== v) e.style.visibility = v;
     });
-    relabel(frame, frame.dataset.saved === 'none' && on);
-    /* Sul telefono ogni messaggio (anche «guarda in alto a sinistra») sta vicino allo schema. Non durante la
-       correzione del Sudoku, dove il tastierino è più in basso e lo scorrimento porterebbe via da lì. */
+    const none = frame.dataset.saved === 'none';
+    if (none) {
+      const next = on ? 'aperto' : 'chiuso';
+      if (frame.dataset.compact && frame.dataset.compact !== next) pause(frame);
+      if (frame.dataset.compact !== next) frame.dataset.compact = next;
+    } else delete frame.dataset.compact;
+    relabel(frame, none && on);
+    /* Sul telefono il messaggio che indica un punto sta vicino allo schema; con uno stile scelto, ogni messaggio.
+       Non durante la correzione del Sudoku, dove il tastierino è più in basso e lo scorrimento porterebbe via. */
     const correcting = document.getElementById('fix-pane');
-    place(feedback, frame, !!feedback && !feedback.hidden && !(correcting && !correcting.hidden));
+    const near = none ? explains(feedback) : !!feedback && !feedback.hidden;
+    place(feedback, frame, near && !(correcting && !correcting.hidden));
   }
 
   let watching = false;
