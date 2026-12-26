@@ -2,10 +2,11 @@
    Si registra soltanto: l'app non cambia comportamento e chi si allena non vede niente.
    - Un riepilogo per prova, aggiornato mentre si lavora (così restano anche le prove lasciate a metà).
    - Niente nomi, testi scritti, avatar, identificativi di sessione o di lezione; nessun invio in rete.
+     Ogni riga ha un numero casuale, solo per riconoscere i doppioni quando si uniscono più file.
    - Si cancella da sé dopo 7 giorni (alla prima apertura successiva di una pagina della suite).
    - Il docente legge e cancella da docente/dati.html.
    Va caricato nel <head>, dopo suite.js, così vede anche gli errori di avvio.
-   Le app chiamano: prova, conto, fine, lascia, mossa, annulla, ricomincia, utile.
+   Le app chiamano: prova, rifai, conto, fine, lascia, mossa, annulla, ricomincia, utile.
    Test: node shared/js/misure.test.js */
 window.LogicaLab = window.LogicaLab || {};
 
@@ -59,8 +60,10 @@ LogicaLab.misure = (function () {
     scriviChiave(KEY, db);
   }
   const rifacendo = () => !!(LogicaLab.replay && LogicaLab.replay.active());
-  /* La prova sullo schermo, se è ancora in corso (rifare una prova non si registra). */
-  function inCorso(fn) { if (!rifacendo()) cambia(corrente, true, fn); }
+  /* Mentre si rifà una prova si scrive solo sul riepilogo del rifacimento, mai su quello della partita. */
+  const scrivibile = p => !rifacendo() || !!p.rifacimento;
+  /* La prova sullo schermo, se è ancora in corso. */
+  function inCorso(fn) { cambia(corrente, true, p => { if (scrivibile(p)) fn(p); }); }
 
   /* ---------- Il codice dello schema ---------- */
 
@@ -101,35 +104,60 @@ LogicaLab.misure = (function () {
     const a = V && V.app(appId);
     return { app: a ? a.versione : '', suite: V ? V.suite().versione : '' };
   }
-  function nuovoId() { return adesso().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function nuovoId() { return 'r' + Math.random().toString(36).slice(2, 12); }
 
-  /* La prova che sta sullo schermo (nuova o ripresa). L'id resta nel conto della partita (tally.mid), per ritrovarla.
-     stato = { valid, finished, recorded } */
-  function prova(appId, puzzle, tally, stato) {
-    stato = stato || {};
-    corrente = null; pronto = null; secondi = 0; azione = adesso();
-    const db = leggi();
-    if (tally.mid && db.prove.some(p => p.id === tally.mid)) { corrente = tally.mid; return; }
-    if (stato.finished || stato.recorded) return;              // conclusa prima che si registrasse: niente
-    const ora = adesso(), v = versioneDi(appId);
-    tally.mid = tally.mid || nuovoId();
-    db.prove.push({
+  /* Ripresa: la prova continua in un altro giorno o in un'altra lezione. La lezione resta segnata nella partita salvata
+     (tally.mlez), non nei riepiloghi: se cambia, o se è cambiato il giorno, il riepilogo prende il segno. */
+  function controllaRipresa(p, tally) {
+    const k = chiaveLezione();
+    if (p.giorno !== giorno(adesso()) || (tally.mlez && k && tally.mlez !== k)) p.ripresa = true;
+    if (k && !tally.mlez) tally.mlez = k;
+  }
+
+  function nuovaRiga(appId, puzzle, tally, stato, rifacimento) {
+    const db = leggi(), ora = adesso(), v = versioneDi(appId);
+    tally.mid = nuovoId();
+    const riga = {
       id: tally.mid, giorno: giorno(ora), app: appId, versione: v.app, suite: v.suite,
-      schema: codice(puzzle, stato.valid), grado: tally.level || '', esito: 'aperta',
+      schema: codice(puzzle, stato.valid), grado: tally.level || '',
+      passo: typeof puzzle.step === 'number' ? puzzle.step + 1 : '', dimensione: puzzle.n || '', esito: 'aperta',
       tempo: 0, mosse: 0, errori: 0, annullamenti: 0, ricominciamenti: 0, aiuti: 0,
       comeSiUsa: 0, regole: 0, clicSchema: 0, clicSfondo: 0, primoClic: null,
-      primoIncontro: primoIncontro(appId, ora),
+      primoIncontro: primoIncontro(appId, ora), rifacimento: rifacimento, ripresa: false,
       finestra: (window.innerWidth || 0) + 'x' + (window.innerHeight || 0), comandi: [], guasti: []
-    });
+    };
+    controllaRipresa(riga, tally);
+    db.prove.push(riga);
     if (db.prove.length > MAX_PROVE) db.prove.splice(0, db.prove.length - MAX_PROVE);
     scriviChiave(KEY, db);
     corrente = tally.mid;
   }
 
+  /* La prova che sta sullo schermo (nuova o ripresa). L'id resta nel conto della partita (tally.mid), per ritrovarla.
+     stato = { valid, finished, recorded } */
+  function azzera() { corrente = null; pronto = null; secondi = 0; azione = adesso(); }
+  function prova(appId, puzzle, tally, stato) {
+    stato = stato || {};
+    azzera();
+    if (tally.mid && leggi().prove.some(p => p.id === tally.mid)) {
+      corrente = tally.mid;
+      cambia(corrente, true, p => controllaRipresa(p, tally));
+      return;
+    }
+    if (stato.finished || stato.recorded) return;              // conclusa prima che si registrasse: niente
+    nuovaRiga(appId, puzzle, tally, stato, false);
+  }
+  /* «Rifai questa prova»: è un tentativo a sé. Se se ne stava rifacendo un'altra, quella resta lasciata. */
+  function rifai(appId, puzzle, tally, stato) {
+    cambia(corrente, true, p => { if (p.rifacimento) p.esito = 'lasciata'; });
+    azzera();
+    nuovaRiga(appId, puzzle, tally, stato || {}, true);
+  }
+
   const mio = tally => !!tally && !!corrente && tally.mid === corrente;
   function copiaConto(p, tally) { p.errori = tally.errors || 0; p.aiuti = tally.hints || 0; p.tempo += secondi; secondi = 0; }
 
-  function conto(tally) { if (mio(tally)) inCorso(p => copiaConto(p, tally)); }
+  function conto(tally) { if (mio(tally)) inCorso(p => { copiaConto(p, tally); controllaRipresa(p, tally); }); }
   function fine(tally, risolta) {
     if (mio(tally)) inCorso(p => { copiaConto(p, tally); p.esito = tally.solution ? 'soluzione' : risolta ? 'risolta' : 'non risolta'; });
   }
@@ -164,17 +192,17 @@ LogicaLab.misure = (function () {
 
   const COLONNE = [
     ['giorno', 'giorno'], ['app', 'app'], ['versione', 'versione app'], ['suite', 'versione suite'], ['schema', 'codice schema'],
-    ['grado', 'grado'], ['esito', 'esito'], ['tempo', 'tempo (s)'], ['mosse', 'mosse'], ['errori', 'errori'],
+    ['grado', 'grado'], ['passo', 'passo'], ['dimensione', 'dimensione schema'], ['esito', 'esito'], ['tempo', 'tempo (s)'], ['mosse', 'mosse'], ['errori', 'errori'],
     ['annullamenti', 'annullamenti'], ['ricominciamenti', 'ricominciamenti'], ['aiuti', 'aiuti'], ['comeSiUsa', 'aperture Come si usa'],
     ['regole', 'aperture regole'], ['clicSchema', 'clic a vuoto sullo schema'], ['clicSfondo', 'clic sullo sfondo'],
-    ['primoClic', 'primo clic (s)'], ['primoIncontro', 'primo incontro'], ['finestra', 'finestra'], ['comandi', 'comandi'],
-    ['guasti', 'errori tecnici']
+    ['primoClic', 'primo clic (s)'], ['primoIncontro', 'primo incontro'], ['rifacimento', 'rifacimento'], ['ripresa', 'ripresa'], ['finestra', 'finestra'], ['comandi', 'comandi'],
+    ['guasti', 'errori tecnici'], ['id', 'numero riga']
   ];
   const testoGuasto = g => g.tipo + ' ' + g.file + ':' + g.riga;
   function cella(p, c) {
     let v = p[c];
     if (c === 'esito' && v === 'aperta') v = 'non conclusa';
-    else if (c === 'primoIncontro') v = v ? 'sì' : 'no';
+    else if (c === 'primoIncontro' || c === 'rifacimento' || c === 'ripresa') v = v === undefined ? '' : v ? 'sì' : 'no';
     else if (c === 'primoClic') v = v === null || v === undefined ? '' : String(v).replace('.', ',');
     else if (c === 'comandi') v = (v || []).join(' + ');
     else if (c === 'guasti') v = (v || []).map(testoGuasto).join(' | ');
@@ -188,7 +216,7 @@ LogicaLab.misure = (function () {
     db.prove.forEach(p => righe.push(COLONNE.map(c => cella(p, c[0])).join(';')));
     db.guasti.forEach(g => {
       const p = { giorno: g.giorno, esito: 'errore fuori da una prova', guasti: [g] };
-      righe.push(COLONNE.map(c => c[0] === 'primoIncontro' ? '' : cella(p, c[0])).join(';'));
+      righe.push(COLONNE.map(c => cella(p, c[0])).join(';'));
     });
     return righe.join('\r\n') + '\r\n';
   }
@@ -236,7 +264,7 @@ LogicaLab.misure = (function () {
     /* Aperture volute: la prima, automatica, non passa da un clic. */
     document.addEventListener('click', function (e) {
       const campo = dentro(e.target, '.ll-rules-btn') ? 'comeSiUsa' : dentro(e.target, '#btn-rules') ? 'regole' : null;
-      if (campo && !rifacendo()) cambia(corrente, false, p => { p[campo]++; });
+      if (campo) cambia(corrente, false, p => { if (scrivibile(p)) p[campo]++; });
     }, true);
 
     const salva = () => { if (secondi) inCorso(p => { p.tempo += secondi; secondi = 0; }); };
@@ -267,7 +295,7 @@ LogicaLab.misure = (function () {
   if (typeof document !== 'undefined' && document.addEventListener) sicura(ascolta)();
 
   return {
-    prova: sicura(prova), conto: sicura(conto), fine: sicura(fine), lascia: sicura(lascia),
+    prova: sicura(prova), rifai: sicura(rifai), conto: sicura(conto), fine: sicura(fine), lascia: sicura(lascia),
     mossa: sicura(mossa), annulla: sicura(annulla), ricomincia: sicura(ricomincia), utile: sicura(utile),
     codice, guasto, leggi, pulisci, cancella, csv
   };

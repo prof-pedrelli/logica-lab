@@ -72,12 +72,42 @@ const righe = M.csv().trim().split('\r\n');
 assert.strictEqual(righe.length, 4);
 assert.ok(righe.every(r => r.split(';').length === righe[0].split(';').length));
 assert.ok(righe[3].includes('non conclusa'));
-assert.ok(!M.csv().includes(t.mid));
+assert.ok(righe[0].includes(';passo;dimensione schema;'));
+assert.ok(M.csv().includes(t.mid));                    // numero casuale della riga
+assert.strictEqual(ultima().passo, 2);
+assert.ok(!JSON.stringify(M.leggi()).includes('lez'));
+
+/* Rifacimento: tentativo a sé; la partita in corso non cambia */
+let rifacendo = false, lezione = 1;
+ctx.LogicaLab.replay = { active: () => rifacendo };
+ctx.LogicaLab.lesson = { sync: () => ({ def: { startedAt: lezione } }) };
+const partita = conto();
+M.prova('sudoku-errori', { level: 'base', step: 0, seed: 1, n: 6 }, partita);
+const idPartita = partita.mid;
+rifacendo = true;
+const bis = conto();
+M.rifai('sudoku-errori', schema, bis);
+M.mossa();
+assert.deepStrictEqual([ultima().rifacimento, ultima().mosse], [true, 1]);
+M.fine(bis, true);
+assert.strictEqual(ultima().esito, 'risolta');
+rifacendo = false;
+M.lascia(bis);
+M.prova('sudoku-errori', schema, partita);
+const riga = () => M.leggi().prove.find(x => x.id === idPartita);
+assert.deepStrictEqual([riga().esito, riga().mosse, riga().ripresa], ['aperta', 0, false]);
+
+/* Ripresa in un'altra lezione */
+lezione = 2;
+M.conto(partita);
+assert.strictEqual(riga().ripresa, true);
+delete ctx.LogicaLab.replay;
+delete ctx.LogicaLab.lesson;
 
 /* Scadenza a 7 giorni e cancellazione */
 const GIORNO = 24 * 60 * 60 * 1000;
 M.pulisci(Date.now() + 6 * GIORNO);
-assert.strictEqual(M.leggi().prove.length, 3);
+assert.strictEqual(M.leggi().prove.length, 5);
 M.pulisci(Date.now() + 7 * GIORNO);
 assert.strictEqual(M.leggi().prove.length, 0);
 M.prova('hashi-errori', schema, t2);

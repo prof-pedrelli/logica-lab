@@ -14,12 +14,13 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.55.0',
+      versione: '1.56.0',
       data: '2026-12-26',
       novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
       ],
       storia: [
+        { versione: '1.55.0', data: '2026-12-26', novita: [ 'Miglioramenti interni: nell\'uso non cambia niente.' ] },
         { versione: '1.54.0', data: '2026-12-26', novita: [
         '«Concludi attività» ora sta a sinistra, nel riquadro «Lezione», sotto la sessione.',
         'La scheda della sessione è più compatta: quando le tessere sono tante scorrono solo loro.'
@@ -289,12 +290,13 @@ LogicaLab.version = (function () {
     },
     apps: {
       'sudoku-regioni': {
-        versione: '1.3.1',
+        versione: '1.3.2',
         data: '2026-12-26',
         novita: [
           'Miglioramenti interni: nell\'uso non cambia niente.'
         ],
         storia: [
+          { versione: '1.3.1', data: '2026-12-26', novita: [ 'Miglioramenti interni: nell\'uso non cambia niente.' ] },
           { versione: '1.3.0', data: '2026-12-26', novita: [
           'Lo schema è centrato e più grande; si stringe un poco solo quando servono le coordinate.'
         ] },
@@ -308,12 +310,13 @@ LogicaLab.version = (function () {
         ]
       },
       'sudoku-errori': {
-        versione: '1.3.1',
+        versione: '1.3.2',
         data: '2026-12-26',
         novita: [
           'Miglioramenti interni: nell\'uso non cambia niente.'
         ],
         storia: [
+          { versione: '1.3.1', data: '2026-12-26', novita: [ 'Miglioramenti interni: nell\'uso non cambia niente.' ] },
           { versione: '1.3.0', data: '2026-12-26', novita: [
           'Lo schema è centrato e più grande; si stringe un poco solo quando servono le coordinate.'
         ] },
