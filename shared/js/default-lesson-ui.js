@@ -118,8 +118,8 @@
   /* La scelta nella scheda della sessione arriva dopo l'evento della sessione: si ridisegna subito. */
   const scegli = L.setAvatar;
   L.setAvatar = function () { const r = scegli.apply(L, arguments); disegna(); return r; };
-  /* La colonna nasce a pagina caricata (tiles.js): si disegna dopo. */
-  document.addEventListener('DOMContentLoaded', aggiorna);
+  /* La colonna la crea tiles.js, caricato dopo questo file: si disegna un attimo dopo che è nata. */
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(aggiorna, 0); });
   L.touch();
   aggiorna();
 })();
